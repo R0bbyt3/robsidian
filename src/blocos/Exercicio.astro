@@ -1,0 +1,81 @@
+---
+/**
+ * <Exercicio> — questão com dica e resolução reveláveis (lado a lado; a que abrir ocupa a linha).
+ *
+ *   <Exercicio titulo="Transformada do pulso" fonte="G3 2024, Q1">
+ *     Calcule $X(\omega)$ para $x(t) = \mathrm{rect}(t/T)$.
+ *     <div slot="dica">Use a definição e depois Euler.</div>
+ *     <div slot="resolucao">
+ *       <Passo titulo="Escrever a integral">…</Passo>
+ *       <Resultado>…</Resultado>
+ *     </div>
+ *   </Exercicio>
+ *
+ * Sem JS: usa <details>. Na impressão, tudo abre.
+ */
+interface Props {
+  titulo?: string;
+  /** de onde veio: "G3 2024, Q1", "Lista 5, ex. 3"… */
+  fonte?: string;
+}
+const { titulo, fonte } = Astro.props;
+const temDica = Astro.slots.has('dica');
+const temResolucao = Astro.slots.has('resolucao');
+---
+
+<section class="rb-ex">
+  <header>
+    <span class="rb-rotulo rb-ex-rot">Exercício{fonte && <span class="rb-ex-fonte"> · {fonte}</span>}</span>
+    {titulo && <p class="rb-ex-titulo">{titulo}</p>}
+  </header>
+  <div class="rb-ex-enunciado"><slot /></div>
+  {
+    (temDica || temResolucao) && (
+      <div class="rb-ex-acoes">
+        {temDica && (
+          <details class="rb-ex-dica">
+            <summary>Ver dica</summary>
+            <div class="rb-ex-corpo"><slot name="dica" /></div>
+          </details>
+        )}
+        {temResolucao && (
+          <details class="rb-ex-resol">
+            <summary>Ver resolução</summary>
+            <div class="rb-ex-corpo rb-ex-passos"><slot name="resolucao" /></div>
+          </details>
+        )}
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .rb-ex {
+    margin: 2rem 0;
+    padding: 0.1rem 0 0.1rem 1.1rem;
+    border-left: 2px solid color-mix(in srgb, var(--rb-linha) 60%, var(--rb-foco) 40%);
+    max-width: var(--rb-medida);
+  }
+  .rb-ex-rot { color: var(--rb-foco); }
+  .rb-ex-fonte { color: var(--rb-suave); text-transform: none; letter-spacing: 0; font-weight: var(--rb-peso-normal); }
+  .rb-ex-titulo { margin: 0.15rem 0 0; font-weight: var(--rb-peso-forte); font-size: var(--rb-fs-md); }
+  .rb-ex-enunciado { margin-top: 0.5rem; }
+  .rb-ex-enunciado > :global(:first-child) { margin-top: 0; }
+  .rb-ex-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+  .rb-ex-acoes > details[open] { flex-basis: 100%; }
+  .rb-ex-acoes summary {
+    cursor: pointer;
+    width: fit-content;
+    font-size: var(--rb-fs-sm);
+    font-weight: var(--rb-peso-forte);
+  }
+  .rb-ex-dica > summary { color: var(--rb-suave); }
+  .rb-ex-resol > summary { color: var(--rb-foco); }
+  .rb-ex-corpo { padding: 0.5rem 0 0.25rem 1rem; }
+  .rb-ex-passos { counter-reset: passo; }
+</style>

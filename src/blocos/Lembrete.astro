@@ -1,0 +1,61 @@
+---
+/**
+ * <Lembrete> — mostra OUTRA nota recolhida dentro desta, sem copiar o texto.
+ * Um conceito é escrito uma vez (na nota dele) e aparece em quantas páginas precisar.
+ *
+ *   <Lembrete nota="cola-de-euler" />
+ *   <Lembrete nota="matematica/calculo-4/cola-de-euler" titulo="Euler, rapidinho" />
+ *
+ * Nota inexistente faz o build falhar.
+ */
+import { render } from 'astro:content';
+import { resolverAlvo, todasAsNotas, urlDa } from '../lib/notas';
+
+interface Props {
+  nota: string;
+  titulo?: string;
+}
+const { nota, titulo } = Astro.props;
+const alvo = resolverAlvo(nota, await todasAsNotas());
+if (!alvo) throw new Error(`[Lembrete] nota "${nota}" não existe.`);
+const { Content } = await render(alvo);
+---
+
+<details class="rb-lembrete">
+  <summary>
+    <span class="rb-rotulo">Lembrete</span>
+    <span class="rb-lembrete-tit">{titulo ?? alvo.data.title}</span>
+    <span class="rb-lembrete-acao">abrir aqui</span>
+  </summary>
+  <div class="rb-lembrete-corpo">
+    <Content />
+    <p class="rb-lembrete-pe"><a href={urlDa(alvo)}>ir para a nota ↗</a></p>
+  </div>
+</details>
+
+<style>
+  .rb-lembrete {
+    margin: 1.25rem 0;
+    border: 1px solid var(--rb-linha);
+    border-radius: var(--rb-r-md);
+    background: var(--rb-superficie);
+  }
+  .rb-lembrete summary {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.55rem 0.9rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .rb-lembrete summary::-webkit-details-marker { display: none; }
+  .rb-lembrete .rb-rotulo { display: inline; color: var(--rb-foco); }
+  .rb-lembrete-tit { font-weight: var(--rb-peso-forte); }
+  .rb-lembrete-acao { margin-left: auto; font-size: var(--rb-fs-xs); color: var(--rb-suave); }
+  .rb-lembrete[open] .rb-lembrete-acao { display: none; }
+  .rb-lembrete-corpo {
+    padding: 0.25rem 1rem 0.75rem;
+    border-top: 1px solid var(--rb-linha);
+  }
+  .rb-lembrete-pe { font-size: var(--rb-fs-sm); }
+</style>

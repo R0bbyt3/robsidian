@@ -1,0 +1,76 @@
+---
+title: Cola de Euler e complexos
+description: Euler, cosseno e seno em exponenciais, módulo e ângulo, conjugado, integral e limite da exponencial.
+area: matematica
+materia: calculo-4
+tags: [cola, complexos, euler]
+status: pronto
+relacionados: [transformada-do-pulso]
+origem: https://claude.ai/artifact/BXYS3mXEQFAsSGGfvZKR7j
+sidebar:
+  order: 10
+---
+
+import Formula from '@/blocos/Formula.astro';
+import Cola from '@/blocos/Cola.astro';
+import Aviso from '@/blocos/Aviso.astro';
+
+Tudo de números complexos que aparece em Fourier, numa folha só. Clique em **entender** para ver de onde cada fórmula vem.
+
+<Cola titulo="Euler" colunas={2}>
+
+<Formula compacta nome="Fórmula de Euler" tex="e^{j\theta} = \cos\theta + j\,\sin\theta">
+
+Um ponto que gira no círculo de raio 1: a parte real é o cosseno e a imaginária é o seno do ângulo $\theta$.
+
+</Formula>
+<Formula compacta nome="Valores que sempre aparecem" tex="e^{j\pi} = -1 \qquad e^{j\pi/2} = j \qquad e^{j2\pi k} = 1" />
+<Formula compacta nome="Cosseno" tex="\cos\theta = \frac{e^{j\theta} + e^{-j\theta}}{2}">
+
+Soma Euler com $\theta$ e com $-\theta$: os senos se cancelam e sobra $2\cos\theta$.
+
+</Formula>
+<Formula compacta nome="Seno" tex="\sin\theta = \frac{e^{j\theta} - e^{-j\theta}}{2j}">
+
+Subtrai as duas: os cossenos se cancelam e sobra $2j\sin\theta$. O $j$ no denominador é o que mais se esquece.
+
+</Formula>
+
+</Cola>
+
+<Cola titulo="Módulo, ângulo e conjugado" colunas={2}>
+
+<Formula compacta nome="Retangular → polar" tex="z = a + jb = r\,e^{j\varphi}" />
+<Formula compacta nome="Módulo e ângulo" tex="r = |z| = \sqrt{a^2 + b^2} \qquad \varphi = \operatorname{atan2}(b,\,a)">
+
+$r$ é a distância até a origem; $\varphi$ é o ângulo com o eixo real. Use o quadrante certo: $\arctan(b/a)$ sozinho erra quando $a < 0$.
+
+</Formula>
+<Formula compacta nome="Produto e divisão" tex="z_1 z_2 = r_1 r_2\, e^{j(\varphi_1 + \varphi_2)} \qquad \frac{z_1}{z_2} = \frac{r_1}{r_2}\, e^{j(\varphi_1 - \varphi_2)}" />
+<Formula compacta nome="Conjugado" tex="z^* = a - jb = r\,e^{-j\varphi} \qquad z\,z^* = |z|^2" />
+<Formula compacta nome="Módulo da exponencial" tex="|e^{j\theta}| = 1 \qquad |A\,e^{j\theta}| = |A|" />
+<Formula compacta nome="Dividir por j" tex="\frac{1}{j} = -j" />
+
+</Cola>
+
+<Cola titulo="Integral e limite" colunas={2}>
+
+<Formula compacta nome="Integral da exponencial" tex="\int e^{a t}\,dt = \frac{e^{a t}}{a} \quad (a \neq 0,\ a \in \mathbb{C})">
+
+Vale igual para $a$ complexo, por exemplo $a = -j\omega$. É a conta de quase toda transformada pela definição.
+
+</Formula>
+<Formula compacta nome="Limite no infinito" tex="\lim_{t\to\infty} e^{-(\sigma + j\omega)t} = 0 \iff \sigma > 0">
+O $e^{-j\omega t}$ só gira (módulo 1); quem decide se vai a zero é a parte real $\sigma$.
+
+</Formula>
+
+</Cola>
+
+<Aviso tipo="pegadinha">
+
+$e^{j\omega t}$ **não** vai a zero quando $t \to \infty$: ele tem módulo 1 e fica girando. Só a parte real negativa do expoente faz a exponencial sumir.
+
+</Aviso>
+
+Aplicação direta: [[transformada-do-pulso|transformada do pulso retangular]].

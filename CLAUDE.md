@@ -7,23 +7,28 @@ Site pessoal de estudos do Robbie (Engenharia de Computação, PUC-Rio), tipo um
 - Código (variáveis, funções): pode ser em português quando for domínio (`nota`, `materia`, `progresso`), inglês quando for termo técnico consagrado.
 
 ## Comandos
-- `npm run dev` – servidor local (com D1 local via wrangler)
+- `npm run dev` – servidor local
 - `npm run check` – astro check + tipos
-- `npm run lint`
-- `npm run build` – **rodar antes de todo commit**; falha em frontmatter inválido ou wikilink quebrado
-- `npm run db:generate` – gera migração a partir dos schemas Drizzle
-- `npm run db:migrate:local` – aplica migrações no D1 local
+- `npm run build` – **rodar antes de todo commit**; falha em frontmatter inválido, wikilink quebrado ou fórmula KaTeX inválida
+- Fase 2 (banco): `npm run db:generate` e `npm run db:migrate:local` – criar quando entrar o D1 (ARQUITETURA §8)
 
-(Se algum desses scripts ainda não existir, crie-o no `package.json` conforme a ARQUITETURA.)
+Se não der para rodar o build no ambiente (sem acesso ao npm), faça push numa branch e confira o workflow `site` no GitHub Actions antes de levar para a `main`.
 
 ## Onde as coisas ficam
 - Notas: `src/content/docs/<area>/<materia>/<slug>.mdx`. Áreas: `matematica`, `fisica`, `circuitos`, `computacao`.
-- Blocos didáticos reutilizáveis: `src/blocos/` (catálogo em `src/content/docs/_blocos.mdx`).
+- Áreas e matérias (fonte única, gera o menu): `src/lib/estrutura.mjs`.
+- Blocos didáticos reutilizáveis: `src/blocos/` (catálogo em `src/content/docs/guia/blocos.mdx`). Importar com `@/blocos/Nome.astro`.
+- Componentes de página (índices, mapa, override do Starlight): `src/componentes/`.
+- Tokens visuais (cores, tamanhos, fonte): `src/styles/tokens.css`. Componentes usam só `--rb-*` e `--sl-*`.
 - Features com banco/servidor: `src/features/<nome>/` (`schema.ts`, `servico.ts`, `api.ts`, `componentes/`).
 - Rotas de API: `src/pages/api/` – finas, só chamam `src/features/*/api.ts`.
 
 ## Como fazer
-**Nota nova:** criar o `.mdx` na matéria certa com frontmatter completo (ver ARQUITETURA §4), usar blocos existentes, adicionar `[[wikilinks]]` para notas relacionadas e linkar a nota no `index.mdx` da matéria.
+**Nota nova:** criar o `.mdx` na matéria certa com frontmatter completo (ver ARQUITETURA §4), usar blocos existentes e adicionar `[[wikilinks]]` / `relacionados` para notas ligadas. O índice da matéria se atualiza sozinho. A `tags` precisa ter o tipo (`teoria`, `cola`, `exercicio`, `simulado` ou `laboratorio`).
+
+**MDX:** não indentar conteúdo dentro de tags JSX e deixar linha em branco depois da tag de abertura e antes da de fechamento (senão `$$...$$` e parágrafos não são reconhecidos).
+
+**Matéria nova:** adicionar em `src/lib/estrutura.mjs` e criar `src/content/docs/<area>/<slug>/index.mdx` (copiar de uma matéria existente).
 
 **Bloco novo:** só se nenhum bloco existente servir. Props tipadas, CSS em escopo usando os tokens de `src/styles/`, funcionar impresso, exemplo no catálogo.
 

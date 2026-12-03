@@ -1,0 +1,46 @@
+---
+/**
+ * <Cola> — folha de cola: grade densa de blocos, pensada para imprimir.
+ *
+ *   <Cola titulo="Euler e complexos">
+ *     <Formula compacta nome="Euler" tex="e^{j\theta} = \cos\theta + j\sin\theta" />
+ *     <Formula compacta nome="Cosseno" tex="\cos\theta = \frac{e^{j\theta} + e^{-j\theta}}{2}" />
+ *   </Cola>
+ *
+ * `colunas` = número máximo de colunas em tela larga (padrão 2). Em celular vira 1.
+ */
+interface Props {
+  titulo?: string;
+  colunas?: 1 | 2 | 3;
+}
+const { titulo, colunas = 2 } = Astro.props;
+---
+
+<section class="rb-cola" style={`--colunas: ${colunas}`}>
+  {titulo && <span class="rb-rotulo rb-cola-tit">{titulo}</span>}
+  <div class="rb-cola-grade"><slot /></div>
+</section>
+
+<style>
+  .rb-cola {
+    margin: 1.75rem 0;
+    padding: 0.9rem 1rem 1rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: var(--rb-r-md);
+    background: var(--rb-superficie);
+  }
+  .rb-cola-tit { margin-bottom: 0.5rem; color: var(--rb-tinta); }
+  .rb-cola-grade {
+    display: grid;
+    grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+    gap: 0.5rem 1.25rem;
+  }
+  .rb-cola-grade > :global(*) { margin: 0 !important; }
+  @media (max-width: 50rem) {
+    .rb-cola-grade { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .rb-cola { border-color: #999; break-inside: avoid; }
+    .rb-cola-grade { grid-template-columns: repeat(var(--colunas), minmax(0, 1fr)); }
+  }
+</style>

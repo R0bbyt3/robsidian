@@ -1,0 +1,16 @@
+# build
+dist/
+.astro/
+
+# dependências
+node_modules/
+
+# segredos e ambiente local
+.env
+.env.*
+.dev.vars
+.wrangler/
+
+# sistema
+.DS_Store
+*.log

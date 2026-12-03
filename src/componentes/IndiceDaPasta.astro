@@ -1,0 +1,71 @@
+---
+/**
+ * Lista automática do que existe dentro de uma pasta (área ou matéria), agrupada por tipo de nota.
+ * Usado nos index.mdx das áreas e matérias: nota nova aparece sozinha, sem editar o índice.
+ *
+ *   <IndiceDaPasta pasta="matematica/calculo-4" />
+ */
+import { todasAsNotas, urlDa } from '../lib/notas';
+
+interface Props {
+  pasta: string;
+}
+const { pasta } = Astro.props;
+const notas = (await todasAsNotas())
+  .filter((n) => n.id.startsWith(`${pasta}/`))
+  .filter((n) => n.id.split('/').length === pasta.split('/').length + 1)
+  .sort((a, b) => (a.data.sidebar?.order ?? 999) - (b.data.sidebar?.order ?? 999) || a.data.title.localeCompare(b.data.title, 'pt-BR'));
+
+const TIPOS = [
+  ['teoria', 'Teoria'],
+  ['cola', 'Colas'],
+  ['exercicio', 'Exercícios'],
+  ['simulado', 'Simulados'],
+  ['laboratorio', 'Laboratórios'],
+] as const;
+const tipoDe = (tags: string[]) => TIPOS.find(([t]) => tags.includes(t))?.[0] ?? 'outros';
+const grupos = [...TIPOS, ['outros', 'Outras notas'] as const]
+  .map(([tipo, titulo]) => ({ titulo, itens: notas.filter((n) => tipoDe(n.data.tags) === tipo) }))
+  .filter((g) => g.itens.length > 0);
+---
+
+{
+  notas.length === 0 ? (
+    <p class="rb-vazio">Ainda não tem nada aqui. Peça ao Claude: “cria uma nota de … em {pasta}”.</p>
+  ) : (
+    <div class="rb-indice">
+      {grupos.map((g) => (
+        <section>
+          <span class="rb-rotulo">{g.titulo}</span>
+          <ul>
+            {g.itens.map((n) => (
+              <li>
+                <a href={urlDa(n)}>{n.data.title}</a>
+                {n.data.status === 'rascunho' && <span class="rb-rascunho">rascunho</span>}
+                {n.data.description && <p>{n.data.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .rb-indice { display: grid; gap: 1.25rem; margin-top: 1rem; }
+  .rb-indice ul { list-style: none; padding: 0; margin: 0.4rem 0 0; }
+  .rb-indice li { padding: 0.5rem 0; border-top: 1px solid color-mix(in srgb, var(--rb-linha) 50%, transparent); }
+  .rb-indice li a { font-weight: var(--rb-peso-forte); color: var(--rb-tinta); text-decoration: none; }
+  .rb-indice li a:hover { color: var(--rb-foco); text-decoration: underline; }
+  .rb-indice li p { margin: 0.15rem 0 0; color: var(--rb-suave); font-size: var(--rb-fs-sm); }
+  .rb-rascunho {
+    margin-left: 0.5rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: var(--rb-r-sm);
+    font-size: var(--rb-fs-xs);
+    color: var(--rb-suave);
+  }
+  .rb-vazio { color: var(--rb-suave); font-style: italic; }
+</style>

@@ -1,0 +1,73 @@
+---
+// Cartões das áreas, com as matérias e quantas notas cada uma já tem.
+// Página inicial: <MapaDeAreas />  ·  página de uma área: <MapaDeAreas area="matematica" />
+import { areas as todas } from '../lib/estrutura.mjs';
+import { todasAsNotas, urlDa } from '../lib/notas';
+
+interface Props {
+  area?: string;
+}
+const areas = Astro.props.area ? todas.filter((a) => a.slug === Astro.props.area) : todas;
+
+const notas = await todasAsNotas();
+const contar = (prefixo: string) => notas.filter((n) => n.id.startsWith(`${prefixo}/`)).length;
+---
+
+<div class="rb-mapa">
+  {
+    areas.map((area) => (
+      <section class="rb-area">
+        <h2><a href={urlDa(area.slug)}>{area.titulo}</a></h2>
+        <p>{area.descricao}</p>
+        <ul>
+          {area.materias.map((m) => {
+            const n = contar(`${area.slug}/${m.slug}`);
+            return (
+              <li>
+                <a href={urlDa(`${area.slug}/${m.slug}`)}>{m.titulo}</a>
+                <span class:list={['rb-conta', { vazio: n === 0 }]}>{n === 0 ? 'vazia' : `${n} ${n === 1 ? 'nota' : 'notas'}`}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .rb-mapa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .rb-area {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--rb-linha);
+    border-top: 3px solid var(--rb-foco);
+    border-radius: var(--rb-r-md);
+    background: var(--rb-superficie);
+  }
+  .rb-area h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: var(--rb-fs-lg);
+  }
+  .rb-area h2 a { color: var(--rb-tinta); text-decoration: none; }
+  .rb-area h2 a:hover { color: var(--rb-foco); }
+  .rb-area > p { margin: 0.3rem 0 0.7rem; color: var(--rb-suave); font-size: var(--rb-fs-sm); }
+  .rb-area ul { list-style: none; padding: 0; margin: 0; }
+  .rb-area li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+    border-top: 1px solid color-mix(in srgb, var(--rb-linha) 50%, transparent);
+  }
+  .rb-area li a { color: var(--rb-tinta); text-decoration: none; }
+  .rb-area li a:hover { color: var(--rb-foco); text-decoration: underline; }
+  .rb-conta { font-size: var(--rb-fs-xs); color: var(--rb-foco); white-space: nowrap; }
+  .rb-conta.vazio { color: var(--rb-suave); }
+</style>

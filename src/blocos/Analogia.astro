@@ -1,0 +1,32 @@
+---
+/**
+ * <Analogia> — explicar com algo do dia a dia (circuito como água, filtro como peneira…).
+ *
+ *   <Analogia titulo="Corrente como vazão">
+ *     A tensão é a diferença de altura entre duas caixas d'água…
+ *   </Analogia>
+ */
+interface Props {
+  titulo?: string;
+}
+const { titulo } = Astro.props;
+---
+
+<aside class="rb-analogia">
+  <span class="rb-rotulo">Analogia{titulo && <span class="rb-analogia-tit"> · {titulo}</span>}</span>
+  <div class="rb-analogia-corpo"><slot /></div>
+</aside>
+
+<style>
+  .rb-analogia {
+    margin: 1.5rem 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--rb-r-md);
+    background: color-mix(in srgb, var(--rb-superficie) 90%, var(--rb-azul) 10%);
+    max-width: var(--rb-medida);
+  }
+  .rb-analogia .rb-rotulo { color: var(--rb-azul); }
+  .rb-analogia-tit { text-transform: none; letter-spacing: 0; color: var(--rb-tinta); }
+  .rb-analogia-corpo > :global(:first-child) { margin-top: 0.25rem; }
+  .rb-analogia-corpo > :global(:last-child) { margin-bottom: 0; }
+</style>

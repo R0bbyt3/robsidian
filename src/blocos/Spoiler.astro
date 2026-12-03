@@ -1,0 +1,42 @@
+---
+/**
+ * <Spoiler> — esconde uma resposta até clicar. Para "pense antes de ver".
+ *
+ *   <Spoiler rotulo="Qual é o período?">T = 2π/ω₀</Spoiler>
+ */
+interface Props {
+  rotulo?: string;
+}
+const { rotulo = 'Mostrar resposta' } = Astro.props;
+---
+
+<details class="rb-spoiler">
+  <summary><span>{rotulo}</span><span class="rb-spoiler-dica">clique para ver</span></summary>
+  <div class="rb-spoiler-corpo"><slot /></div>
+</details>
+
+<style>
+  .rb-spoiler {
+    margin: 1rem 0;
+    padding: 0.4rem 0.75rem 0.4rem 0.85rem;
+    border-left: 3px solid var(--rb-foco);
+    border-radius: 0 var(--rb-r-md) var(--rb-r-md) 0;
+    background: color-mix(in srgb, var(--rb-superficie) 92%, var(--rb-foco) 8%);
+    max-width: var(--rb-medida);
+  }
+  .rb-spoiler[open] { background: none; }
+  .rb-spoiler summary {
+    cursor: pointer;
+    font-weight: var(--rb-peso-forte);
+    font-size: var(--rb-fs-sm);
+    color: var(--rb-foco);
+  }
+  .rb-spoiler-dica {
+    margin-left: 0.6rem;
+    font-weight: var(--rb-peso-normal);
+    font-size: var(--rb-fs-xs);
+    color: var(--rb-suave);
+  }
+  .rb-spoiler[open] .rb-spoiler-dica { display: none; }
+  .rb-spoiler-corpo > :global(:first-child) { margin-top: 0.4rem; }
+</style>

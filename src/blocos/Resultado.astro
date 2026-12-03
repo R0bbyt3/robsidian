@@ -1,0 +1,22 @@
+---
+/**
+ * <Resultado> — a resposta final de um exercício, com rótulo verde.
+ *
+ *   <Resultado>$X(\omega) = T\,\mathrm{sinc}(\omega T / 2\pi)$</Resultado>
+ */
+---
+
+<div class="rb-resultado">
+  <span class="rb-rotulo">Resultado</span>
+  <div><slot /></div>
+</div>
+
+<style>
+  .rb-resultado {
+    margin: 1.25rem 0 0.5rem;
+    padding: 0.1rem 0 0.1rem 0.9rem;
+    border-left: 3px solid var(--rb-verde);
+  }
+  .rb-resultado .rb-rotulo { color: var(--rb-verde); }
+  .rb-resultado > div > :global(:first-child) { margin-top: 0.2rem; }
+</style>

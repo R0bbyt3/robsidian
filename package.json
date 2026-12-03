@@ -1,0 +1,30 @@
+{
+  "name": "robsidian",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Notas de estudo do Robbie: matemática, física, circuitos e computação.",
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.34.0",
+    "@fontsource/atkinson-hyperlegible": "^5.1.0",
+    "astro": "^5.7.0",
+    "katex": "^0.16.21",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.7.0"
+  }
+}

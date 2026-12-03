@@ -1,0 +1,87 @@
+---
+// Substitui o MarkdownContent do Starlight: mostra a nota e, no fim,
+// "Veja também" (frontmatter `relacionados`) e "Mencionada em" (backlinks, estilo Obsidian).
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import { mencoes, resolverAlvo, todasAsNotas, urlDa } from '../lib/notas';
+
+const entrada = Astro.locals.starlightRoute.entry;
+const ehNota = entrada.data.template !== 'splash';
+
+const notas = await todasAsNotas();
+const relacionados = ehNota
+  ? (entrada.data.relacionados ?? [])
+      .map((alvo) => {
+        const nota = resolverAlvo(alvo, notas);
+        if (!nota) throw new Error(`[relacionados] "${alvo}" em ${entrada.id} não aponta para nenhuma nota.`);
+        return nota;
+      })
+  : [];
+const idsRel = new Set(relacionados.map((n) => n.id));
+const backlinks = ehNota ? (await mencoes(entrada.id)).filter((n) => !idsRel.has(n.id)) : [];
+---
+
+<Default><slot /></Default>
+
+{
+  ehNota && (relacionados.length > 0 || backlinks.length > 0) && (
+    <aside class="rb-relacoes" aria-label="Notas ligadas">
+      {relacionados.length > 0 && (
+        <section>
+          <span class="rb-rotulo">Veja também</span>
+          <ul>
+            {relacionados.map((n) => (
+              <li><a href={urlDa(n)}>{n.data.title}</a></li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {backlinks.length > 0 && (
+        <section>
+          <span class="rb-rotulo">Mencionada em</span>
+          <ul>
+            {backlinks.map((n) => (
+              <li><a href={urlDa(n)}>{n.data.title}</a></li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </aside>
+  )
+}
+
+<script>
+  // ao imprimir, abre todos os <details> (resoluções, explicações) para saírem no papel
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('details').forEach((d) => {
+      if (!d.open) {
+        d.open = true;
+        d.dataset.abertoParaImprimir = '1';
+      }
+    });
+  });
+  window.addEventListener('afterprint', () => {
+    document.querySelectorAll<HTMLDetailsElement>('details[data-aberto-para-imprimir]').forEach((d) => {
+      d.open = false;
+      delete d.dataset.abertoParaImprimir;
+    });
+  });
+</script>
+
+<style>
+  .rb-relacoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem 2rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rb-linha);
+  }
+  .rb-relacoes ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.4rem 0 0;
+  }
+  .rb-relacoes li { margin: 0.25rem 0; }
+  .rb-relacoes a { color: var(--rb-foco); text-decoration: none; }
+  .rb-relacoes a:hover { text-decoration: underline; }
+</style>

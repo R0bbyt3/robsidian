@@ -1,0 +1,44 @@
+---
+/**
+ * <Passo> — um passo numerado de uma resolução. O número é automático (contador CSS).
+ *
+ *   <Passo titulo="Aplicar Euler" porque="para trocar exponenciais por seno">
+ *     $$ \frac{e^{j a} - e^{-j a}}{2j} = \sin a $$
+ *   </Passo>
+ *
+ * `porque` é opcional e aparece logo abaixo do título: o "por que este passo" que a nota deve sempre ter.
+ */
+interface Props {
+  titulo: string;
+  porque?: string;
+}
+const { titulo, porque } = Astro.props;
+---
+
+<div class="rb-passo">
+  <p class="rb-passo-cab"><span class="rb-passo-n"></span>{titulo}</p>
+  {porque && <p class="rb-passo-porque">{porque}</p>}
+  <div class="rb-passo-corpo"><slot /></div>
+</div>
+
+<style>
+  .rb-passo {
+    counter-increment: passo;
+    margin: 1rem 0;
+  }
+  .rb-passo-cab {
+    margin: 0;
+    font-weight: var(--rb-peso-forte);
+  }
+  .rb-passo-n::before {
+    content: 'Passo ' counter(passo) ' · ';
+    color: var(--rb-foco);
+    font-size: var(--rb-fs-sm);
+  }
+  .rb-passo-porque {
+    margin: 0.1rem 0 0;
+    color: var(--rb-suave);
+    font-size: var(--rb-fs-sm);
+  }
+  .rb-passo-corpo > :global(:first-child) { margin-top: 0.35rem; }
+</style>

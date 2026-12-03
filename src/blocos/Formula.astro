@@ -1,0 +1,78 @@
+---
+/**
+ * <Formula> — fórmula em destaque, com nome e explicação opcional ("entender").
+ *
+ *   <Formula nome="Fórmula de Euler" tex="e^{j\theta} = \cos\theta + j\sin\theta" />
+ *
+ *   <Formula nome="Módulo" tex="|z| = \sqrt{a^2 + b^2}">
+ *     Distância de z até a origem no plano complexo.
+ *   </Formula>
+ *
+ * Renderizada no build (KaTeX no servidor): zero JS no navegador.
+ * O conteúdo entre as tags vira a explicação, que abre ao clicar.
+ * Dentro de MDX, use \\ só se a fórmula estiver numa string JS; em tex="..." uma barra basta.
+ */
+import katex from 'katex';
+
+interface Props {
+  tex: string;
+  nome?: string;
+  /** compacta = sem moldura, para usar dentro de <Cola> */
+  compacta?: boolean;
+}
+
+const { tex, nome, compacta = false } = Astro.props;
+const html = katex.renderToString(tex, { displayMode: true, throwOnError: true, output: 'html' });
+const temExplicacao = Astro.slots.has('default');
+---
+
+<div class:list={['rb-formula', { compacta }]}>
+  {nome && <span class="rb-rotulo">{nome}</span>}
+  <div class="rb-formula-tex" set:html={html} />
+  {
+    temExplicacao && (
+      <details class="rb-formula-entender">
+        <summary>entender</summary>
+        <div class="rb-formula-corpo">
+          <slot />
+        </div>
+      </details>
+    )
+  }
+</div>
+
+<style>
+  .rb-formula {
+    margin: 1.25rem 0;
+    padding: 0.6rem 1rem 0.6rem 1rem;
+    border-left: 3px solid var(--rb-foco);
+    background: color-mix(in srgb, var(--rb-superficie) 88%, var(--rb-foco) 12%);
+    border-radius: 0 var(--rb-r-sm) var(--rb-r-sm) 0;
+    max-width: var(--rb-medida);
+  }
+  .rb-formula.compacta {
+    margin: 0;
+    padding: 0.4rem 0.6rem;
+    background: none;
+    border-left-width: 2px;
+  }
+  .rb-formula-tex :global(.katex-display) {
+    margin: 0.35rem 0;
+    text-align: left;
+  }
+  .rb-formula-tex :global(.katex-display > .katex) {
+    text-align: left;
+  }
+  .rb-formula-entender summary {
+    cursor: pointer;
+    width: fit-content;
+    font-size: var(--rb-fs-sm);
+    font-weight: var(--rb-peso-forte);
+    color: var(--rb-foco);
+  }
+  .rb-formula-corpo {
+    margin-top: 0.4rem;
+    font-size: var(--rb-fs-base);
+  }
+  .rb-formula-corpo > :global(:first-child) { margin-top: 0; }
+</style>

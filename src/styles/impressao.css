@@ -1,0 +1,25 @@
+/* Impressão: só o conteúdo, sem menus. Colas cabem em menos folhas. */
+@media print {
+  :root {
+    --rb-tinta: #000;
+    --rb-suave: #333;
+    --rb-linha: #999;
+    --rb-foco: #000;
+  }
+  header.header,
+  .sidebar-pane,
+  nav.sidebar,
+  .right-sidebar-container,
+  .pagination-links,
+  .rb-relacoes,
+  starlight-menu-button,
+  .skip-link,
+  footer .meta {
+    display: none !important;
+  }
+  .main-frame { padding-top: 0 !important; padding-inline-start: 0 !important; }
+  .sl-markdown-content { font-size: 11pt; }
+  .sl-markdown-content a { color: inherit; text-decoration: none; }
+  /* os <details> são abertos por script no beforeprint (ConteudoNota.astro) */
+  details { break-inside: avoid; }
+}

@@ -1,0 +1,175 @@
+---
+title: Catálogo de blocos
+description: Todos os blocos reutilizáveis, como usar e como ficam.
+status: pronto
+sidebar:
+  order: 1
+---
+
+import Formula from '@/blocos/Formula.astro';
+import Cola from '@/blocos/Cola.astro';
+import Exercicio from '@/blocos/Exercicio.astro';
+import Passo from '@/blocos/Passo.astro';
+import Resultado from '@/blocos/Resultado.astro';
+import Aviso from '@/blocos/Aviso.astro';
+import Analogia from '@/blocos/Analogia.astro';
+import Spoiler from '@/blocos/Spoiler.astro';
+import Lembrete from '@/blocos/Lembrete.astro';
+
+Cada bloco mora em `src/blocos/`. Para usar numa nota, importe no topo do `.mdx` (`import Formula from '@/blocos/Formula.astro';`) e escreva a tag. Matemática vai entre `$...$` (no texto) ou `$$...$$` (em bloco).
+
+## Links entre notas
+
+Escreva `[[nome-da-nota]]` ou `[[nome-da-nota|texto do link]]`. Exemplo: [[transformada-do-pulso|o pulso retangular]]. Se a nota não existir, o build quebra, então não tem link morto. No fim de cada nota aparecem as notas em **Veja também** (campo `relacionados`) e as que a **mencionam**.
+
+## Formula
+
+```mdx
+<Formula nome="Fórmula de Euler" tex="e^{j\theta} = \cos\theta + j\sin\theta">
+
+Explicação que abre ao clicar em "entender".
+
+</Formula>
+```
+
+<Formula nome="Fórmula de Euler" tex="e^{j\theta} = \cos\theta + j\sin\theta">
+
+Explicação que abre ao clicar em "entender".
+
+</Formula>
+
+## Cola
+
+Grade de fórmulas compactas, pensada para imprimir (`Ctrl+P` sai só o conteúdo).
+
+```mdx
+<Cola titulo="Trigonometria" colunas={2}>
+<Formula compacta nome="Pitágoras" tex="\sin^2\theta + \cos^2\theta = 1" />
+<Formula compacta nome="Arco duplo" tex="\sin 2\theta = 2\sin\theta\cos\theta" />
+</Cola>
+```
+
+<Cola titulo="Trigonometria" colunas={2}>
+<Formula compacta nome="Pitágoras" tex="\sin^2\theta + \cos^2\theta = 1" />
+<Formula compacta nome="Arco duplo" tex="\sin 2\theta = 2\sin\theta\cos\theta" />
+</Cola>
+
+## Exercicio, Passo e Resultado
+
+```mdx
+<Exercicio titulo="Derivada do produto" fonte="Lista 2, ex. 4">
+
+Derive $f(x) = x^2 \sin x$.
+
+<div slot="dica">
+
+Regra do produto: $(uv)' = u'v + uv'$.
+
+</div>
+
+<div slot="resolucao">
+
+<Passo titulo="Separar u e v" porque="a regra do produto pede as duas partes">
+
+$u = x^2$, $v = \sin x$.
+
+</Passo>
+
+<Resultado>
+
+$f'(x) = 2x\sin x + x^2\cos x$
+
+</Resultado>
+
+</div>
+
+</Exercicio>
+```
+
+<Exercicio titulo="Derivada do produto" fonte="Lista 2, ex. 4">
+
+Derive $f(x) = x^2 \sin x$.
+
+<div slot="dica">
+
+Regra do produto: $(uv)' = u'v + uv'$.
+
+</div>
+
+<div slot="resolucao">
+
+<Passo titulo="Separar u e v" porque="a regra do produto pede as duas partes">
+
+$u = x^2$, $v = \sin x$.
+
+</Passo>
+
+<Passo titulo="Derivar cada parte" porque="cada derivada entra num termo da regra">
+
+$u' = 2x$, $v' = \cos x$.
+
+</Passo>
+
+<Resultado>
+
+$f'(x) = 2x\sin x + x^2\cos x$
+
+</Resultado>
+
+</div>
+
+</Exercicio>
+
+## Aviso
+
+Quatro tipos: `ideia`, `dica`, `cai-na-prova`, `pegadinha`.
+
+```mdx
+<Aviso tipo="cai-na-prova">Sempre pedem o esboço.</Aviso>
+```
+
+<Aviso tipo="ideia">Convolução no tempo vira produto na frequência.</Aviso>
+
+<Aviso tipo="dica">Desenhe antes de calcular.</Aviso>
+
+<Aviso tipo="cai-na-prova">Sempre pedem o esboço.</Aviso>
+
+<Aviso tipo="pegadinha">O primeiro zero do sinc é em $2\pi/T$, não em $\pi/T$.</Aviso>
+
+## Analogia
+
+```mdx
+<Analogia titulo="Tensão como altura">A tensão é a diferença de altura entre duas caixas d'água.</Analogia>
+```
+
+<Analogia titulo="Tensão como altura">
+
+A tensão é a diferença de altura entre duas caixas d'água; a corrente é quanto de água passa por segundo; o resistor é um cano mais fino.
+
+</Analogia>
+
+## Spoiler
+
+```mdx
+<Spoiler rotulo="Qual é o período?">$T = 2\pi/\omega_0$</Spoiler>
+```
+
+<Spoiler rotulo="Qual é o período de cos(ω₀t)?">
+
+$T = 2\pi/\omega_0$
+
+</Spoiler>
+
+## Lembrete
+
+Mostra **outra nota** recolhida aqui dentro, sem copiar o texto: o conceito é escrito uma vez e aparece onde precisar.
+
+```mdx
+<Lembrete nota="cola-de-euler" />
+```
+
+<Lembrete nota="cola-de-euler" />
+
+## Próximos blocos
+
+`<Grafico>` (gráfico interativo com sliders), `<Simulador>`, `<Circuito>` (CircuitJS), `<Python>` (Python no navegador) e `<Tabela>` com busca. Ver [ARQUITETURA.md](https://github.com/R0bbyt3/robsidian/blob/main/ARQUITETURA.md) §5.

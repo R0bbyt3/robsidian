@@ -30,6 +30,8 @@ Um "Obsidian pessoal" na web: notas de estudo organizadas por área e matéria, 
 | Arquivos | **Cloudflare R2** | PDFs de prova, imagens grandes. 10 GB grátis |
 | CI/CD | **GitHub Actions** | Repo público → minutos ilimitados |
 | Linguagem | **TypeScript** estrito | |
+| Fonte | **Atkinson Hyperlegible** (uma família para tudo) + KaTeX para matemática | Feita para máxima legibilidade; fonte única no site inteiro |
+| Preview (até a fase 2) | **GitHub Pages** em `r0bbyt3.github.io/robsidian` | Grátis, sem token; sai quando entrar a Cloudflare |
 
 Versões: usar as mais recentes estáveis no momento da instalação e fixar no `package-lock.json`. Seguir a doc oficial de cada lib para a integração com Cloudflare (as APIs mudam).
 
@@ -133,6 +135,16 @@ O schema fica em `src/content.config.ts`, estendendo o do Starlight. Build falha
 
 ## 5. Blocos (padrões reutilizáveis)
 
+Já existem (fase 0): `Formula`, `Cola`, `Exercicio` + `Passo` + `Resultado`, `Aviso`, `Analogia`, `Spoiler`, `Lembrete`. Também: `[[wikilinks]]` com checagem no build, "Veja também" e "Mencionada em" (backlinks) no fim de cada nota, índices de matéria automáticos e impressão limpa.
+
+### Sistema visual (herdado do Lab de Sinais)
+- 6 tamanhos de texto (`--rb-fs-xs` … `--rb-fs-xl`), 2 pesos, 2 raios, 1 medida de leitura (`--rb-medida`).
+- Cores: azul/laranja/verde para dados e gráficos, roxo (`--rb-foco`) para interação e destaque, verde também para resultado.
+- Destaques com **fio à esquerda**, sem caixa pesada. Caixa só para o que se consulta (cola, lembrete) ou se mexe (simulador).
+- Rótulos em versalete (`.rb-rotulo`), um estilo só.
+- Tema claro e escuro.
+
+
 Ficam em `src/blocos/`, um arquivo por bloco, importáveis em qualquer MDX. Todos têm de funcionar sem JS quando possível (conteúdo visível no HTML) e ser imprimíveis.
 
 | Bloco | Para quê |
@@ -149,7 +161,7 @@ Ficam em `src/blocos/`, um arquivo por bloco, importáveis em qualquer MDX. Todo
 | `<Python>` | Célula Python com Pyodide (lazy) |
 | `<Tabela>` | Tabela de pares (ex.: transformadas) com busca |
 
-Regras: props tipadas, sem estado global, CSS em escopo do componente usando os tokens de `src/styles/`. Bloco novo → exemplo de uso em `src/content/docs/_blocos.mdx` (página de catálogo, fora do menu).
+Regras: props tipadas, sem estado global, CSS em escopo do componente usando os tokens de `src/styles/`. Bloco novo → exemplo de uso em `src/content/docs/guia/blocos.mdx` (catálogo).
 
 Origem: os blocos do "Laboratório de Sinais EDSS" (artefato) já implementam vários desses padrões; extrair de lá ao migrar.
 
@@ -299,7 +311,7 @@ Fonte: artefatos do claude.ai do Robbie (ler com as ferramentas de artefato). Ma
 
 | Fase | Entrega | Pronto quando |
 |---|---|---|
-| **0. Esqueleto** | Astro + Starlight + KaTeX, as 4 áreas e matérias (páginas índice vazias), CI e deploy funcionando | Site no ar em `*.workers.dev` e push publica sozinho |
+| **0. Esqueleto** ✅ | Astro + Starlight + KaTeX, as 4 áreas e matérias, blocos básicos, wikilinks/backlinks, CI e preview no GitHub Pages | Site no ar e push publica sozinho |
 | **1. Blocos + Cálculo 4** | Blocos principais extraídos do Lab de Sinais; Cálculo 4 migrado | Cálculo 4 navegável com as interações do Lab |
 | **2. Login + progresso** | D1, Drizzle, Better Auth (Google/GitHub), progresso e favoritos | Logar, marcar nota como "entendi" e ver em "minha conta" |
 | **3. Resto da migração** | Física, Circuitos, Computação | Todos os artefatos de estudo no site |

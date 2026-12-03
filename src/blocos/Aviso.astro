@@ -1,0 +1,45 @@
+---
+/**
+ * <Aviso> — destaque didático com fio à esquerda (sem caixa pesada).
+ *
+ *   <Aviso tipo="cai-na-prova">Sempre pedem o esboço do |X(ω)|.</Aviso>
+ *   <Aviso tipo="pegadinha">O sinc tem zero em ω = 2π/T, não em π/T.</Aviso>
+ *   <Aviso tipo="ideia">Convolução no tempo vira produto na frequência.</Aviso>
+ *   <Aviso tipo="dica" titulo="Atalho">…</Aviso>
+ *
+ * tipos: ideia (verde) · dica (azul) · cai-na-prova (roxo) · pegadinha (laranja)
+ */
+type Tipo = 'ideia' | 'dica' | 'cai-na-prova' | 'pegadinha';
+interface Props {
+  tipo?: Tipo;
+  titulo?: string;
+}
+const ROTULOS: Record<Tipo, string> = {
+  ideia: 'Ideia-chave',
+  dica: 'Dica',
+  'cai-na-prova': 'Cai na prova',
+  pegadinha: 'Pegadinha',
+};
+const { tipo = 'ideia', titulo } = Astro.props;
+---
+
+<aside class={`rb-aviso rb-aviso-${tipo}`}>
+  <span class="rb-rotulo">{titulo ?? ROTULOS[tipo]}</span>
+  <div class="rb-aviso-corpo"><slot /></div>
+</aside>
+
+<style>
+  .rb-aviso {
+    --cor: var(--rb-verde);
+    margin: 1.5rem 0;
+    padding: 0.1rem 0 0.1rem 0.9rem;
+    border-left: 3px solid var(--cor);
+    max-width: var(--rb-medida);
+  }
+  .rb-aviso .rb-rotulo { color: var(--cor); }
+  .rb-aviso-dica { --cor: var(--rb-azul); }
+  .rb-aviso-cai-na-prova { --cor: var(--rb-foco); }
+  .rb-aviso-pegadinha { --cor: var(--rb-laranja); }
+  .rb-aviso-corpo > :global(:first-child) { margin-top: 0.15rem; }
+  .rb-aviso-corpo > :global(:last-child) { margin-bottom: 0; }
+</style>

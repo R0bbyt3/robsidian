@@ -1,0 +1,60 @@
+/* Estilo do texto das notas. Hierarquia: h1 (xl) > h2 (lg) > h3 (md) > h4 (base, negrito). */
+
+.sl-markdown-content {
+  color: var(--rb-tinta);
+}
+
+.sl-markdown-content :is(p, ul, ol, dl, blockquote) {
+  max-width: var(--rb-medida);
+}
+
+.sl-markdown-content h2 {
+  font-size: var(--rb-fs-lg);
+  font-weight: var(--rb-peso-forte);
+  margin-top: 2.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rb-linha);
+}
+.sl-markdown-content h2:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.sl-markdown-content h3 { font-size: var(--rb-fs-md); font-weight: var(--rb-peso-forte); margin-top: 2rem; }
+.sl-markdown-content h4 { font-size: var(--rb-fs-base); font-weight: var(--rb-peso-forte); margin-top: 1.6rem; }
+
+.sl-markdown-content :is(b, strong) { font-weight: var(--rb-peso-forte); color: var(--rb-tinta); }
+
+/* links internos [[...]]: pontilhado, para diferenciar de link externo */
+.sl-markdown-content a.wikilink {
+  color: var(--rb-foco);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.sl-markdown-content a.wikilink:hover { text-decoration-style: solid; }
+
+/* matemática: KaTeX sempre; fórmula em bloco rola de lado em tela pequena */
+.katex { font-size: 1.08em; }
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+/* tabelas mais leves */
+.sl-markdown-content table { font-size: var(--rb-fs-sm); }
+.sl-markdown-content th { font-weight: var(--rb-peso-forte); }
+
+/* rótulo em versalete: um estilo só para todos os blocos */
+.rb-rotulo {
+  display: block;
+  font-size: var(--rb-fs-xs);
+  font-weight: var(--rb-peso-forte);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rb-suave);
+}
+
+/* marca-texto */
+mark {
+  background: var(--rb-marca-texto);
+  color: inherit;
+  padding: 0 0.15em;
+  border-radius: 3px;
+}

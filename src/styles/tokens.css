@@ -1,0 +1,85 @@
+/* Tokens do robsidian.
+   Origem: sistema visual do "Laboratório de Sinais" (6 tamanhos, 2 pesos, 2 raios, 1 medida de leitura,
+   cores azul/laranja/verde para gráficos e roxo como cor de foco).
+   Regra: componentes usam SÓ variáveis daqui (--rb-*) ou do Starlight (--sl-*). Nada de cor solta. */
+
+:root {
+  /* ---------- fonte única: Atkinson Hyperlegible (feita para legibilidade); matemática sempre em KaTeX ---------- */
+  --rb-fonte: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rb-fonte-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --sl-font: var(--rb-fonte);
+  --sl-font-mono: var(--rb-fonte-mono);
+
+  /* ---------- tipografia: 6 tamanhos, 2 pesos ---------- */
+  --rb-fs-xs: 0.8rem;
+  --rb-fs-sm: 0.9rem;
+  --rb-fs-base: 1.0625rem;
+  --rb-fs-md: 1.2rem;
+  --rb-fs-lg: 1.45rem;
+  --rb-fs-xl: 1.9rem;
+  --rb-peso-normal: 400;
+  --rb-peso-forte: 700;
+  --rb-altura-linha: 1.65;
+  --sl-text-body: var(--rb-fs-base);
+  --sl-line-height: var(--rb-altura-linha);
+
+  /* ---------- forma ---------- */
+  --rb-r-sm: 6px;
+  --rb-r-md: 10px;
+  --rb-medida: 74ch;
+  --sl-content-width: 50rem;
+
+  /* ---------- cores (tema escuro = padrão do Starlight) ---------- */
+  --rb-pagina: #11151d;
+  --rb-superficie: #191f2a;
+  --rb-tinta: #edf1f7;
+  --rb-suave: #b5becc;
+  --rb-linha: #465061;
+  --rb-azul: #78a5ff;
+  --rb-laranja: #ffad68;
+  --rb-verde: #4cc48c;
+  --rb-vermelho: #ff8a8a;
+  --rb-foco: #b5a1ff;
+  --rb-marca-texto: rgb(234 179 8 / 14%);
+
+  /* Starlight lê estas: */
+  --sl-color-accent-low: #2a2350;
+  --sl-color-accent: #8f78f0;
+  --sl-color-accent-high: #d9cfff;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #edf1f7;
+  --sl-color-gray-2: #d3dae5;
+  --sl-color-gray-3: #b5becc;
+  --sl-color-gray-4: #7d8798;
+  --sl-color-gray-5: #465061;
+  --sl-color-gray-6: #252c39;
+  --sl-color-gray-7: #191f2a;
+  --sl-color-black: #11151d;
+}
+
+:root[data-theme='light'] {
+  --rb-pagina: #f8fafc;
+  --rb-superficie: #ffffff;
+  --rb-tinta: #172033;
+  --rb-suave: #5c6679;
+  --rb-linha: #cbd3df;
+  --rb-azul: #2864dc;
+  --rb-laranja: #c7650f;
+  --rb-verde: #23804f;
+  --rb-vermelho: #c43d3d;
+  --rb-foco: #7056d8;
+  --rb-marca-texto: rgb(234 179 8 / 22%);
+
+  --sl-color-accent-low: #ece8fb;
+  --sl-color-accent: #7056d8;
+  --sl-color-accent-high: #3d2a99;
+  --sl-color-white: #0f1522;
+  --sl-color-gray-1: #172033;
+  --sl-color-gray-2: #2a3449;
+  --sl-color-gray-3: #5c6679;
+  --sl-color-gray-4: #8a93a3;
+  --sl-color-gray-5: #cbd3df;
+  --sl-color-gray-6: #e8ecf2;
+  --sl-color-gray-7: #f3f5f9;
+  --sl-color-black: #f8fafc;
+}

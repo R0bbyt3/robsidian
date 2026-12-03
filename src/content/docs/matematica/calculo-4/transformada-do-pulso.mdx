@@ -1,0 +1,112 @@
+---
+title: Transformada do pulso retangular
+description: Do retângulo ao sinc pela definição, passo a passo, com os zeros e o valor em ω = 0.
+area: matematica
+materia: calculo-4
+tags: [exercicio, fourier, transformada]
+status: pronto
+relacionados: [cola-de-euler]
+origem: https://claude.ai/artifact/CCSHCN22JSZpRQ1tBbaLB2
+sidebar:
+  order: 20
+---
+
+import Exercicio from '@/blocos/Exercicio.astro';
+import Passo from '@/blocos/Passo.astro';
+import Resultado from '@/blocos/Resultado.astro';
+import Aviso from '@/blocos/Aviso.astro';
+import Spoiler from '@/blocos/Spoiler.astro';
+import Lembrete from '@/blocos/Lembrete.astro';
+import Formula from '@/blocos/Formula.astro';
+
+O pulso retangular é o "hello world" da transformada de Fourier: cai em toda prova e a resposta (um **sinc**) reaparece em convolução, amostragem e filtros.
+
+<Formula nome="Definição da transformada" tex="X(\omega) = \int_{-\infty}^{\infty} x(t)\, e^{-j\omega t}\, dt" />
+
+<Lembrete nota="cola-de-euler" titulo="Euler e complexos (vai precisar)" />
+
+<Exercicio titulo="Transformada do pulso de largura T" fonte="formato G3">
+
+Seja $x(t) = 1$ para $|t| < T/2$ e $x(t) = 0$ fora disso. Calcule $X(\omega)$ pela definição, diga quanto vale $X(0)$ e onde estão os zeros.
+
+<div slot="dica">
+
+Fora do pulso o integrando é zero, então os limites viram $-T/2$ e $T/2$. Depois de integrar, junte as exponenciais com a fórmula do seno da [[cola-de-euler|cola de Euler]].
+
+</div>
+
+<div slot="resolucao">
+
+<Passo titulo="Cortar os limites da integral" porque="x(t) só é diferente de zero dentro do pulso">
+
+$$
+X(\omega) = \int_{-T/2}^{T/2} 1 \cdot e^{-j\omega t}\, dt
+$$
+
+</Passo>
+
+<Passo titulo="Integrar a exponencial" porque="a = −jω na regra ∫e^{at}dt = e^{at}/a">
+
+$$
+X(\omega) = \left[ \frac{e^{-j\omega t}}{-j\omega} \right]_{-T/2}^{T/2} = \frac{e^{-j\omega T/2} - e^{j\omega T/2}}{-j\omega}
+$$
+
+</Passo>
+
+<Passo titulo="Arrumar o sinal e reconhecer o seno" porque="trocar a ordem do numerador cancela o sinal de −jω">
+
+$$
+X(\omega) = \frac{e^{j\omega T/2} - e^{-j\omega T/2}}{j\omega} = \frac{2}{\omega} \cdot \frac{e^{j\omega T/2} - e^{-j\omega T/2}}{2j} = \frac{2\sin(\omega T/2)}{\omega}
+$$
+
+</Passo>
+
+<Passo titulo="Escrever no formato sinc" porque="multiplicar e dividir por T/2 deixa o argumento igual em cima e embaixo">
+
+$$
+X(\omega) = T \cdot \frac{\sin(\omega T/2)}{\omega T/2}
+$$
+
+</Passo>
+
+<Passo titulo="Valor em ω = 0 e zeros" porque="sin(u)/u → 1 quando u → 0; o seno zera em múltiplos de π">
+
+$X(0) = T$ (a área do pulso). Zeros quando $\omega T/2 = k\pi$, ou seja, $\omega = \dfrac{2\pi k}{T}$ com $k \neq 0$.
+
+</Passo>
+
+<Resultado>
+
+$$
+X(\omega) = T\,\frac{\sin(\omega T/2)}{\omega T/2}, \qquad X(0) = T, \qquad \text{zeros em } \omega = \frac{2\pi k}{T},\ k \neq 0
+$$
+
+</Resultado>
+
+</div>
+
+</Exercicio>
+
+<Aviso tipo="pegadinha">
+
+O primeiro zero é em $\omega = 2\pi/T$, **não** em $\pi/T$. O argumento do seno é $\omega T/2$, e ele precisa chegar a $\pi$.
+
+</Aviso>
+
+<Aviso tipo="ideia">
+
+Pulso **mais largo** no tempo → sinc **mais estreito** na frequência (os zeros $2\pi/T$ se aproximam). Tempo e frequência trocam largura.
+
+</Aviso>
+
+<Aviso tipo="cai-na-prova">
+
+Pedem quase sempre o esboço de $X(\omega)$: marque $X(0) = T$ no centro e os zeros em $\pm 2\pi/T, \pm 4\pi/T, \dots$
+
+<Spoiler rotulo="E se o pulso tiver altura A?">
+
+Tudo multiplica por $A$: $X(\omega) = A\,T\,\dfrac{\sin(\omega T/2)}{\omega T/2}$ e $X(0) = A\,T$. Os zeros não mudam.
+
+</Spoiler>
+
+</Aviso>
