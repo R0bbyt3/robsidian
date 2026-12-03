@@ -23,15 +23,15 @@ Um "Obsidian pessoal" na web: notas de estudo organizadas por área e matéria, 
 |---|---|---|
 | Framework | **Astro** | Feito para sites de conteúdo; MDX nativo; ilhas interativas (só carrega JS onde precisa); aceita componentes React/Svelte/Vue/vanilla, então qualquer lib do npm serve |
 | Tema base | **Starlight** (Astro) | Menu lateral, busca (Pagefind), modo escuro, navegação anterior/próximo, responsivo e acessível prontos |
-| Hospedagem | **Cloudflare Workers** (static assets + SSR) via `@astrojs/cloudflare` | Grátis; assets estáticos sem limite de requisição |
-| Banco | **Cloudflare D1** (SQLite) | Grátis; migrações via wrangler |
-| ORM / migrações | **Drizzle ORM** + `drizzle-kit` | Schema em TypeScript, migrações SQL geradas e versionadas |
-| Login | **Better Auth** com OAuth **Google** e **GitHub** | Open source, roda dentro do Worker, adaptador Drizzle, sistema de plugins. Sem senha (hash de senha estoura os 10 ms de CPU do plano grátis) |
+| Hospedagem | **Cloudflare Pages** (`robsidian.pages.dev`) via `@astrojs/cloudflare` | Grátis; páginas estáticas sem limite; só `src/pages/api/*` roda no servidor |
+| Banco | **Cloudflare D1** (SQLite), banco `robsidian` | Grátis; migrações SQL em `migrations/` aplicadas pelo CI |
+| ORM / migrações | **Drizzle ORM** (consultas tipadas) + SQL escrito à mão em `migrations/` | Schema TS espelha o SQL; sem drizzle-kit para não ter dois sistemas de migração |
+| Login | **Better Auth** com OAuth **GitHub** (Google depois) | Open source, roda na Cloudflare, adaptador Drizzle. Sem senha (hash estoura os 10 ms de CPU do plano grátis). Cadastro = primeiro login |
 | Arquivos | **Cloudflare R2** | PDFs de prova, imagens grandes. 10 GB grátis |
 | CI/CD | **GitHub Actions** | Repo público → minutos ilimitados |
 | Linguagem | **TypeScript** estrito | |
 | Fonte | **Atkinson Hyperlegible** (uma família para tudo) + KaTeX para matemática | Feita para máxima legibilidade; fonte única no site inteiro |
-| Preview (até a fase 2) | **GitHub Pages** em `r0bbyt3.github.io/robsidian` | Grátis, sem token; sai quando entrar a Cloudflare |
+
 
 Versões: usar as mais recentes estáveis no momento da instalação e fixar no `package-lock.json`. Seguir a doc oficial de cada lib para a integração com Cloudflare (as APIs mudam).
 
@@ -181,7 +181,11 @@ features/progresso/
 
 `src/db/schema.ts` reexporta todos os `schema.ts`. Adicionar uma feature = criar a pasta, reexportar o schema, `npm run db:generate`, criar a rota em `pages/api/`. Remover = o inverso + migração de drop.
 
-### Features iniciais
+### Features iniciais (fase 2, prontas)
+
+Rotas: `/api/auth/*` (Better Auth), `GET /api/estado?nota=`, `GET|PUT /api/progresso`, `GET|PUT /api/favoritos`. Página `/conta/` (entrar, sair, favoritas, progresso). Barra "Lendo / Entendi / Revisar · Favoritar" no topo das notas.
+
+Economia do plano grátis: quem nunca entrou não faz requisição ao servidor (marca `rb-logado` no localStorage); a sessão fica num cookie assinado por 5 min (`cookieCache`) para poupar o D1.
 
 - **auth** – Better Auth (Google + GitHub). Tabelas padrão do Better Auth (`user`, `session`, `account`, `verification`) + coluna `role` (`admin` | `leitor`). Quem tem e-mail em `ADMIN_EMAILS` vira admin no primeiro login.
 - **progresso** – `progresso(user_id, nota_slug, status, atualizado_em)`; status: `lendo` | `entendi` | `revisar`. Exercício marcado como feito.
@@ -207,31 +211,32 @@ features/progresso/
 
 ## 8. Pipeline (CI/CD)
 
-### `ci.yml` – em pull request e push
+### Job `build` (`.github/workflows/site.yml`) – em todo push e PR
 
 1. `npm ci`
 2. `npm run check` (astro check + tsc)
 3. `npm run lint`
 4. `npm run build` (falha em frontmatter inválido e wikilink quebrado)
 
-### `deploy.yml` – em push na `main` (depois do CI passar)
+### Job `deploy` (mesmo `site.yml`) – em push na `main`, depois do build
 
-1. `npm ci && npm run build`
-2. `npx wrangler d1 migrations apply robsidian --remote`
-3. `npx wrangler deploy`
+1. Confere se os 5 segredos existem (erro claro se faltar algum)
+2. Cria o projeto `robsidian` no Pages se ainda não existir
+3. `wrangler d1 migrations apply robsidian --remote`
+4. Envia `BETTER_AUTH_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` ao Pages
+5. `wrangler pages deploy dist`
 
 ### Segredos
 
 | Onde | Nome | Para quê |
 |---|---|---|
-| GitHub → Secrets | `CLOUDFLARE_API_TOKEN` | wrangler no CI (permissões: Workers Scripts edit, D1 edit, R2 edit) |
-| GitHub → Secrets | `CLOUDFLARE_ACCOUNT_ID` | idem |
-| Worker (`wrangler secret put`) | `BETTER_AUTH_SECRET` | assinatura das sessões |
-| Worker | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth Google |
-| Worker | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | OAuth GitHub |
-| Worker (var) | `ADMIN_EMAILS` | lista de e-mails admin |
+| GitHub → Secrets | `CLOUDFLARE_API_TOKEN` | token `robsidian-ci` (D1 edit, Pages edit, Workers scripts edit; só esta conta) |
+| GitHub → Secrets | `CLOUDFLARE_ACCOUNT_ID` | conta da Cloudflare |
+| GitHub → Secrets | `BETTER_AUTH_SECRET` | assinatura das sessões; o CI repassa ao Pages |
+| GitHub → Secrets | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | OAuth App `robsidian` (callback `https://robsidian.pages.dev/api/auth/callback/github`); o CI repassa como `GITHUB_CLIENT_ID/SECRET` |
+| `wrangler.jsonc` (vars) | `SITE_URL`, `ADMIN_EMAILS` | URL pública e e-mails admin (não são segredo) |
 
-Local: `.dev.vars` (no `.gitignore`) com os mesmos nomes; D1 local via `wrangler dev`.
+Local: copiar `.dev.vars.exemplo` para `.dev.vars` (ignorado). O login local precisa de um segundo OAuth App com callback em `localhost:4321`.
 
 ### Fluxo de trabalho
 
@@ -313,7 +318,7 @@ Fonte: artefatos do claude.ai do Robbie (ler com as ferramentas de artefato). Ma
 |---|---|---|
 | **0. Esqueleto** ✅ | Astro + Starlight + KaTeX, as 4 áreas e matérias, blocos básicos, wikilinks/backlinks, CI e preview no GitHub Pages | Site no ar e push publica sozinho |
 | **1. Blocos + Cálculo 4** | Blocos principais extraídos do Lab de Sinais; Cálculo 4 migrado | Cálculo 4 navegável com as interações do Lab |
-| **2. Login + progresso** | D1, Drizzle, Better Auth (Google/GitHub), progresso e favoritos | Logar, marcar nota como "entendi" e ver em "minha conta" |
+| **2. Login + progresso** ✅ (código) | D1, Drizzle, Better Auth (Google/GitHub), progresso e favoritos | Logar, marcar nota como "entendi" e ver em "minha conta" |
 | **3. Resto da migração** | Física, Circuitos, Computação | Todos os artefatos de estudo no site |
 | **4. Cara de Obsidian** | Wikilinks, backlinks, grafo de notas | Grafo navegável na home |
 | **5. Edição no site** | Feature `editor` (commit via API do GitHub) | Editar uma nota pelo celular sem abrir o Claude |
@@ -323,5 +328,6 @@ Fonte: artefatos do claude.ai do Robbie (ler com as ferramentas de artefato). Ma
 ## 12. Decisões em aberto
 
 - Física FIS4002 é Física 2? ENG4420 é Circuitos 1?
+- Login com Google (precisa de tela de consentimento no Google Cloud).
 - Domínio próprio (ex.: `.com.br`) ou ficar no `workers.dev`.
 - Licença do conteúdo (sugestão: CC BY-NC-SA 4.0 para as notas, MIT para o código).
