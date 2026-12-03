@@ -45,6 +45,7 @@ export default defineConfig({
       components: {
         MarkdownContent: './src/componentes/ConteudoNota.astro',
         SocialIcons: './src/componentes/IconesDoTopo.astro',
+        Sidebar: './src/componentes/MenuLateral.astro',
       },
     }),
   ],
