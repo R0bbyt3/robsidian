@@ -1,0 +1,171 @@
+---
+/**
+ * Override do Sidebar do Starlight: menu lateral que mostra só o lugar onde você está.
+ *   Nota ou visão geral de matéria → "← Área" + as notas da matéria.
+ *   Página de área                 → "← Início" + as matérias da área.
+ *   Guia                           → "← Início" + as páginas do guia.
+ * As áreas ficam na página inicial; o menu não repete a árvore inteira.
+ */
+import MobileMenuFooter from '@astrojs/starlight/components/MobileMenuFooter.astro';
+import { areas } from '../lib/estrutura.mjs';
+import { todasAsNotas, urlDa, type Nota } from '../lib/notas';
+
+const id: string = Astro.locals.starlightRoute.id.replace(/\/index$/, '').replace(/^index$/, '');
+const partes = id.split('/').filter(Boolean);
+const notas = await todasAsNotas();
+
+const ordenar = (a: Nota, b: Nota) =>
+  (a.data.sidebar?.order ?? 999) - (b.data.sidebar?.order ?? 999) ||
+  a.data.title.localeCompare(b.data.title, 'pt-BR');
+const filhasDe = (pasta: string) =>
+  notas.filter((n) => n.id.startsWith(`${pasta}/`) && n.id.split('/').length === pasta.split('/').length + 1).sort(ordenar);
+
+type Item = { titulo: string; href: string; atual: boolean; extra?: string };
+let voltar = { titulo: 'Início', href: urlDa('') };
+let titulo = '';
+let tituloHref = '';
+let itens: Item[] = [];
+
+const area = areas.find((a) => a.slug === partes[0]);
+
+if (area && partes.length >= 2) {
+  const materia = area.materias.find((m) => m.slug === partes[1]);
+  const pasta = `${area.slug}/${partes[1]}`;
+  voltar = { titulo: area.titulo, href: urlDa(area.slug) };
+  titulo = materia?.titulo ?? partes[1];
+  tituloHref = urlDa(pasta);
+  itens = [
+    { titulo: 'Visão geral', href: urlDa(pasta), atual: id === pasta },
+    ...filhasDe(pasta).map((n) => ({ titulo: n.data.sidebar?.label ?? n.data.title, href: urlDa(n), atual: n.id === id })),
+  ];
+} else if (area) {
+  titulo = area.titulo;
+  tituloHref = urlDa(area.slug);
+  itens = area.materias.map((m) => {
+    const qtd = filhasDe(`${area.slug}/${m.slug}`).length;
+    return { titulo: m.titulo, href: urlDa(`${area.slug}/${m.slug}`), atual: false, extra: qtd ? String(qtd) : undefined };
+  });
+} else if (partes[0] === 'guia') {
+  titulo = 'Guia';
+  itens = filhasDe('guia').map((n) => ({ titulo: n.data.sidebar?.label ?? n.data.title, href: urlDa(n), atual: n.id === id }));
+} else {
+  itens = areas.map((a) => ({ titulo: a.titulo, href: urlDa(a.slug), atual: false }));
+}
+---
+
+<script is:inline>
+  try { if (localStorage.getItem('rb-menu') === 'fechado') document.documentElement.dataset.rbMenu = 'fechado'; } catch {}
+</script>
+
+<nav class="rb-menu" aria-label="Navegação da seção">
+  <div class="rb-topo">
+    {id && (
+      <a class="rb-voltar" href={voltar.href} title={`Voltar para ${voltar.titulo}`} aria-label={`Voltar para ${voltar.titulo}`}>←</a>
+    )}
+    {titulo && (tituloHref ? <a class="rb-titulo" href={tituloHref}>{titulo}</a> : <span class="rb-titulo">{titulo}</span>)}
+    <button class="rb-esconder" type="button" data-rb-alternar title="Esconder menu" aria-label="Esconder menu">«</button>
+  </div>
+  <ul>
+    {itens.map((i) => (
+      <li>
+        <a href={i.href} aria-current={i.atual ? 'page' : undefined}>
+          <span>{i.titulo}</span>
+          {i.extra && <span class="rb-qtd">{i.extra}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+<button class="rb-mostrar" type="button" data-rb-alternar title="Mostrar menu" aria-label="Mostrar menu">»</button>
+<div class="rb-rodape-mobile"><MobileMenuFooter /></div>
+
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-rb-alternar]')) {
+    b.addEventListener('click', () => {
+      const raiz = document.documentElement;
+      const fechar = raiz.dataset.rbMenu !== 'fechado';
+      if (fechar) raiz.dataset.rbMenu = 'fechado';
+      else delete raiz.dataset.rbMenu;
+      try { localStorage.setItem('rb-menu', fechar ? 'fechado' : 'aberto'); } catch {}
+    });
+  }
+</script>
+
+<style>
+  .rb-menu { display: grid; gap: 0.5rem; }
+  .rb-topo {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.75rem;
+  }
+  .rb-voltar, .rb-esconder, .rb-mostrar {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: var(--rb-r-sm);
+    background: none;
+    color: var(--rb-suave);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .rb-voltar:hover, .rb-esconder:hover, .rb-mostrar:hover { color: var(--rb-tinta); background: var(--rb-superficie); }
+  .rb-titulo {
+    flex: 1;
+    color: var(--rb-suave);
+    font-size: var(--rb-fs-xs);
+    font-weight: var(--rb-peso-forte);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .rb-titulo:hover { color: var(--rb-tinta); }
+  .rb-esconder { margin-inline-start: auto; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li a {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--rb-r-sm);
+    color: var(--rb-suave);
+    text-decoration: none;
+    font-size: var(--rb-fs-sm);
+  }
+  li a:hover { color: var(--rb-tinta); background: var(--rb-superficie); }
+  li a[aria-current='page'] {
+    color: var(--sl-color-accent-high);
+    background: var(--sl-color-accent-low);
+    font-weight: var(--rb-peso-forte);
+  }
+  .rb-qtd { color: var(--rb-suave); font-size: var(--rb-fs-xs); }
+  .rb-mostrar { display: none; }
+  .rb-rodape-mobile { margin-top: 1rem; }
+  @media (max-width: 49.99rem) {
+    .rb-esconder { display: none; }
+  }
+  @media (min-width: 50rem) {
+    .rb-rodape-mobile { display: none; }
+  }
+</style>
+
+<style is:global>
+  /* Menu escondido (só no computador; no celular o Starlight já usa o botão de menu). */
+  @media (min-width: 50rem) {
+    :root[data-has-sidebar][data-rb-menu='fechado'] { --sl-content-inline-start: 0rem; }
+    :root[data-rb-menu='fechado'] .sidebar-pane { visibility: hidden; }
+    :root[data-rb-menu='fechado'] .rb-mostrar {
+      display: grid;
+      visibility: visible;
+      position: fixed;
+      top: calc(var(--sl-nav-height) + 0.75rem);
+      left: 0.75rem;
+      z-index: 10;
+      border: 1px solid var(--rb-linha);
+      background: var(--rb-pagina);
+    }
+  }
+</style>
