@@ -1,0 +1,146 @@
+---
+// /conta/ — entrar/sair e "meu estudo" (progresso e favoritos). Página estática; os dados vêm por script.
+// Também é o retorno do login: ?voltar=/caminho devolve a pessoa para a nota de onde ela saiu.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { todasAsNotas, urlDa } from '../lib/notas';
+
+const notas = Object.fromEntries((await todasAsNotas()).map((n) => [n.id, { titulo: n.data.title, url: urlDa(n) }]));
+---
+
+<StarlightPage frontmatter={{ title: 'Minha conta', description: 'Entrar, progresso e favoritos.', tableOfContents: false }}>
+  <div id="rb-conta" data-notas={JSON.stringify(notas)}>
+    <p class="rb-carregando">Carregando…</p>
+
+    <section data-anon hidden>
+      <p>Entre para marcar o que já leu, o que entendeu e o que precisa revisar, e para guardar notas favoritas. Ler continua aberto para todo mundo.</p>
+      <button type="button" class="rb-btn" data-entrar>Entrar com GitHub</button>
+      <p class="rb-erro" data-erro hidden></p>
+    </section>
+
+    <section data-logado hidden>
+      <p class="rb-quem"><img alt="" width="40" height="40" data-foto hidden /> <span data-nome></span> <span class="rb-papel" data-papel></span></p>
+
+      <h2>Favoritas</h2>
+      <ul data-favoritas></ul>
+
+      <h2>Meu progresso</h2>
+      <div data-progresso></div>
+
+      <p><button type="button" class="rb-btn rb-btn-leve" data-sair>Sair</button></p>
+    </section>
+  </div>
+</StarlightPage>
+
+<script>
+  import { api, entrarComGitHub, lembrarLogado, sair, usuarioAtual } from '../features/auth/cliente';
+
+  type Nota = { titulo: string; url: string };
+  const raiz = document.getElementById('rb-conta')!;
+  const notas: Record<string, Nota> = JSON.parse(raiz.dataset.notas || '{}');
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => raiz.querySelector<T>(sel)!;
+
+  const params = new URLSearchParams(location.search);
+  const voltar = params.get('voltar');
+  // só aceita caminho interno, para não virar redirecionamento aberto
+  const destino = voltar && voltar.startsWith('/') && !voltar.startsWith('//') ? voltar : null;
+
+  const link = (id: string) => {
+    const n = notas[id];
+    const li = document.createElement('li');
+    if (!n) {
+      li.textContent = `${id} (nota removida)`;
+      return li;
+    }
+    const a = document.createElement('a');
+    a.href = n.url;
+    a.textContent = n.titulo;
+    li.append(a);
+    return li;
+  };
+
+  async function iniciar() {
+    const u = await usuarioAtual(true);
+    $('.rb-carregando').hidden = true;
+
+    if (!u) {
+      $('[data-anon]').hidden = false;
+      $('[data-entrar]').addEventListener('click', () =>
+        entrarComGitHub(destino ?? location.pathname).catch((e) => {
+          const erro = $('[data-erro]');
+          erro.textContent = 'Não deu para entrar agora. Tente de novo em instantes.';
+          erro.hidden = false;
+          console.error(e);
+        }),
+      );
+      return;
+    }
+
+    lembrarLogado();
+    if (destino && destino !== location.pathname) {
+      location.replace(destino);
+      return;
+    }
+
+    $('[data-logado]').hidden = false;
+    $('[data-nome]').textContent = u.name;
+    if (u.role === 'admin') $('[data-papel]').textContent = 'admin';
+    if (u.image) {
+      const f = $<HTMLImageElement>('[data-foto]');
+      f.src = u.image;
+      f.hidden = false;
+    }
+    $('[data-sair]').addEventListener('click', async () => {
+      await sair();
+      location.reload();
+    });
+
+    const [favs, prog] = await Promise.all([
+      api<{ itens: { nota: string }[] }>('api/favoritos').catch(() => ({ itens: [] })),
+      api<{ itens: { nota: string; status: string }[] }>('api/progresso').catch(() => ({ itens: [] })),
+    ]);
+
+    const ulFav = $('[data-favoritas]');
+    if (favs.itens.length) favs.itens.forEach((f) => ulFav.append(link(f.nota)));
+    else ulFav.innerHTML = '<li class="rb-vazio">Nenhuma ainda. Use ☆ no topo de uma nota.</li>';
+
+    const caixa = $('[data-progresso]');
+    const grupos: [string, string][] = [
+      ['revisar', 'Para revisar'],
+      ['lendo', 'Lendo'],
+      ['entendi', 'Entendi'],
+    ];
+    let algum = false;
+    for (const [status, titulo] of grupos) {
+      const itens = prog.itens.filter((p) => p.status === status);
+      if (!itens.length) continue;
+      algum = true;
+      const h = document.createElement('h3');
+      h.textContent = `${titulo} (${itens.length})`;
+      const ul = document.createElement('ul');
+      itens.forEach((p) => ul.append(link(p.nota)));
+      caixa.append(h, ul);
+    }
+    if (!algum) caixa.innerHTML = '<p class="rb-vazio">Nada marcado ainda. Use Lendo / Entendi / Revisar no topo das notas.</p>';
+  }
+
+  iniciar();
+</script>
+
+<style>
+  .rb-btn {
+    padding: 0.5rem 1.1rem;
+    border: 0;
+    border-radius: var(--rb-r-sm);
+    background: var(--rb-foco);
+    color: var(--rb-pagina);
+    font: inherit;
+    font-weight: var(--rb-peso-forte);
+    cursor: pointer;
+  }
+  .rb-btn-leve { background: none; border: 1px solid var(--rb-linha); color: var(--rb-tinta); }
+  .rb-quem { display: flex; align-items: center; gap: 0.6rem; font-size: var(--rb-fs-md); font-weight: var(--rb-peso-forte); }
+  .rb-quem img { border-radius: 50%; }
+  .rb-papel { font-size: var(--rb-fs-xs); color: var(--rb-foco); text-transform: uppercase; letter-spacing: 0.06em; }
+  .rb-vazio, .rb-carregando { color: var(--rb-suave); font-style: italic; }
+  .rb-erro { color: var(--rb-vermelho); }
+</style>

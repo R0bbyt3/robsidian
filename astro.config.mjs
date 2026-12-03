@@ -1,19 +1,24 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import cloudflare from '@astrojs/cloudflare';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { remarkWikilinks } from './src/lib/remark-wikilinks.mjs';
 import { menuLateral } from './src/lib/estrutura.mjs';
 
-// BASE_PATH e SITE_URL vêm do CI: no preview do GitHub Pages o site mora em /robsidian/.
-// Na Cloudflare (fase 2) o site fica na raiz e as variáveis não são passadas.
-const base = process.env.BASE_PATH || '/';
-const site = process.env.SITE_URL || 'https://robsidian.workers.dev';
+// Notas são pré-renderizadas (estáticas, grátis e sem limite na Cloudflare).
+// Só as rotas com `export const prerender = false` (src/pages/api/*) rodam no servidor.
+const base = '/';
 
 export default defineConfig({
-  site,
+  site: 'https://robsidian.pages.dev',
   base,
+  output: 'static',
+  adapter: cloudflare({
+    imageService: 'compile',
+    platformProxy: { enabled: true },
+  }),
   markdown: {
     remarkPlugins: [remarkMath, [remarkWikilinks, { base }]],
     rehypePlugins: [rehypeKatex],
@@ -39,6 +44,7 @@ export default defineConfig({
       ],
       components: {
         MarkdownContent: './src/componentes/ConteudoNota.astro',
+        SocialIcons: './src/componentes/IconesDoTopo.astro',
       },
     }),
   ],

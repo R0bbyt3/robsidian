@@ -1,0 +1,98 @@
+---
+// Barra no topo de cada nota: meu status (lendo / entendi / revisar) e favoritar.
+// Só aparece para quem está logado; quem nunca entrou não faz requisição nenhuma.
+interface Props {
+  nota: string;
+}
+const { nota } = Astro.props;
+---
+
+<div class="rb-barra" data-rb-barra data-nota={nota} hidden>
+  <div class="rb-barra-status" role="group" aria-label="Meu progresso nesta nota">
+    <button type="button" data-status="lendo" aria-pressed="false">Lendo</button>
+    <button type="button" data-status="entendi" aria-pressed="false">Entendi</button>
+    <button type="button" data-status="revisar" aria-pressed="false">Revisar</button>
+  </div>
+  <button type="button" class="rb-barra-fav" data-fav aria-pressed="false">☆ Favoritar</button>
+</div>
+
+<script>
+  import { api, usuarioAtual } from '../../auth/cliente';
+
+  type Estado = { usuario: unknown; status: string | null; favorito: boolean };
+
+  const barra = document.querySelector<HTMLElement>('[data-rb-barra]');
+  if (barra) iniciar(barra);
+
+  async function iniciar(barra: HTMLElement) {
+    const nota = barra.dataset.nota!;
+    if (!(await usuarioAtual())) return;
+    const estado = await api<Estado>(`api/estado?nota=${encodeURIComponent(nota)}`).catch(() => null);
+    if (!estado?.usuario) return;
+
+    const botoes = [...barra.querySelectorAll<HTMLButtonElement>('[data-status]')];
+    const fav = barra.querySelector<HTMLButtonElement>('[data-fav]')!;
+    const pintar = (status: string | null, favorito: boolean) => {
+      botoes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.status === status)));
+      fav.setAttribute('aria-pressed', String(favorito));
+      fav.textContent = favorito ? '★ Favorita' : '☆ Favoritar';
+    };
+    let { status, favorito } = estado;
+    pintar(status, favorito);
+    barra.hidden = false;
+
+    botoes.forEach((b) =>
+      b.addEventListener('click', async () => {
+        const novo = status === b.dataset.status ? null : b.dataset.status!; // clicar de novo desmarca
+        const antes = status;
+        status = novo;
+        pintar(status, favorito);
+        await api('api/progresso', 'PUT', { nota, status: novo }).catch(() => {
+          status = antes;
+          pintar(status, favorito);
+        });
+      }),
+    );
+    fav.addEventListener('click', async () => {
+      favorito = !favorito;
+      pintar(status, favorito);
+      await api('api/favoritos', 'PUT', { nota, favorito }).catch(() => {
+        favorito = !favorito;
+        pintar(status, favorito);
+      });
+    });
+  }
+</script>
+
+<style>
+  .rb-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 0 0 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rb-linha);
+  }
+  .rb-barra[hidden] { display: none; }
+  .rb-barra-status { display: inline-flex; gap: 0.35rem; }
+  .rb-barra button {
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: 999px;
+    background: none;
+    color: var(--rb-suave);
+    font: inherit;
+    font-size: var(--rb-fs-sm);
+    cursor: pointer;
+  }
+  .rb-barra button:hover { color: var(--rb-tinta); border-color: var(--rb-foco); }
+  .rb-barra button[aria-pressed='true'] {
+    color: var(--rb-tinta);
+    border-color: var(--rb-foco);
+    background: color-mix(in srgb, var(--rb-superficie) 80%, var(--rb-foco) 20%);
+    font-weight: var(--rb-peso-forte);
+  }
+  @media print { .rb-barra { display: none !important; } }
+</style>

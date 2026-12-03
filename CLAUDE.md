@@ -10,7 +10,9 @@ Site pessoal de estudos do Robbie (Engenharia de Computação, PUC-Rio), tipo um
 - `npm run dev` – servidor local
 - `npm run check` – astro check + tipos
 - `npm run build` – **rodar antes de todo commit**; falha em frontmatter inválido, wikilink quebrado ou fórmula KaTeX inválida
-- Fase 2 (banco): `npm run db:generate` e `npm run db:migrate:local` – criar quando entrar o D1 (ARQUITETURA §8)
+- `npm run db:nova -- nome` – cria `migrations/000N_nome.sql` (escrever o SQL à mão, espelhando o `schema.ts`)
+- `npm run db:migrate:local` – aplica as migrações no D1 local (`npm run preview` sobe o site com Cloudflare local)
+- Deploy: automático no push na `main` (migra o D1 remoto e publica em robsidian.pages.dev)
 
 Se não der para rodar o build no ambiente (sem acesso ao npm), faça push numa branch e confira o workflow `site` no GitHub Actions antes de levar para a `main`.
 
@@ -32,7 +34,7 @@ Se não der para rodar o build no ambiente (sem acesso ao npm), faça push numa 
 
 **Bloco novo:** só se nenhum bloco existente servir. Props tipadas, CSS em escopo usando os tokens de `src/styles/`, funcionar impresso, exemplo no catálogo.
 
-**Feature nova:** pasta nova em `src/features/`, reexportar o schema em `src/db/schema.ts`, `npm run db:generate`, commitar a migração gerada. Feature com migração vai por branch + PR.
+**Feature nova:** pasta nova em `src/features/` (`schema.ts`, `servico.ts`, `api.ts`, `componentes/`), reexportar o schema em `src/db/schema.ts`, `npm run db:nova -- nome` e escrever o SQL equivalente, rota fina em `src/pages/api/` com `export const prerender = false`. Toda rota começa com `usuarioDo(ctx)` (`src/features/auth/servico.ts`). No navegador, usar `api()` e `usuarioAtual()` de `src/features/auth/cliente.ts`. Feature com migração vai por branch.
 
 **Dependência nova:** preferir libs mantidas e populares; carregar sob demanda (ilha `client:visible` ou import dinâmico) se for pesada.
 

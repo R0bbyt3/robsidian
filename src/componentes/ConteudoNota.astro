@@ -2,10 +2,13 @@
 // Substitui o MarkdownContent do Starlight: mostra a nota e, no fim,
 // "Veja também" (frontmatter `relacionados`) e "Mencionada em" (backlinks, estilo Obsidian).
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import BarraDaNota from '../features/progresso/componentes/BarraDaNota.astro';
 import { mencoes, resolverAlvo, todasAsNotas, urlDa } from '../lib/notas';
 
 const entrada = Astro.locals.starlightRoute.entry;
 const ehNota = entrada.data.template !== 'splash';
+// barra de progresso só nas notas de verdade (area/materia/nota), não em índices nem no guia
+const temBarra = ehNota && entrada.id.split('/').length >= 3;
 
 const notas = await todasAsNotas();
 const relacionados = ehNota
@@ -19,6 +22,8 @@ const relacionados = ehNota
 const idsRel = new Set(relacionados.map((n) => n.id));
 const backlinks = ehNota ? (await mencoes(entrada.id)).filter((n) => !idsRel.has(n.id)) : [];
 ---
+
+{temBarra && <BarraDaNota nota={entrada.id} />}
 
 <Default><slot /></Default>
 

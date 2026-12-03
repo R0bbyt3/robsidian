@@ -1,0 +1,42 @@
+---
+// Link "Entrar" / nome da pessoa no topo do site. A página é estática; o nome aparece via script.
+const href = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}conta/`;
+---
+
+<a class="rb-botao-conta" href={href} data-rb-conta>
+  <img alt="" width="22" height="22" hidden />
+  <span>Entrar</span>
+</a>
+
+<script>
+  import { usuarioAtual } from '../cliente';
+  const el = document.querySelector<HTMLAnchorElement>('[data-rb-conta]');
+  usuarioAtual().then((u) => {
+    if (!el || !u) return;
+    el.querySelector('span')!.textContent = u.name.split(' ')[0] || 'Minha conta';
+    el.title = 'Minha conta';
+    const img = el.querySelector('img')!;
+    if (u.image) {
+      img.src = u.image;
+      img.hidden = false;
+    }
+  });
+</script>
+
+<style>
+  .rb-botao-conta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: 999px;
+    color: var(--rb-tinta);
+    font-size: var(--rb-fs-sm);
+    font-weight: var(--rb-peso-forte);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .rb-botao-conta:hover { border-color: var(--rb-foco); color: var(--rb-foco); }
+  .rb-botao-conta img { border-radius: 50%; }
+</style>

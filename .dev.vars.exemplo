@@ -1,0 +1,7 @@
+# Copie para .dev.vars (que é ignorado pelo git) e preencha para rodar o login localmente.
+# Para o login com GitHub funcionar em localhost, crie um SEGUNDO OAuth App no GitHub com
+# callback http://localhost:4321/api/auth/callback/github e use o id/segredo dele aqui.
+SITE_URL=http://localhost:4321
+BETTER_AUTH_SECRET=qualquer-texto-longo-so-para-dev
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=

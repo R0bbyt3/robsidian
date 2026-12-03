@@ -1,0 +1,21 @@
+// Configuração do Cloudflare Pages (robsidian.pages.dev).
+// Segredos (BETTER_AUTH_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET) NÃO ficam aqui:
+// o CI envia com `wrangler pages secret put`. Em dev local, ficam em .dev.vars (ver .dev.vars.exemplo).
+{
+  "name": "robsidian",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "SITE_URL": "https://robsidian.pages.dev",
+    "ADMIN_EMAILS": "robbie.xovs@gmail.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "robsidian",
+      "database_id": "e69683ca-073e-434a-93f9-8c54b8710281",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
