@@ -53,13 +53,18 @@ if (area && partes.length >= 2) {
 }
 ---
 
+<script is:inline>
+  try { if (localStorage.getItem('rb-menu') === 'fechado') document.documentElement.dataset.rbMenu = 'fechado'; } catch {}
+</script>
+
 <nav class="rb-menu" aria-label="Navegação da seção">
-  {id && (
-    <a class="rb-voltar" href={voltar.href}>
-      <span aria-hidden="true">←</span> {voltar.titulo}
-    </a>
-  )}
-  {titulo && (tituloHref ? <a class="rb-titulo" href={tituloHref}>{titulo}</a> : <span class="rb-titulo">{titulo}</span>)}
+  <div class="rb-topo">
+    {id && (
+      <a class="rb-voltar" href={voltar.href} title={`Voltar para ${voltar.titulo}`} aria-label={`Voltar para ${voltar.titulo}`}>←</a>
+    )}
+    {titulo && (tituloHref ? <a class="rb-titulo" href={tituloHref}>{titulo}</a> : <span class="rb-titulo">{titulo}</span>)}
+    <button class="rb-esconder" type="button" data-rb-alternar title="Esconder menu" aria-label="Esconder menu">«</button>
+  </div>
   <ul>
     {itens.map((i) => (
       <li>
@@ -71,24 +76,54 @@ if (area && partes.length >= 2) {
     ))}
   </ul>
 </nav>
+<button class="rb-mostrar" type="button" data-rb-alternar title="Mostrar menu" aria-label="Mostrar menu">»</button>
 <div class="rb-rodape-mobile"><MobileMenuFooter /></div>
 
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-rb-alternar]')) {
+    b.addEventListener('click', () => {
+      const raiz = document.documentElement;
+      const fechar = raiz.dataset.rbMenu !== 'fechado';
+      if (fechar) raiz.dataset.rbMenu = 'fechado';
+      else delete raiz.dataset.rbMenu;
+      try { localStorage.setItem('rb-menu', fechar ? 'fechado' : 'aberto'); } catch {}
+    });
+  }
+</script>
+
 <style>
-  .rb-menu { display: grid; gap: 0.35rem; }
-  .rb-voltar {
+  .rb-menu { display: grid; gap: 0.5rem; }
+  .rb-topo {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.75rem;
+  }
+  .rb-voltar, .rb-esconder, .rb-mostrar {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: var(--rb-r-sm);
+    background: none;
     color: var(--rb-suave);
-    font-size: var(--rb-fs-sm);
+    font: inherit;
     text-decoration: none;
-    padding: 0.2rem 0;
+    cursor: pointer;
   }
-  .rb-voltar:hover { color: var(--rb-tinta); }
+  .rb-voltar:hover, .rb-esconder:hover, .rb-mostrar:hover { color: var(--rb-tinta); background: var(--rb-superficie); }
   .rb-titulo {
-    color: var(--rb-tinta);
-    font-size: var(--rb-fs-md);
+    flex: 1;
+    color: var(--rb-suave);
+    font-size: var(--rb-fs-xs);
     font-weight: var(--rb-peso-forte);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     text-decoration: none;
-    margin: 0.3rem 0 0.4rem;
   }
+  .rb-titulo:hover { color: var(--rb-tinta); }
+  .rb-esconder { margin-inline-start: auto; }
   ul { list-style: none; padding: 0; margin: 0; }
   li a {
     display: flex;
@@ -107,8 +142,30 @@ if (area && partes.length >= 2) {
     font-weight: var(--rb-peso-forte);
   }
   .rb-qtd { color: var(--rb-suave); font-size: var(--rb-fs-xs); }
+  .rb-mostrar { display: none; }
   .rb-rodape-mobile { margin-top: 1rem; }
+  @media (max-width: 49.99rem) {
+    .rb-esconder { display: none; }
+  }
   @media (min-width: 50rem) {
     .rb-rodape-mobile { display: none; }
+  }
+</style>
+
+<style is:global>
+  /* Menu escondido (só no computador; no celular o Starlight já usa o botão de menu). */
+  @media (min-width: 50rem) {
+    :root[data-has-sidebar][data-rb-menu='fechado'] { --sl-content-inline-start: 0rem; }
+    :root[data-rb-menu='fechado'] .sidebar-pane { visibility: hidden; }
+    :root[data-rb-menu='fechado'] .rb-mostrar {
+      display: grid;
+      visibility: visible;
+      position: fixed;
+      top: calc(var(--sl-nav-height) + 0.75rem);
+      left: 0.75rem;
+      z-index: 10;
+      border: 1px solid var(--rb-linha);
+      background: var(--rb-pagina);
+    }
   }
 </style>

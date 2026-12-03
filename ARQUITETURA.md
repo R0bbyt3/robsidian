@@ -22,7 +22,7 @@ Um "Obsidian pessoal" na web: notas de estudo organizadas por área e matéria, 
 | Camada | Escolha | Por quê |
 |---|---|---|
 | Framework | **Astro** | Feito para sites de conteúdo; MDX nativo; ilhas interativas (só carrega JS onde precisa); aceita componentes React/Svelte/Vue/vanilla, então qualquer lib do npm serve |
-| Tema base | **Starlight** (Astro) | Busca (Pagefind), modo escuro, navegação anterior/próximo, responsivo e acessível prontos. O menu lateral é próprio (`src/componentes/MenuLateral.astro`): mostra só a seção atual com seta de voltar, sem repetir a árvore de áreas |
+| Tema base | **Starlight** (Astro) | Busca (Pagefind), modo escuro, navegação anterior/próximo, responsivo e acessível prontos. O menu lateral é próprio (`src/componentes/MenuLateral.astro`): mostra só a seção atual (tema no canto com seta de voltar + subtópicos) e pode ser escondido, sem repetir a árvore de áreas |
 | Hospedagem | **Cloudflare Pages** (`robsidian.pages.dev`) via `@astrojs/cloudflare` | Grátis; páginas estáticas sem limite; só `src/pages/api/*` roda no servidor |
 | Banco | **Cloudflare D1** (SQLite), banco `robsidian` | Grátis; migrações SQL em `migrations/` aplicadas pelo CI |
 | ORM / migrações | **Drizzle ORM** (consultas tipadas) + SQL escrito à mão em `migrations/` | Schema TS espelha o SQL; sem drizzle-kit para não ter dois sistemas de migração |
