@@ -13,7 +13,8 @@ const notas = Object.fromEntries((await todasAsNotas()).map((n) => [n.id, { titu
 
     <section data-anon hidden>
       <p>Entre para marcar o que já leu, o que entendeu e o que precisa revisar, e para guardar notas favoritas. Ler continua aberto para todo mundo.</p>
-      <button type="button" class="rb-btn" data-entrar>Entrar com GitHub</button>
+      <button type="button" class="rb-btn" data-entrar>Entrar ou criar conta com GitHub</button>
+      <p class="rb-dica">Primeira vez? É só entrar: a conta é criada na hora, sem senha.</p>
       <p class="rb-erro" data-erro hidden></p>
     </section>
 
@@ -138,6 +139,10 @@ const notas = Object.fromEntries((await todasAsNotas()).map((n) => [n.id, { titu
     cursor: pointer;
   }
   .rb-btn-leve { background: none; border: 1px solid var(--rb-linha); color: var(--rb-tinta); }
+  .rb-dica { color: var(--rb-suave); font-size: var(--rb-fs-sm); }
+  @media (max-width: 49.99rem) {
+    .rb-btn:not(.rb-btn-leve) { width: 100%; min-height: 2.75rem; }
+  }
   .rb-quem { display: flex; align-items: center; gap: 0.6rem; font-size: var(--rb-fs-md); font-weight: var(--rb-peso-forte); }
   .rb-quem img { border-radius: 50%; }
   .rb-papel { font-size: var(--rb-fs-xs); color: var(--rb-foco); text-transform: uppercase; letter-spacing: 0.06em; }
