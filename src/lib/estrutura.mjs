@@ -12,6 +12,8 @@ export const areas = [
     titulo: 'Matemática',
     descricao: 'Cálculo, álgebra linear, sinais e tudo que vira ferramenta nas outras áreas.',
     materias: [
+      { slug: 'matematica-basica', titulo: 'Matemática Básica' },
+      { slug: 'pre-calculo', titulo: 'Pré-Cálculo' },
       { slug: 'calculo-1', titulo: 'Cálculo 1' },
       { slug: 'calculo-2', titulo: 'Cálculo 2' },
       { slug: 'calculo-3', titulo: 'Cálculo 3' },
