@@ -3,12 +3,33 @@
  * <Resultado> — a resposta final de um exercício, com rótulo verde.
  *
  *   <Resultado>$X(\omega) = T\,\mathrm{sinc}(\omega T / 2\pi)$</Resultado>
+ *
+ * Slot opcional `conferir`: a checagem rápida que prova que a resposta faz sentido.
+ *
+ *   <Resultado>
+ *
+ *   $Q(\omega) = \dfrac{4}{5 - 3\cos\omega}$
+ *
+ *   <div slot="conferir">
+ *
+ *   em $\omega = 0$ dá $2$, que é a soma de $q[n]$
+ *
+ *   </div>
+ *
+ *   </Resultado>
  */
+const temConferir = Astro.slots.has('conferir');
 ---
 
 <div class="rb-resultado">
   <span class="rb-rotulo">Resultado</span>
   <div><slot /></div>
+  {temConferir && (
+    <div class="rb-conferir">
+      <span class="rb-conferir-tit">Conferir ✓</span>
+      <div><slot name="conferir" /></div>
+    </div>
+  )}
 </div>
 
 <style>
@@ -19,4 +40,15 @@
   }
   .rb-resultado .rb-rotulo { color: var(--rb-verde); }
   .rb-resultado > div > :global(:first-child) { margin-top: 0.2rem; }
+  .rb-conferir {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    margin-top: 0.4rem;
+    color: var(--rb-suave);
+    font-size: var(--rb-fs-sm);
+  }
+  .rb-conferir-tit { font-weight: var(--rb-peso-forte); color: var(--rb-verde); }
+  .rb-conferir :global(p) { margin: 0; }
 </style>

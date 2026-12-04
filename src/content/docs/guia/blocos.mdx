@@ -6,7 +6,7 @@ sidebar:
   order: 1
 ---
 
-import Formula from '@/blocos/Formula.astro';
+import Formula from '@/blocos/exatas/Formula.astro';
 import Cola from '@/blocos/Cola.astro';
 import Exercicio from '@/blocos/Exercicio.astro';
 import Passo from '@/blocos/Passo.astro';
@@ -15,8 +15,12 @@ import Aviso from '@/blocos/Aviso.astro';
 import Analogia from '@/blocos/Analogia.astro';
 import Spoiler from '@/blocos/Spoiler.astro';
 import Lembrete from '@/blocos/Lembrete.astro';
+import Comparacao from '@/blocos/Comparacao.astro';
+import Plano from '@/blocos/Plano.astro';
+import Grafico from '@/blocos/exatas/Grafico.astro';
+import TabelaDePares from '@/blocos/exatas/TabelaDePares.astro';
 
-Cada bloco mora em `src/blocos/`. Para usar numa nota, importe no topo do `.mdx` (`import Formula from '@/blocos/Formula.astro';`) e escreva a tag. Matemática vai entre `$...$` (no texto) ou `$$...$$` (em bloco).
+Cada bloco mora em `src/blocos/`. Para usar numa nota, importe no topo do `.mdx` (`import Formula from '@/blocos/exatas/Formula.astro';`) e escreva a tag. Matemática vai entre `$...$` (no texto) ou `$$...$$` (em bloco).
 
 ## Links entre notas
 
@@ -114,11 +118,19 @@ $u' = 2x$, $v' = \cos x$.
 
 $f'(x) = 2x\sin x + x^2\cos x$
 
+<div slot="conferir">
+
+em $x = 0$ a derivada vale $0$, e o gráfico de $x^2\sin x$ é plano na origem
+
+</div>
+
 </Resultado>
 
 </div>
 
 </Exercicio>
+
+O slot `conferir` do `<Resultado>` é opcional: a checagem rápida de que a resposta faz sentido.
 
 ## Aviso
 
@@ -170,6 +182,134 @@ Mostra **outra nota** recolhida aqui dentro, sem copiar o texto: o conceito é e
 
 <Lembrete nota="cola-de-euler" />
 
+## Comparacao
+
+Duas coisas lado a lado. No celular empilha. O que ficar fora dos slots vira a conclusão embaixo.
+
+```mdx
+<Comparacao esquerda="Contínua" direita="Discreta">
+
+<div slot="esquerda">
+
+$$ X(\omega) = \int x(t)\, e^{-j\omega t}\, dt $$
+
+Soma a curva inteira: integral.
+
+</div>
+
+<div slot="direita">
+
+$$ X(\omega) = \sum_n x[n]\, e^{-j\omega n} $$
+
+Soma ponto por ponto: soma geométrica.
+
+</div>
+
+O resto é igual: tabela de pares, convolução vira produto, $H = Y/X$.
+
+</Comparacao>
+```
+
+<Comparacao esquerda="Contínua" direita="Discreta">
+
+<div slot="esquerda">
+
+$$ X(\omega) = \int x(t)\, e^{-j\omega t}\, dt $$
+
+Soma a curva inteira: integral.
+
+</div>
+
+<div slot="direita">
+
+$$ X(\omega) = \sum_n x[n]\, e^{-j\omega n} $$
+
+Soma ponto por ponto: soma geométrica.
+
+</div>
+
+O resto é igual: tabela de pares, convolução vira produto, $H = Y/X$.
+
+</Comparacao>
+
+## Plano
+
+Barra fixa com as etapas de um simulado. Cada etapa aponta para o id de um título (o Starlight gera o id a partir do texto: "Grafico" vira `grafico`). A etapa em que você está fica destacada enquanto rola.
+
+```mdx
+<Plano etapas={[['Comparação', 'comparacao'], ['Plano', 'plano'], ['Gráfico', 'grafico'], ['Pares', 'tabeladepares']]} />
+```
+
+<Plano etapas={[['Comparação', 'comparacao'], ['Plano', 'plano'], ['Gráfico', 'grafico'], ['Pares', 'tabeladepares']]} />
+
+## Grafico
+
+Gráfico de função desenhado no build: não carrega nada no navegador e sai na impressão. `tipo="discreto"` desenha hastes em $n$ inteiro. Sem `y`, a escala sai das curvas.
+
+```mdx
+<Grafico f={(t) => (t < 0 ? 0 : Math.exp(-t))} x={[-1.5, 6]} rotuloX="t" descricao="e^-t u(t)" />
+
+<Grafico tipo="discreto" f={(n) => (n < 0 ? 0 : 0.5 ** n)} x={[-1, 7]} rotuloX="n" cor="laranja" />
+
+<Grafico
+  x={[-3 * Math.PI, 3 * Math.PI]}
+  marcasX="pi"
+  faixa={[-Math.PI, Math.PI]}
+  rotuloX="ω"
+  series={[
+    { f: (w) => 1 / Math.sqrt(1 + w * w), rotulo: '|X(ω)| contínua' },
+    { f: (w) => 1 / Math.sqrt(1.25 - Math.cos(w)), cor: 'laranja', rotulo: '|X(ω)| discreta (repete a cada 2π)' },
+  ]}
+/>
+```
+
+<Grafico f={(t) => (t < 0 ? 0 : Math.exp(-t))} x={[-1.5, 6]} rotuloX="t" descricao="e^-t u(t)" />
+
+<Grafico tipo="discreto" f={(n) => (n < 0 ? 0 : 0.5 ** n)} x={[-1, 7]} rotuloX="n" cor="laranja" />
+
+<Grafico
+  x={[-3 * Math.PI, 3 * Math.PI]}
+  marcasX="pi"
+  faixa={[-Math.PI, Math.PI]}
+  rotuloX="ω"
+  series={[
+    { f: (w) => 1 / Math.sqrt(1 + w * w), rotulo: '|X(ω)| contínua' },
+    { f: (w) => 1 / Math.sqrt(1.25 - Math.cos(w)), cor: 'laranja', rotulo: '|X(ω)| discreta (repete a cada 2π)' },
+  ]}
+/>
+
+Cores: `azul`, `laranja`, `verde`, `vermelho`, `foco`, `suave`. Cada série aceita `tracejado: true`.
+
+## TabelaDePares
+
+Pares "isto ↔ aquilo" com fórmulas (transformadas, Laplace, identidades). O terceiro item é a condição. Com `compacta`, cabe dentro de uma `<Cola>`.
+
+```mdx
+<TabelaDePares
+  titulo="Fourier contínua"
+  de="x(t)"
+  para="X(\omega)"
+  pares={[
+    ['e^{-at}u(t)', '\\frac{1}{a + j\\omega}', 'a > 0'],
+    ['\\delta(t - t_0)', 'e^{-j\\omega t_0}'],
+    ['\\mathrm{rect}(t/T)', 'T\\,\\mathrm{sinc}(\\omega T / 2\\pi)'],
+  ]}
+/>
+```
+
+<TabelaDePares
+  titulo="Fourier contínua"
+  de="x(t)"
+  para="X(\omega)"
+  pares={[
+    ['e^{-at}u(t)', '\\frac{1}{a + j\\omega}', 'a > 0'],
+    ['\\delta(t - t_0)', 'e^{-j\\omega t_0}'],
+    ['\\mathrm{rect}(t/T)', 'T\\,\\mathrm{sinc}(\\omega T / 2\\pi)'],
+  ]}
+/>
+
+Dentro de `pares={[...]}` o TeX está numa string JS: barra dobrada (`\\frac`). Em `de="..."` e `para="..."` uma barra basta.
+
 ## Próximos blocos
 
-`<Grafico>` (gráfico interativo com sliders), `<Simulador>`, `<Circuito>` (CircuitJS), `<Python>` (Python no navegador) e `<Tabela>` com busca. Ver [ARQUITETURA.md](https://github.com/R0bbyt3/robsidian/blob/main/ARQUITETURA.md) §5.
+Por área, quando precisar: `circuitos/Circuito` (desenho do circuito), `fisica/CorpoLivre`, `matematica/PlanoComplexo`, `computacao/Passo a passo de código`. Genéricos: `<Simulador>` com sliders e `<Tabela>` com busca. Ver [ARQUITETURA.md](https://github.com/R0bbyt3/robsidian/blob/main/ARQUITETURA.md) §5.

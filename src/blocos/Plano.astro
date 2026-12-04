@@ -1,0 +1,95 @@
+---
+/**
+ * <Plano> — barra fixa no topo com as etapas de um simulado ou de uma resolução longa.
+ * Cada etapa é um link para um título da página; a etapa visível fica destacada ao rolar.
+ *
+ *   <Plano etapas={[
+ *     ['Q1 (a) deltas', 'q1-a'],
+ *     ['Q1 (b) dois lados', 'q1-b'],
+ *     ['Q2 complexas', 'q2'],
+ *   ]} />
+ *
+ *   ## Q1 (a)   ← o Starlight gera o id do título: "Q1 (a) deltas" vira q1-a-deltas
+ *
+ * Sem JS continua funcionando como índice de links. Na impressão, some.
+ */
+interface Props {
+  /** [texto, id do título] */
+  etapas: [string, string][];
+  titulo?: string;
+}
+const { etapas, titulo = 'Plano' } = Astro.props;
+---
+
+<nav class="rb-plano" aria-label={titulo} data-rb-plano>
+  <span class="rb-plano-tit">{titulo}:</span>
+  {
+    etapas.map(([texto, id], i) => (
+      <>
+        {i > 0 && <span class="rb-plano-sep" aria-hidden="true">→</span>}
+        <a href={`#${id}`} data-alvo={id}>{texto}</a>
+      </>
+    ))
+  }
+</nav>
+
+<script>
+  for (const nav of document.querySelectorAll<HTMLElement>('[data-rb-plano]')) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[data-alvo]')];
+    const alvos = links.map((a) => document.getElementById(a.dataset.alvo!)).filter((el): el is HTMLElement => !!el);
+    if (alvos.length === 0) continue;
+    const marcar = () => {
+      // etapa atual = último título que já passou do topo (com folga para a barra)
+      const topo = nav.getBoundingClientRect().bottom + 24;
+      let atual = -1;
+      alvos.forEach((el, i) => {
+        if (el.getBoundingClientRect().top <= topo) atual = i;
+      });
+      links.forEach((a, i) => {
+        a.classList.toggle('feito', i < atual);
+        if (i === atual) a.setAttribute('aria-current', 'step');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    addEventListener('scroll', marcar, { passive: true });
+    marcar();
+  }
+</script>
+
+<style>
+  .rb-plano {
+    position: sticky;
+    top: var(--sl-nav-height, 3.5rem);
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 1.25rem 0;
+    padding: 0.5rem 0;
+    background: var(--sl-color-bg, var(--rb-pagina));
+    border-bottom: 1px solid var(--rb-linha);
+    font-size: var(--rb-fs-sm);
+  }
+  .rb-plano-tit { color: var(--rb-suave); margin-right: 0.2rem; }
+  .rb-plano-sep { color: var(--rb-suave); }
+  .rb-plano a {
+    padding: 0.15rem 0.65rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: 999px;
+    color: var(--rb-suave);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .rb-plano a:hover { color: var(--rb-tinta); }
+  .rb-plano a.feito { color: var(--rb-tinta); border-color: var(--rb-foco); }
+  .rb-plano a[aria-current='step'] {
+    background: var(--rb-foco);
+    border-color: var(--rb-foco);
+    color: var(--rb-pagina);
+    font-weight: var(--rb-peso-forte);
+  }
+  @media print {
+    .rb-plano { display: none; }
+  }
+</style>

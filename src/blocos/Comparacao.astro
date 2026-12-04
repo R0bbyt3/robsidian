@@ -1,0 +1,81 @@
+---
+/**
+ * <Comparacao> — duas coisas lado a lado (contínua × discreta, EDO × EDF, array × lista ligada).
+ * No celular as colunas empilham. Funciona sem JS e imprime em duas colunas.
+ *
+ *   <Comparacao esquerda="Contínua" direita="Discreta">
+ *   <div slot="esquerda">
+ *
+ *   $$ X(\omega) = \int x(t)\, e^{-j\omega t}\, dt $$
+ *
+ *   </div>
+ *   <div slot="direita">
+ *
+ *   $$ X(\omega) = \sum x[n]\, e^{-j\omega n} $$
+ *
+ *   </div>
+ *   </Comparacao>
+ *
+ * O conteúdo entre as tags (sem slot) vira uma conclusão embaixo das duas colunas.
+ */
+interface Props {
+  esquerda: string;
+  direita: string;
+}
+const { esquerda, direita } = Astro.props;
+const temConclusao = Astro.slots.has('default');
+---
+
+<section class="rb-comp">
+  <div class="rb-comp-par">
+    <div class="rb-comp-lado esq">
+      <span class="rb-rotulo">{esquerda}</span>
+      <div class="rb-comp-corpo"><slot name="esquerda" /></div>
+    </div>
+    <div class="rb-comp-lado dir">
+      <span class="rb-rotulo">{direita}</span>
+      <div class="rb-comp-corpo"><slot name="direita" /></div>
+    </div>
+  </div>
+  {temConclusao && <div class="rb-comp-conclusao"><slot /></div>}
+</section>
+
+<style>
+  .rb-comp {
+    margin: 1.75rem 0;
+    max-width: var(--rb-medida);
+  }
+  .rb-comp-par {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  @media (min-width: 40rem) {
+    .rb-comp-par { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    .rb-comp-par { grid-template-columns: 1fr 1fr; }
+  }
+  .rb-comp-lado {
+    min-width: 0;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--rb-linha);
+    border-top-width: 3px;
+    border-radius: var(--rb-r-sm);
+    background: var(--rb-superficie);
+  }
+  .esq { border-top-color: var(--rb-azul); }
+  .esq .rb-rotulo { color: var(--rb-azul); }
+  .dir { border-top-color: var(--rb-laranja); }
+  .dir .rb-rotulo { color: var(--rb-laranja); }
+  .rb-comp-corpo { overflow-x: auto; }
+  .rb-comp-corpo :global(> div > :first-child),
+  .rb-comp-corpo :global(> :first-child) { margin-top: 0.3rem; }
+  .rb-comp-corpo :global(.katex-display) { margin: 0.4rem 0; }
+  .rb-comp-conclusao {
+    margin-top: 0.6rem;
+    padding-left: 0.9rem;
+    border-left: 3px solid var(--rb-foco);
+  }
+  .rb-comp-conclusao > :global(:first-child) { margin-top: 0; }
+</style>
