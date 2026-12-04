@@ -1,24 +1,36 @@
 ---
-// Link "Entrar" / nome da pessoa no topo do site. A página é estática; o nome aparece via script.
+// Link "Entrar" / foto e nome da pessoa no topo do site. A página é estática; o nome aparece via script.
+// `compacto`: versão do celular (só ícone ou foto), mostrada ao lado da busca.
+interface Props {
+  compacto?: boolean;
+}
+const { compacto = false } = Astro.props;
 const href = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}conta/`;
 ---
 
-<a class="rb-botao-conta" href={href} data-rb-conta>
-  <img alt="" width="22" height="22" hidden />
+<a class:list={['rb-botao-conta', { 'rb-compacto': compacto }]} href={href} data-rb-conta aria-label="Entrar ou criar conta" title="Entrar ou criar conta">
+  <img alt="" width="24" height="24" hidden />
+  <svg class="rb-icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2" />
+    <path d="M4 20c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+  </svg>
   <span>Entrar</span>
 </a>
 
 <script>
   import { usuarioAtual } from '../cliente';
-  const el = document.querySelector<HTMLAnchorElement>('[data-rb-conta]');
   usuarioAtual().then((u) => {
-    if (!el || !u) return;
-    el.querySelector('span')!.textContent = u.name.split(' ')[0] || 'Minha conta';
-    el.title = 'Minha conta';
-    const img = el.querySelector('img')!;
-    if (u.image) {
-      img.src = u.image;
-      img.hidden = false;
+    if (!u) return;
+    for (const el of document.querySelectorAll<HTMLAnchorElement>('[data-rb-conta]')) {
+      el.querySelector('span')!.textContent = u.name.split(' ')[0] || 'Minha conta';
+      el.title = 'Minha conta';
+      el.setAttribute('aria-label', 'Minha conta');
+      const img = el.querySelector('img')!;
+      if (u.image) {
+        img.src = u.image;
+        img.hidden = false;
+        el.querySelector('.rb-icone')?.setAttribute('hidden', '');
+      }
     }
   });
 </script>
@@ -39,4 +51,19 @@ const href = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}conta/`;
   }
   .rb-botao-conta:hover { border-color: var(--rb-foco); color: var(--rb-foco); }
   .rb-botao-conta img { border-radius: 50%; }
+  .rb-botao-conta:not(.rb-compacto) .rb-icone { display: none; }
+  .rb-botao-conta img:not([hidden]) ~ .rb-icone { display: none; }
+
+  /* Celular: só ícone/foto, área de toque de 40px, ao lado da busca. */
+  .rb-compacto {
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+  }
+  .rb-compacto span { display: none; }
+  .rb-compacto img { width: 1.75rem; height: 1.75rem; }
+  @media (min-width: 50rem) {
+    .rb-compacto { display: none; }
+  }
 </style>

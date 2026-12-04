@@ -1,0 +1,15 @@
+---
+// Override do Search do Starlight: busca + botão da conta no celular.
+// No celular o Starlight esconde os ícones do topo dentro do menu; assim o Entrar fica sempre à vista.
+import Default from '@astrojs/starlight/components/Search.astro';
+import BotaoConta from '../features/auth/componentes/BotaoConta.astro';
+---
+
+<div class="rb-busca-conta">
+  <Default />
+  <BotaoConta compacto />
+</div>
+
+<style>
+  .rb-busca-conta { display: flex; align-items: center; gap: 0.5rem; }
+</style>
