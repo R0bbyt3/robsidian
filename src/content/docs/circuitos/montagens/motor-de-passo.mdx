@@ -49,8 +49,8 @@ A fonte de bancada tem dois botões: um de **tensão** e um de **limite de corre
     ['tomada', 'energia', 'Entrada de 127/220 V. Na fonte fechada são os bornes **L**, **N** e **⏚**: nunca encoste neles com ela ligada.'],
   ]}
   direita={[
-    ['+', 'energia', 'Saída positiva (vermelho). Vai no **VMOT** do driver.'],
-    ['−', 'terra', 'Saída negativa (preto). É o **GND** de todo o circuito: driver e ESP32 ligam aqui.'],
+    ['+', 'energia', 'Saída positiva (vermelho). Vai no **VMOT** do driver.', 'vermelho'],
+    ['−', 'terra', 'Saída negativa (preto). É o **GND** de todo o circuito: driver e ESP32 ligam aqui.', 'preto'],
     ['⏚', 'livre', 'Terra da carcaça (verde, só na de bancada). Não precisa ligar.'],
   ]}
 />
@@ -119,12 +119,12 @@ Quatro fios, **duas bobinas**. Não importa qual é "+" e qual é "−": importa
   subtitulo="17HS4401, 1,7 A"
   cor="preto"
   esquerda={[
-    ['preto', 'motor', 'Bobina A. Vai no **A1**.'],
-    ['verde', 'motor', 'Bobina A. Vai no **A2**.'],
+    ['preto', 'motor', 'Bobina A. Vai no **A1**.', 'preto'],
+    ['verde', 'motor', 'Bobina A. Vai no **A2**.', 'verde'],
   ]}
   direita={[
-    ['vermelho', 'motor', 'Bobina B. Vai no **B1**.'],
-    ['azul', 'motor', 'Bobina B. Vai no **B2**.'],
+    ['vermelho', 'motor', 'Bobina B. Vai no **B1**.', 'vermelho'],
+    ['azul', 'motor', 'Bobina B. Vai no **B2**.', 'azul'],
   ]}
 />
 

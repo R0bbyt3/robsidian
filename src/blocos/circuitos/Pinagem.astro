@@ -15,11 +15,12 @@
  *     ]}
  *   />
  *
+ * Quarto item opcional = cor real do fio/pino ('preto', 'verde', 'vermelho', 'azul', 'amarelo', 'branco' ou qualquer cor CSS).
  * Papéis (cor do pino): energia · terra · sinal · motor · config · livre.
  * `cor` (opcional) pinta a placa: 'roxo' (DRV8825), 'verde' (placa genérica), 'preto' (motor), 'cinza' (fonte).
  */
 type Papel = 'energia' | 'terra' | 'sinal' | 'motor' | 'config' | 'livre';
-type Pino = [string, Papel, string];
+type Pino = [string, Papel, string, string?];
 
 interface Props {
   nome: string;
@@ -48,7 +49,20 @@ const W = ROT * 2 + PERNA * 2 + CHIP_W;
 const H = linhas * PASSO + 30;
 const x0 = ROT + PERNA;
 const y = (i: number) => 24 + i * PASSO;
-const papeisUsados = [...new Set([...esquerda, ...direita].map((p) => p[1]))];
+const papeisUsados = [...new Set([...esquerda, ...direita].filter((p) => !p[3]).map((p) => p[1]))];
+const FIOS: Record<string, string> = {
+  preto: '#2a2a2e',
+  verde: '#2fb344',
+  vermelho: '#e5484d',
+  azul: '#3b82f6',
+  amarelo: '#f5c518',
+  branco: '#f2f2f2',
+  laranja: '#f08c2e',
+  marrom: '#8b5a2b',
+  cinza: '#9aa0a6',
+};
+const corDe = (c?: string) => (c ? FIOS[c] ?? c : undefined);
+const estilo = (c?: string) => (c ? `--q:${corDe(c)}` : undefined);
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 ---
 
@@ -59,30 +73,30 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       <text class="pin-nome" x={x0 + CHIP_W / 2} y={H / 2 - (subtitulo ? 4 : -5)} text-anchor="middle">{nome}</text>
       {subtitulo && <text class="pin-sub" x={x0 + CHIP_W / 2} y={H / 2 + 14} text-anchor="middle">{subtitulo}</text>}
       {
-        esquerda.map(([n, papel], i) => (
+        esquerda.map(([n, papel, , cor], i) => (
           <>
-            <line class={`perna q-${papel}`} x1={x0 - PERNA} x2={x0} y1={y(i)} y2={y(i)} />
-            <circle class={`ponta q-${papel}`} cx={x0 - PERNA} cy={y(i)} r="4.5" />
-            <text class="pin-rot" x={x0 - PERNA - 9} y={y(i) + 4} text-anchor="end">{n}</text>
+            <line style={estilo(cor)} class={`perna q-${papel}`} x1={x0 - PERNA} x2={x0} y1={y(i)} y2={y(i)} />
+            <circle style={estilo(cor)} class={`ponta q-${papel}`} cx={x0 - PERNA} cy={y(i)} r="4.5" />
+            <text style={estilo(cor)} class={`pin-rot r-${cor ? "fio" : papel}`} x={x0 - PERNA - 9} y={y(i) + 4} text-anchor="end">{n}</text>
           </>
         ))
       }
       {
-        direita.map(([n, papel], i) => (
+        direita.map(([n, papel, , cor], i) => (
           <>
-            <line class={`perna q-${papel}`} x1={x0 + CHIP_W} x2={x0 + CHIP_W + PERNA} y1={y(i)} y2={y(i)} />
-            <circle class={`ponta q-${papel}`} cx={x0 + CHIP_W + PERNA} cy={y(i)} r="4.5" />
-            <text class="pin-rot" x={x0 + CHIP_W + PERNA + 9} y={y(i) + 4}>{n}</text>
+            <line style={estilo(cor)} class={`perna q-${papel}`} x1={x0 + CHIP_W} x2={x0 + CHIP_W + PERNA} y1={y(i)} y2={y(i)} />
+            <circle style={estilo(cor)} class={`ponta q-${papel}`} cx={x0 + CHIP_W + PERNA} cy={y(i)} r="4.5" />
+            <text style={estilo(cor)} class={`pin-rot r-${cor ? "fio" : papel}`} x={x0 + CHIP_W + PERNA + 9} y={y(i) + 4}>{n}</text>
           </>
         ))
       }
     </svg>
     <dl class="rb-pin-lista">
       {
-        [...esquerda, ...direita].map(([n, papel, txt]) => (
+        [...esquerda, ...direita].map(([n, papel, txt, cor]) => (
           <div>
             <dt>
-              <span class={`marca q-${papel}`} aria-hidden="true" />
+              <span style={estilo(cor)} class={`marca q-${papel}`} aria-hidden="true" />
               {n}
             </dt>
             <dd set:html={esc(txt).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')} />
@@ -91,7 +105,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       }
     </dl>
   </div>
-  <figcaption class="rb-pin-leg">
+  {papeisUsados.length > 0 && <figcaption class="rb-pin-leg">
     {
       papeisUsados.map((p) => (
         <span>
@@ -100,7 +114,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
         </span>
       ))
     }
-  </figcaption>
+  </figcaption>}
 </figure>
 
 <style>
@@ -123,7 +137,9 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   .pin-nome { fill: var(--rb-tinta); font: 700 15px var(--rb-fonte); }
   .pin-sub { fill: var(--rb-suave); font: 11px var(--rb-fonte); }
   .pin-rot { fill: var(--rb-tinta); font: 700 12px var(--rb-fonte); }
-  .perna { stroke-width: 3; }
+  .perna { stroke-width: 3.5; stroke-linecap: round; }
+  .r-sinal, .r-energia, .r-motor, .r-config { fill: var(--q); }
+  .ponta { stroke: var(--rb-suave); stroke-width: 1; }
   .q-energia { --q: var(--rb-vermelho); }
   .q-terra { --q: var(--rb-suave); }
   .q-sinal { --q: var(--rb-azul); }
