@@ -139,7 +139,7 @@ Já existem (fase 0): `Formula`, `Cola`, `Exercicio` + `Passo` + `Resultado`, `A
 
 ### Sistema visual (herdado do Lab de Sinais)
 - 6 tamanhos de texto (`--rb-fs-xs` … `--rb-fs-xl`), 2 pesos, 2 raios, 1 medida de leitura (`--rb-medida`).
-- Cores: azul/laranja/verde para dados e gráficos, roxo (`--rb-foco`) para interação e destaque, verde também para resultado.
+- Cores: azul/laranja/verde para dados e gráficos, roxo (`--rb-foco`) para interação e destaque, verde também para resultado. Estados (ok / atenção / ruim): verde, amarelo (`--rb-amarelo`), vermelho.
 - Destaques com **fio à esquerda**, sem caixa pesada. Caixa só para o que se consulta (cola, lembrete) ou se mexe (simulador).
 - Rótulos em versalete (`.rb-rotulo`), um estilo só.
 - Tema claro e escuro.
@@ -164,6 +164,8 @@ Um arquivo por bloco, importáveis em qualquer MDX. Todos têm de funcionar sem 
 | exatas | `<Formula tex nome>` | Fórmula em destaque; clique abre a explicação |
 | exatas | `<Grafico f x …>` | Gráfico de função (contínuo ou discreto) gerado no build, SVG sem JS |
 | exatas | `<TabelaDePares pares>` | Pares de transformada / identidades, TeX no build |
+| circuitos | `<Pinagem nome esquerda direita>` | Componente com pinos e o papel de cada um (energia, terra, sinal, motor…) |
+| circuitos | `<LabMotorDePasso parte>` + `desenho.ts` | Laboratório de fonte/driver/motor em partes; `desenho.ts` tem as peças de desenho reutilizáveis |
 | futuro | `<Simulador>`, `<Tabela>` com busca, `circuitos/Circuito`, `computacao/…` | Interativos em ilha, carregados sob demanda |
 
 Regras: props tipadas, sem estado global, CSS em escopo do componente usando os tokens de `src/styles/`. Bloco novo → exemplo de uso em `src/content/docs/guia/blocos.mdx` (catálogo).

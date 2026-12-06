@@ -33,10 +33,11 @@ export const areas = [
   {
     slug: 'circuitos',
     titulo: 'Circuitos',
-    descricao: 'Análise de circuitos, componentes, transistores e amplificadores.',
+    descricao: 'Análise de circuitos, componentes, transistores, amplificadores e montagens na prática.',
     materias: [
       { slug: 'circuitos-1', titulo: 'Circuitos 1' },
       { slug: 'circuitos-2', titulo: 'Circuitos 2' },
+      { slug: 'montagens', titulo: 'Montagens' },
     ],
   },
   {

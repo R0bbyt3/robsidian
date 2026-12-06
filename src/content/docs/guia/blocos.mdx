@@ -19,6 +19,7 @@ import Comparacao from '@/blocos/Comparacao.astro';
 import Plano from '@/blocos/Plano.astro';
 import Grafico from '@/blocos/exatas/Grafico.astro';
 import TabelaDePares from '@/blocos/exatas/TabelaDePares.astro';
+import Pinagem from '@/blocos/circuitos/Pinagem.astro';
 
 Cada bloco mora em `src/blocos/`. Para usar numa nota, importe no topo do `.mdx` (`import Formula from '@/blocos/exatas/Formula.astro';`) e escreva a tag. Matemática vai entre `$...$` (no texto) ou `$$...$$` (em bloco).
 
@@ -310,6 +311,30 @@ Pares "isto ↔ aquilo" com fórmulas (transformadas, Laplace, identidades). O t
 
 Dentro de `pares={[...]}` o TeX está numa string JS: barra dobrada (`\\frac`). Em `de="..."` e `para="..."` uma barra basta.
 
+## Circuitos: Pinagem
+
+Componente com os pinos dos dois lados e a lista do que cada um faz. A cor do pino diz o papel: `energia`, `terra`, `sinal`, `motor`, `config`, `livre`. Use `**negrito**` no texto.
+
+```mdx
+<Pinagem
+  nome="NEMA 17"
+  cor="preto"
+  esquerda={[['preto', 'motor', 'Bobina A. Vai no **A1**.'], ['verde', 'motor', 'Bobina A. Vai no **A2**.']]}
+  direita={[['vermelho', 'motor', 'Bobina B. Vai no **B1**.'], ['azul', 'motor', 'Bobina B. Vai no **B2**.']]}
+/>
+```
+
+<Pinagem
+  nome="NEMA 17"
+  cor="preto"
+  esquerda={[['preto', 'motor', 'Bobina A. Vai no **A1**.'], ['verde', 'motor', 'Bobina A. Vai no **A2**.']]}
+  direita={[['vermelho', 'motor', 'Bobina B. Vai no **B1**.'], ['azul', 'motor', 'Bobina B. Vai no **B2**.']]}
+/>
+
+## Circuitos: laboratórios e desenho
+
+Laboratórios interativos de uma montagem ficam em `src/blocos/circuitos/` e são divididos em `parte`s, para o texto da nota ficar entre eles (exemplo: `LabMotorDePasso`, usado em [[motor-de-passo]]). Os desenhos (fonte, caixa, fio, corrente andando, bobina, resistor) vêm de `src/blocos/circuitos/desenho.ts`: uma montagem nova reaproveita essas peças em vez de desenhar do zero.
+
 ## Próximos blocos
 
-Por área, quando precisar: `circuitos/Circuito` (desenho do circuito), `fisica/CorpoLivre`, `matematica/PlanoComplexo`, `computacao/Passo a passo de código`. Genéricos: `<Simulador>` com sliders e `<Tabela>` com busca. Ver [ARQUITETURA.md](https://github.com/R0bbyt3/robsidian/blob/main/ARQUITETURA.md) §5.
+Por área, quando precisar: `fisica/CorpoLivre`, `matematica/PlanoComplexo`, `computacao/Passo a passo de código`. Genéricos: `<Simulador>` com sliders e `<Tabela>` com busca. Ver [ARQUITETURA.md](https://github.com/R0bbyt3/robsidian/blob/main/ARQUITETURA.md) §5.

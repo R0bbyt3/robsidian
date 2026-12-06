@@ -1,0 +1,708 @@
+---
+/**
+ * <LabMotorDePasso parte="..."> — laboratório interativo de fonte + driver + motor de passo.
+ * Cada `parte` é um pedaço da página; todas compartilham os mesmos valores (fonte e motor),
+ * então mexer em "valores" recalcula o resto. Use cada parte no máximo uma vez por nota.
+ *
+ *   <LabMotorDePasso parte="valores" />     fonte e motor (com presets)
+ *   <LabMotorDePasso parte="circuito1" />   fonte + resistência: V ÷ R e o teto da fonte
+ *   <LabMotorDePasso parte="passos" />      STEP e DIR girando o eixo
+ *   <LabMotorDePasso parte="chopper" />     o driver segurando a corrente (liga/desliga)
+ *   <LabMotorDePasso parte="circuito2" />   fonte + driver + bobina, com os casos de queima
+ *   <LabMotorDePasso parte="tabela" />      quando a fonte aguenta e qual fonte comprar
+ *
+ * Ilha em JS puro (só carrega nesta nota). Os desenhos usam `desenho.ts`, que serve para outras montagens.
+ * Sem JS aparece um aviso; na impressão, os controles somem e fica o último estado desenhado.
+ */
+type Parte = 'valores' | 'circuito1' | 'passos' | 'chopper' | 'circuito2' | 'tabela';
+interface Props {
+  parte: Parte;
+}
+const { parte } = Astro.props;
+---
+
+<section class={`rb-lmp rb-lmp-${parte}`} data-lmp-parte={parte}>
+  <noscript><p class="lmp-cap">Esta parte é interativa e precisa de JavaScript.</p></noscript>
+  {
+    parte === 'valores' && (
+      <>
+        <div class="lmp-chips" role="group" aria-label="Exemplos prontos">
+          <button type="button" data-preset="cortina">Cortina: NEMA 17 + fonte de bancada</button>
+          <button type="button" data-preset="nema23">NEMA 23 + fonte 12 V 1,25 A</button>
+        </div>
+        <div class="lmp-vals">
+          <div class="lmp-grupo g-fonte">
+            <span class="rb-rotulo">Fonte</span>
+            <label class="lmp-campo">
+              <span>Tensão</span>
+              <span class="lmp-in"><input data-v="V" type="number" min="1" max="60" step="0.5" inputmode="decimal" /> V</span>
+              <small>Fixa. É o que a fonte mantém na saída.</small>
+            </label>
+            <label class="lmp-campo">
+              <span>Corrente máxima</span>
+              <span class="lmp-in"><input data-v="Imax" type="number" min="0.1" max="20" step="0.05" inputmode="decimal" /> A</span>
+              <small>Teto. Ela entrega só o que pedirem, até aqui.</small>
+            </label>
+          </div>
+          <div class="lmp-grupo g-motor">
+            <span class="rb-rotulo">Motor (cada bobina)</span>
+            <label class="lmp-campo">
+              <span>Corrente nominal</span>
+              <span class="lmp-in"><input data-v="Inom" type="number" min="0.1" max="10" step="0.05" inputmode="decimal" /> A</span>
+              <small>Na etiqueta. Mais que isso esquenta.</small>
+            </label>
+            <label class="lmp-campo">
+              <span>Resistência</span>
+              <span class="lmp-in"><input data-v="Rb" type="number" min="0.1" max="50" step="0.1" inputmode="decimal" /> Ω</span>
+              <small>Multímetro entre os 2 fios de uma bobina.</small>
+            </label>
+          </div>
+        </div>
+        <div class="lmp-res" data-k="resumo"><strong /><span /></div>
+      </>
+    )
+  }
+  {
+    parte === 'circuito1' && (
+      <>
+        <div class="lmp-chips" role="group" aria-label="Casos">
+          <button type="button" data-c1="sobra">Resistência alta (sobra)</button>
+          <button type="button" data-c1="limite">No limite</button>
+          <button type="button" data-c1="passa">Resistência baixa (passa)</button>
+        </div>
+        <svg class="lmp-svg" data-k="c1" viewBox="0 0 460 160" role="img" aria-label="Fonte ligada a uma resistência" />
+        <div class="lmp-faixa" aria-hidden="true"><i data-k="zruim" /><b data-k="zmarca" /></div>
+        <div class="lmp-faixa-rot"><span>pede demais</span><span data-k="zlim" /><span>sobra</span></div>
+        <label class="lmp-linha"><span>Resistência da carga</span><input data-k="R1" type="range" step="0.05" /><output data-k="R1o" /></label>
+        <div class="lmp-res" data-k="r1"><strong /><span /></div>
+      </>
+    )
+  }
+  {
+    parte === 'passos' && (
+      <>
+        <svg class="lmp-svg" viewBox="0 0 460 210" role="img" aria-label="Eixo do motor girando a cada pulso">
+          <circle class="ct-carcaca" cx="120" cy="105" r="44" />
+          <rect data-pad="R" x="172" y="87" width="30" height="36" rx="5" />
+          <text data-tx="R" x="187" y="110" text-anchor="middle" class="ct-polo" />
+          <rect data-pad="L" x="38" y="87" width="30" height="36" rx="5" />
+          <text data-tx="L" x="53" y="110" text-anchor="middle" class="ct-polo" />
+          <rect data-pad="T" x="102" y="22" width="36" height="30" rx="5" />
+          <text data-tx="T" x="120" y="42" text-anchor="middle" class="ct-polo" />
+          <rect data-pad="B" x="102" y="158" width="36" height="30" rx="5" />
+          <text data-tx="B" x="120" y="178" text-anchor="middle" class="ct-polo" />
+          <g data-k="rotor" class="lmp-rotor">
+            <rect x="82" y="98" width="38" height="14" class="f-norte" />
+            <rect x="120" y="98" width="38" height="14" class="f-sul" />
+          </g>
+          <circle cx="120" cy="105" r="5" class="ct-eixo" />
+          <text x="120" y="14" text-anchor="middle" class="ct-nota">bobina B</text>
+          <text x="10" y="80" class="ct-nota">bobina A</text>
+          <text x="238" y="34" class="ct-tit" text-anchor="start">STEP</text>
+          <circle data-k="led" cx="296" cy="29" r="7" class="lmp-led" />
+          <text data-k="tA" x="238" y="84" class="ct-texto" />
+          <text data-k="tB" x="238" y="110" class="ct-texto" />
+          <text data-k="tN" x="238" y="148" class="ct-nota" text-anchor="start" />
+          <text data-k="tG" x="238" y="168" class="ct-nota" text-anchor="start" />
+        </svg>
+        <div class="lmp-botoes">
+          <button type="button" class="lmp-btn forte" data-k="bPulso">Dar um pulso (STEP)</button>
+          <button type="button" class="lmp-btn" data-k="bAuto" aria-pressed="false">Girar sozinho</button>
+          <button type="button" class="lmp-btn" data-k="bDir" aria-pressed="false">Sentido (DIR): horário</button>
+        </div>
+        <p class="lmp-cap">O desenho gira 90° por pulso só para ficar visível. O eixo real gira 1,8° por passo inteiro (200 por volta). Laranja e azul são os dois polos (N e S) do ímã e das bobinas.</p>
+      </>
+    )
+  }
+  {
+    parte === 'chopper' && (
+      <>
+        <svg class="lmp-svg" data-k="chop" viewBox="0 0 460 210" role="img" aria-label="Corrente na bobina e chave do driver ao longo do tempo" />
+        <label class="lmp-linha"><span>Ajuste do driver</span><input data-k="iset2" type="range" step="0.05" /><output data-k="iset2o" /></label>
+        <div class="lmp-res" data-k="r3"><strong /><span /></div>
+        <p class="lmp-cap">Tempo ilustrativo. O driver de verdade repete isso dezenas de milhares de vezes por segundo.</p>
+      </>
+    )
+  }
+  {
+    parte === 'circuito2' && (
+      <>
+        <div class="lmp-chips" role="group" aria-label="Casos">
+          <button type="button" data-c2="abaixo">Driver abaixo do motor</button>
+          <button type="button" data-c2="igual">Driver igual ao motor</button>
+          <button type="button" data-c2="acima">Driver acima do motor</button>
+          <button type="button" data-c2="direto">Sem driver</button>
+        </div>
+        <svg class="lmp-svg" data-k="c2" viewBox="0 0 460 160" role="img" aria-label="Fonte, driver e bobina do motor" />
+        <label class="lmp-linha" data-k="linhaAjuste"><span>Ajuste do driver</span><input data-k="iset" type="range" step="0.05" /><output data-k="iseto" /></label>
+        <div class="lmp-res" data-k="r2"><strong /><span /></div>
+      </>
+    )
+  }
+  {
+    parte === 'tabela' && (
+      <>
+        <div class="lmp-tabela">
+          <table>
+            <thead>
+              <tr><th>Situação</th><th>Fonte entrega</th><th>Resultado</th></tr>
+            </thead>
+            <tbody data-k="tb" />
+          </table>
+        </div>
+        <p class="lmp-dica" data-k="dica" />
+      </>
+    )
+  }
+</section>
+
+<script>
+  import { fonte, caixa, fio, fluxo, caminhoBobina, resistor, texto, fmt, estadoPorLimite, type Estado } from './desenho';
+
+  type Valores = { V: number; Imax: number; Inom: number; Rb: number };
+  const PRESETS: Record<string, Valores> = {
+    cortina: { V: 12, Imax: 1, Inom: 1.7, Rb: 1.5 },
+    nema23: { V: 12, Imax: 1.25, Inom: 1.4, Rb: 2.5 },
+  };
+  // DRV8825: até ~1,5 A por bobina sem dissipador; 2,2 A é o máximo com dissipador e ventilação.
+  const DRV_SEM_DISSIPADOR = 1.5;
+  const DRV_MAXIMO = 2.2;
+
+  const S = {
+    P: { ...PRESETS.cortina } as Valores,
+    R1: 0,
+    iset: 0,
+    direto: false,
+    caso1: 'sobra' as string | null,
+    caso2: 'igual' as string | null,
+    n: 0,
+    sentido: 1,
+    auto: 0 as number | ReturnType<typeof setInterval>,
+  };
+
+  const q = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel);
+  const k = <T extends Element = HTMLElement>(nome: string) => q<T>(`[data-k="${nome}"]`);
+
+  /** corrente pedida à fonte (soma das 2 bobinas). Com driver, a potência passa e a tensão "sobra" vira menos corrente. */
+  function fonteMotor(ic: number, R: number, V: number, direto: boolean) {
+    if (direto) {
+      const i = V / R;
+      return { ic: i, isup: 2 * i };
+    }
+    const c = Math.min(ic, V / R);
+    if (ic * R >= V) return { ic: c, isup: 2 * c }; // a tensão não basta: o driver fica sempre ligado
+    return { ic: c, isup: (2 * c * c * R) / V / 0.9 }; // potência nas bobinas ÷ tensão, ~90% de eficiência
+  }
+
+  function resultado(nome: string, estado: Estado, titulo: string, nota: string) {
+    const el = k(nome);
+    if (!el) return;
+    el.className = `lmp-res e-${estado}`;
+    el.querySelector('strong')!.textContent = titulo;
+    el.querySelector('span')!.textContent = nota;
+  }
+
+  /* ---------- desenho dos dois circuitos ---------- */
+  function desenhar(nome: string, o: { st: Estado; isup: number; ic: number; iset?: number; R?: number; drv: boolean; bobina: boolean }) {
+    const svg = k(nome);
+    if (!svg) return;
+    const P = S.P;
+    const L = o.drv ? 290 : 260;
+    const fim = o.drv ? 170 : L;
+    const meio = (110 + fim) / 2;
+    const pede = o.isup > P.Imax + 1e-9;
+    let s = fonte(10, 40, { tensao: `${fmt(P.V, 1)} V`, nota: `até ${fmt(P.Imax)} A` });
+    const linha = `M110 60 H${fim} M110 100 H${fim}`;
+    s += fio(linha) + fluxo(linha, o.st, o.isup);
+    s += texto(meio, 22, 'fonte entrega', 'ct-nota');
+    s += texto(meio, 44, `${pede ? 'pede ' : ''}${fmt(o.isup)} A`, `ct-grande e-${o.st}`);
+    if (o.drv) {
+      s += caixa(170, 45, 'DRIVER', `limita ${fmt(o.iset ?? 0)} A`);
+      s += fio(`M270 60 H${L} M270 100 H${L}`);
+    }
+    if (o.bobina) {
+      const d = caminhoBobina(L, 60, 445, 100);
+      const cx = (L + 445) / 2;
+      s += fio(d) + fluxo(d, o.st, o.ic);
+      s += texto(cx, 86, `bobina ${fmt(P.Rb, 1)} Ω`, 'ct-nota');
+      s += texto(cx, 128, 'na bobina', 'ct-nota');
+      s += texto(cx, 150, `${fmt(o.ic)} A`, `ct-grande e-${o.st}`);
+    } else {
+      s += fio(`M${L} 60 H400 V64 M400 96 V100 H${L}`) + resistor(400, 64, 96);
+      s += texto(400, 124, `${fmt(o.R ?? 0, 1)} Ω`, 'ct-grande');
+      s += texto(330, 84, 'carga', 'ct-nota');
+    }
+    svg.innerHTML = s;
+  }
+
+  /* ---------- valores ---------- */
+  function lerValores() {
+    for (const el of document.querySelectorAll<HTMLInputElement>('[data-v]')) {
+      const v = parseFloat(el.value.replace(',', '.'));
+      if (v > 0) S.P[el.dataset.v as keyof Valores] = v;
+    }
+  }
+  function escreverValores() {
+    for (const el of document.querySelectorAll<HTMLInputElement>('[data-v]')) el.value = String(S.P[el.dataset.v as keyof Valores]);
+  }
+
+  /* ---------- circuito 1: fonte + resistência ---------- */
+  function circuito1() {
+    const sl = k<HTMLInputElement>('R1');
+    if (!sl) return;
+    const P = S.P;
+    const Rmin = P.V / P.Imax;
+    const lo = Rmin * 0.25;
+    const hi = Rmin * 4;
+    sl.min = lo.toFixed(2);
+    sl.max = hi.toFixed(2);
+    if (S.caso1 === 'sobra') S.R1 = Rmin * 2.5;
+    else if (S.caso1 === 'limite') S.R1 = Rmin;
+    else if (S.caso1 === 'passa') S.R1 = Rmin * 0.4;
+    S.R1 = Math.min(hi, Math.max(lo, S.R1));
+    sl.value = String(S.R1);
+    const I = P.V / S.R1;
+    const st = estadoPorLimite(I, P.Imax);
+    k('R1o')!.textContent = `${fmt(S.R1, 1)} Ω`;
+    desenhar('c1', { st, isup: I, ic: I, R: S.R1, drv: false, bobina: false });
+    k('zruim')!.style.width = `${((Rmin - lo) / (hi - lo)) * 100}%`;
+    k('zmarca')!.style.left = `${((S.R1 - lo) / (hi - lo)) * 100}%`;
+    k('zlim')!.textContent = `menor carga aceita: ${fmt(Rmin, 1)} Ω`;
+    const notas: Record<string, string> = {
+      ok: `A fonte poderia dar até ${fmt(P.Imax)} A, mas a carga só pede isso. Ela não empurra corrente a mais.`,
+      atencao: 'Funciona, mas sem folga. A fonte trabalha quente.',
+      ruim: 'A fonte não consegue: desarma, esquenta ou a tensão cai.',
+    };
+    resultado('r1', st, st === 'ruim' ? `Pede ${fmt(I)} A, passa do teto de ${fmt(P.Imax)} A` : `Fonte entrega ${fmt(I)} A de até ${fmt(P.Imax)} A`, notas[st]);
+    for (const b of document.querySelectorAll<HTMLElement>('[data-c1]')) b.setAttribute('aria-pressed', String(b.dataset.c1 === S.caso1));
+  }
+
+  /* ---------- circuito 2: fonte + driver + bobina ---------- */
+  function limitesDoAjuste() {
+    return { min: S.P.Inom * 0.2, max: Math.max(S.P.Inom * 2, 0.5) };
+  }
+  function aplicarCaso2() {
+    const { min, max } = limitesDoAjuste();
+    const P = S.P;
+    if (S.caso2 === 'abaixo') [S.iset, S.direto] = [P.Inom * 0.6, false];
+    else if (S.caso2 === 'igual') [S.iset, S.direto] = [P.Inom, false];
+    else if (S.caso2 === 'acima') [S.iset, S.direto] = [P.Inom * 1.3, false];
+    else if (S.caso2 === 'direto') S.direto = true;
+    if (!S.iset) S.iset = P.Inom;
+    S.iset = Math.min(max, Math.max(min, S.iset));
+  }
+  function circuito2() {
+    const sl = k<HTMLInputElement>('iset');
+    if (!sl) return;
+    const P = S.P;
+    const { min, max } = limitesDoAjuste();
+    sl.min = min.toFixed(2);
+    sl.max = max.toFixed(2);
+    sl.value = String(S.iset);
+    k('linhaAjuste')!.hidden = S.direto;
+    k('iseto')!.textContent = `${fmt(S.iset)} A`;
+    const r = fonteMotor(S.iset, P.Rb, P.V, S.direto);
+    const pedeDemais = r.isup > P.Imax + 1e-9;
+    const quente = !S.direto && S.iset > P.Inom * 1.001;
+    const fraco = !S.direto && S.iset < P.Inom * 0.8;
+    const faltaTensao = !S.direto && S.iset * P.Rb > P.V + 1e-9;
+    const driverQuente = !S.direto && S.iset > DRV_SEM_DISSIPADOR;
+    const driverAlem = !S.direto && S.iset > DRV_MAXIMO;
+    const st: Estado = S.direto || pedeDemais || quente || driverAlem ? 'ruim' : fraco || faltaTensao || driverQuente || r.isup > 0.8 * P.Imax ? 'atencao' : 'ok';
+    desenhar('c2', { st, isup: r.isup, ic: r.ic, iset: S.iset, drv: !S.direto, bobina: true });
+    let t: string;
+    let n: string;
+    if (S.direto) {
+      t = `Sem driver: ${fmt(r.ic)} A em cada bobina`;
+      n = `A bobina pede ${fmt(P.V, 1)} ÷ ${fmt(P.Rb, 1)} = ${fmt(r.ic)} A${r.ic > P.Inom ? `, ${fmt(r.ic / P.Inom, 1)}× a da etiqueta` : ''}. E o motor nem gira: sem o driver ninguém troca o sentido das bobinas. Fonte fraca desarma; fonte forte queima o motor.`;
+    } else {
+      const comparado = quente ? 'acima do motor' : fraco ? 'abaixo do motor' : 'igual ao motor';
+      t = `Bobina ${fmt(r.ic)} A (${comparado}) · fonte ${fmt(r.isup)} A de ${fmt(P.Imax)} A`;
+      n = [
+        quente ? 'Acima da etiqueta: a bobina esquenta demais e pode queimar com o tempo.' : fraco ? 'Não estraga nada. O motor fica mais fraco e pode pular passos.' : 'Força total. Motor morno é normal.',
+        driverAlem ? `O DRV8825 não passa de ~${fmt(DRV_MAXIMO, 1)} A: ele esquenta e se desliga sozinho (proteção térmica).` : driverQuente ? `Acima de ~${fmt(DRV_SEM_DISSIPADOR, 1)} A o DRV8825 precisa de dissipador; sem ele, desliga por calor.` : '',
+        pedeDemais ? 'A fonte não aguenta essa corrente.' : '',
+        faltaTensao ? `Falta tensão: com ${fmt(P.V, 1)} V a bobina só chega a ${fmt(P.V / P.Rb)} A.` : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+    }
+    resultado('r2', st, t, n);
+    for (const b of document.querySelectorAll<HTMLElement>('[data-c2]')) b.setAttribute('aria-pressed', String(b.dataset.c2 === S.caso2));
+  }
+
+  /* ---------- chopper: o driver ligando e desligando ---------- */
+  function chopper() {
+    const svg = k('chop');
+    const sl = k<HTMLInputElement>('iset2');
+    if (!svg || !sl) return;
+    const P = S.P;
+    const { min, max } = limitesDoAjuste();
+    sl.min = min.toFixed(2);
+    sl.max = max.toFixed(2);
+    sl.value = String(S.iset);
+    k('iset2o')!.textContent = `${fmt(S.iset)} A`;
+    const V = P.V;
+    const R = P.Rb;
+    const I = S.iset;
+    const Ipos = V / R;
+    const alcanca = Ipos > I * 1.001;
+    const ref = Math.max(I, P.Inom);
+    const ymax = Math.max(ref * 1.35, alcanca ? 0 : Ipos * 1.1);
+    const X0 = 48;
+    const X1 = 450;
+    const Y0 = 18;
+    const Y1 = 138;
+    const T = 2;
+    const sx = (t: number) => X0 + (t / T) * (X1 - X0);
+    const sy = (v: number) => Y1 - (Math.min(v, ymax) / ymax) * (Y1 - Y0);
+    let i = 0;
+    let liga = true;
+    let ultimo = true;
+    const pts: string[] = [];
+    let chave = `M${X0} 160`;
+    for (let t = 0; t <= T; t += 0.002) {
+      if (liga) {
+        i += (Ipos - i) * 0.002;
+        if (i >= I) {
+          i = I;
+          liga = false;
+        }
+      } else {
+        i -= i * 0.003;
+        if (i <= I * 0.88) liga = true;
+      }
+      pts.push(`${sx(t).toFixed(1)},${sy(i).toFixed(1)}`);
+      if (liga !== ultimo) {
+        chave += ` H${sx(t).toFixed(1)} V${liga ? 160 : 188}`;
+        ultimo = liga;
+      }
+    }
+    chave += ` H${X1}`;
+    const quente = I > P.Inom * 1.001;
+    const yN = sy(P.Inom);
+    const yI = sy(I);
+    let s = `<path class="ct-eixo-graf" d="M${X0} ${Y0} V${Y1} H${X1}"/>`;
+    s += texto(X0 - 6, Y1 + 4, '0', 'ct-nota', 'end') + texto(X0 - 6, Y0 + 10, 'A', 'ct-nota', 'end');
+    s += texto((X0 + X1) / 2, Y1 + 16, 'tempo (ilustrativo)', 'ct-nota');
+    s += `<line class="ct-ref e-ok" x1="${X0}" x2="${X1}" y1="${yN}" y2="${yN}"/>`;
+    s += texto(X0 + 4, yN - 4, `etiqueta do motor ${fmt(P.Inom)} A`, 'ct-nota e-ok', 'start');
+    s += `<line class="ct-ref tracejada e-${quente ? 'ruim' : 'corrente'}" x1="${X0}" x2="${X1}" y1="${yI}" y2="${yI}"/>`;
+    s += texto(X1, I >= P.Inom ? yI - 5 : yI + 13, `ajuste do driver ${fmt(I)} A`, `ct-nota e-${quente ? 'ruim' : 'corrente'}`, 'end');
+    s += Ipos <= ymax
+      ? `<line class="ct-ref pontilhada" x1="${X0}" x2="${X1}" y1="${sy(Ipos)}" y2="${sy(Ipos)}"/>` + texto(X1, sy(Ipos) - 4, `a tensão empurra até ${fmt(Ipos)} A`, 'ct-nota', 'end')
+      : texto(X1, Y0 + 10, `↑ sem o driver, a tensão empurraria até ${fmt(Ipos)} A`, 'ct-nota', 'end');
+    s += `<polyline class="ct-curva e-corrente" points="${pts.join(' ')}"/>`;
+    s += `<path class="ct-fio fino" d="${chave}"/>`;
+    s += texto(X0 - 6, 164, 'liga', 'ct-nota', 'end') + texto(X0 - 6, 192, 'desl.', 'ct-nota', 'end');
+    s += texto((X0 + X1) / 2, 206, 'chave do driver', 'ct-nota');
+    svg.innerHTML = s;
+    let st: Estado;
+    let t: string;
+    let n: string;
+    if (!alcanca) {
+      st = 'atencao';
+      t = `Não chega no ajuste de ${fmt(I)} A`;
+      n = `Com ${fmt(V, 1)} V a bobina só alcança ${fmt(Ipos)} A (V ÷ R). O driver fica sempre ligado e o motor perde força em velocidade.`;
+    } else {
+      st = quente ? 'ruim' : 'ok';
+      t = `Corrente presa perto de ${fmt(I)} A`;
+      n = `Sem o driver, a tensão empurraria até ${fmt(Ipos)} A.` + (quente ? ' O ajuste está acima da etiqueta: a bobina esquenta demais.' : I < P.Inom * 0.8 ? ' Abaixo da etiqueta: mais fraco, mas seguro.' : '');
+    }
+    resultado('r3', st, t, n);
+  }
+
+  /* ---------- tabela e resumo ---------- */
+  const ROT: Record<string, string> = { ok: 'Funciona', atencao: 'Justo', ruim: 'Não aguenta' };
+  const selo = (st: Estado, txt = ROT[st]) => `<span class="lmp-selo e-${st}">${txt}</span>`;
+  function tabela() {
+    const P = S.P;
+    const rn = fonteMotor(P.Inom, P.Rb, P.V, false);
+    const tb = k('tb');
+    if (tb) {
+      const Rmin = P.V / P.Imax;
+      const linhas: string[] = [];
+      const add = (sit: string, i: number, veredito: string) => linhas.push(`<tr><td>${sit}</td><td class="n">${fmt(i)} A</td><td>${veredito}</td></tr>`);
+      for (const [sit, i] of [
+        [`Carga com R ≥ ${fmt(Rmin, 1)} Ω`, P.Imax * 0.6],
+        [`Carga com R = ${fmt(Rmin, 1)} Ω`, P.Imax],
+        [`Carga com R menor que ${fmt(Rmin, 1)} Ω`, P.Imax * 1.5],
+      ] as [string, number][])
+        add(sit, i, selo(estadoPorLimite(i, P.Imax)));
+      for (const [sit, f] of [
+        ['Motor, driver a 80% da etiqueta', 0.8],
+        ['Motor, driver na etiqueta', 1],
+        ['Motor, driver a 130% da etiqueta', 1.3],
+      ] as [string, number][]) {
+        const r = fonteMotor(P.Inom * f, P.Rb, P.V, false);
+        add(sit, r.isup, selo(estadoPorLimite(r.isup, P.Imax)) + (f > 1 ? ' <span class="lmp-obs">mas a bobina esquenta</span>' : ''));
+      }
+      add('Motor sem driver', fonteMotor(0, P.Rb, P.V, true).isup, selo('ruim', 'Nunca'));
+      tb.innerHTML = linhas.join('');
+      const precisa = Math.ceil(rn.isup * 1.25 * 20) / 20;
+      k('dica')!.innerHTML = `Com o driver na corrente da etiqueta, a fonte entrega cerca de <strong>${fmt(rn.isup)} A</strong>. Com 25% de folga, procure uma fonte de <strong>${fmt(P.V, 0)} V com pelo menos ${fmt(precisa)} A</strong>. Fonte maior não faz mal: ela só entrega o que o driver pedir.`;
+    }
+    const res = k('resumo');
+    if (res) {
+      const st = estadoPorLimite(rn.isup, P.Imax);
+      const faltaTensao = P.Inom * P.Rb > P.V + 1e-9;
+      res.className = `lmp-res e-${st}`;
+      res.querySelector('strong')!.textContent =
+        st === 'ruim' ? `Sua fonte não aguenta este motor (precisa de ~${fmt(rn.isup)} A, tem ${fmt(P.Imax)} A)` : st === 'atencao' ? `Sua fonte aguenta, mas no limite (~${fmt(rn.isup)} A de ${fmt(P.Imax)} A)` : `Sua fonte aguenta este motor (~${fmt(rn.isup)} A de ${fmt(P.Imax)} A)`;
+      res.querySelector('span')!.textContent = (faltaTensao ? `Atenção: com ${fmt(P.V, 1)} V a bobina só chega a ${fmt(P.V / P.Rb)} A. ` : '') + 'Conta feita com o driver ajustado na corrente da etiqueta do motor.';
+    }
+  }
+
+  /* ---------- passos (STEP e DIR) ---------- */
+  const SEQ = [
+    [1, 1],
+    [1, -1],
+    [-1, -1],
+    [-1, 1],
+  ];
+  function passos() {
+    const rotor = k<SVGGElement>('rotor');
+    if (!rotor) return;
+    const i = ((S.n % 4) + 4) % 4;
+    const [a, b] = SEQ[i];
+    const polo = (p: string, norte: boolean) => {
+      q(`[data-pad="${p}"]`)!.setAttribute('class', norte ? 'f-norte' : 'f-sul');
+      q(`[data-tx="${p}"]`)!.textContent = norte ? 'N' : 'S';
+    };
+    polo('R', a > 0);
+    polo('L', a < 0);
+    polo('T', b > 0);
+    polo('B', b < 0);
+    rotor.style.transform = `rotate(${-45 + 90 * S.n}deg)`;
+    k('tA')!.textContent = `Bobina A: ${a > 0 ? '→ (+)' : '← (−)'}`;
+    k('tB')!.textContent = `Bobina B: ${b > 0 ? '↑ (+)' : '↓ (−)'}`;
+    k('tN')!.textContent = `Pulsos: ${S.n}`;
+    k('tG')!.textContent = `Eixo real: ${fmt(S.n * 1.8, 1)}°`;
+  }
+  function pulso() {
+    S.n += S.sentido;
+    passos();
+    const led = k('led');
+    led?.classList.add('aceso');
+    setTimeout(() => led?.classList.remove('aceso'), 180);
+  }
+
+  function tudo() {
+    circuito1();
+    aplicarCaso2();
+    circuito2();
+    chopper();
+    passos();
+    tabela();
+  }
+
+  /* ---------- eventos ---------- */
+  if (document.querySelector('[data-lmp-parte]')) {
+    escreverValores();
+    for (const el of document.querySelectorAll<HTMLInputElement>('[data-v]'))
+      el.addEventListener('input', () => {
+        lerValores();
+        tudo();
+      });
+    for (const b of document.querySelectorAll<HTMLElement>('[data-preset]'))
+      b.addEventListener('click', () => {
+        S.P = { ...PRESETS[b.dataset.preset!] };
+        S.caso1 = 'sobra';
+        S.caso2 = 'igual';
+        S.iset = 0;
+        escreverValores();
+        tudo();
+      });
+    for (const b of document.querySelectorAll<HTMLElement>('[data-c1]'))
+      b.addEventListener('click', () => {
+        S.caso1 = b.dataset.c1!;
+        circuito1();
+      });
+    for (const b of document.querySelectorAll<HTMLElement>('[data-c2]'))
+      b.addEventListener('click', () => {
+        S.caso2 = b.dataset.c2!;
+        aplicarCaso2();
+        circuito2();
+        chopper();
+      });
+    k<HTMLInputElement>('R1')?.addEventListener('input', (e) => {
+      S.R1 = +(e.target as HTMLInputElement).value;
+      S.caso1 = null;
+      circuito1();
+    });
+    for (const nome of ['iset', 'iset2'])
+      k<HTMLInputElement>(nome)?.addEventListener('input', (e) => {
+        S.iset = +(e.target as HTMLInputElement).value;
+        S.caso2 = null;
+        S.direto = false;
+        circuito2();
+        chopper();
+      });
+    k('bPulso')?.addEventListener('click', pulso);
+    k('bDir')?.addEventListener('click', (e) => {
+      const b = e.currentTarget as HTMLElement;
+      S.sentido = -S.sentido;
+      b.setAttribute('aria-pressed', String(S.sentido < 0));
+      b.textContent = `Sentido (DIR): ${S.sentido > 0 ? 'horário' : 'anti-horário'}`;
+    });
+    k('bAuto')?.addEventListener('click', (e) => {
+      const b = e.currentTarget as HTMLElement;
+      if (S.auto) {
+        clearInterval(S.auto);
+        S.auto = 0;
+        b.setAttribute('aria-pressed', 'false');
+        b.textContent = 'Girar sozinho';
+      } else {
+        S.auto = setInterval(pulso, 700);
+        b.setAttribute('aria-pressed', 'true');
+        b.textContent = 'Parar';
+      }
+    });
+    tudo();
+  }
+</script>
+
+<style>
+  .rb-lmp {
+    margin: 1.25rem 0 1.75rem;
+    max-width: var(--rb-medida);
+    display: grid;
+    gap: 0.8rem;
+  }
+  .lmp-cap { margin: 0; color: var(--rb-suave); font-size: var(--rb-fs-sm); }
+
+  /* valores */
+  .lmp-vals { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+  @media (min-width: 36rem) { .lmp-vals { grid-template-columns: 1fr 1fr; } }
+  .lmp-grupo { display: grid; gap: 0.6rem; padding-left: 0.9rem; border-left: 3px solid var(--rb-azul); }
+  .lmp-grupo.g-motor { border-left-color: var(--rb-laranja); }
+  .g-fonte .rb-rotulo { color: var(--rb-azul); }
+  .g-motor .rb-rotulo { color: var(--rb-laranja); }
+  .lmp-campo { display: grid; gap: 0.15rem; font-size: var(--rb-fs-sm); }
+  .lmp-campo > span:first-child { font-weight: var(--rb-peso-forte); }
+  .lmp-campo small { color: var(--rb-suave); font-size: var(--rb-fs-xs); }
+  .lmp-in { display: flex; align-items: center; gap: 0.4rem; color: var(--rb-suave); }
+  .lmp-in input {
+    width: 6.5rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: var(--rb-r-sm);
+    background: var(--rb-pagina);
+    color: var(--rb-tinta);
+    font: var(--rb-peso-forte) var(--rb-fs-base) var(--rb-fonte);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* botões e chips */
+  .lmp-chips, .lmp-botoes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .lmp-chips button, .lmp-btn {
+    min-height: 2.25rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: 999px;
+    background: var(--rb-superficie);
+    color: var(--rb-tinta);
+    font: var(--rb-fs-sm) var(--rb-fonte);
+    cursor: pointer;
+  }
+  .lmp-btn { border-radius: var(--rb-r-sm); }
+  .lmp-chips button:hover, .lmp-btn:hover { border-color: var(--rb-foco); }
+  .lmp-chips button[aria-pressed='true'], .lmp-btn.forte {
+    background: var(--rb-foco);
+    border-color: var(--rb-foco);
+    color: var(--rb-pagina);
+    font-weight: var(--rb-peso-forte);
+  }
+  .lmp-btn[aria-pressed='true'] { border-color: var(--rb-foco); box-shadow: inset 0 0 0 1px var(--rb-foco); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--rb-foco); outline-offset: 2px; }
+
+  /* resultado: fio colorido à esquerda, como o resto do site */
+  .lmp-res { display: grid; gap: 0.1rem; padding: 0.15rem 0 0.15rem 0.9rem; border-left: 4px solid var(--e); }
+  .lmp-res strong { font-size: var(--rb-fs-base); }
+  .lmp-res span { color: var(--rb-suave); font-size: var(--rb-fs-sm); }
+
+  /* deslizantes */
+  .lmp-linha { display: grid; grid-template-columns: 10rem minmax(0, 1fr) 4.5rem; gap: 0.6rem; align-items: center; font-size: var(--rb-fs-sm); }
+  .lmp-linha[hidden] { display: none; }
+  .lmp-linha output { font-weight: var(--rb-peso-forte); text-align: right; font-variant-numeric: tabular-nums; }
+  .lmp-linha input { width: 100%; min-width: 0; accent-color: var(--rb-foco); }
+  @media (max-width: 30rem) {
+    .lmp-linha { grid-template-columns: 1fr 4.5rem; }
+    .lmp-linha input { grid-column: 1 / -1; order: 3; }
+  }
+
+  /* faixa do circuito 1 */
+  .lmp-faixa { position: relative; height: 0.7rem; border-radius: 999px; overflow: hidden; background: var(--rb-verde); }
+  .lmp-faixa i { position: absolute; inset: 0 auto 0 0; background: var(--rb-vermelho); }
+  .lmp-faixa b { position: absolute; top: -2px; bottom: -2px; width: 4px; background: var(--rb-tinta); transform: translateX(-2px); }
+  .lmp-faixa-rot { display: flex; justify-content: space-between; gap: 0.5rem; font-size: var(--rb-fs-xs); color: var(--rb-suave); margin-top: -0.5rem; }
+
+  /* tabela */
+  .lmp-tabela { overflow-x: auto; }
+  .lmp-tabela table { width: 100%; border-collapse: collapse; display: table; font-size: var(--rb-fs-sm); }
+  .lmp-tabela th, .lmp-tabela :global(td) { padding: 0.45rem 0.5rem; border: 0; border-bottom: 1px solid var(--rb-linha); text-align: left; vertical-align: top; }
+  .lmp-tabela th { color: var(--rb-suave); font-weight: var(--rb-peso-normal); }
+  .lmp-tabela :global(td.n) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lmp-dica { margin: 0; padding-left: 0.9rem; border-left: 3px solid var(--rb-azul); font-size: var(--rb-fs-sm); }
+
+  /* passos */
+  .lmp-rotor { transform-origin: 120px 105px; transition: transform 0.35s ease; }
+  .lmp-led { fill: var(--rb-linha); }
+  .lmp-led.aceso { fill: var(--rb-laranja); }
+  @media (prefers-reduced-motion: reduce) { .lmp-rotor { transition: none; } }
+
+  @media print {
+    .lmp-chips, .lmp-botoes, .lmp-linha input { display: none; }
+  }
+</style>
+
+<style is:global>
+  /* desenhos injetados pelo script (desenho.ts): estilos globais, mas sempre dentro de .rb-lmp */
+  .rb-lmp .lmp-svg { display: block; width: 100%; height: auto; background: var(--rb-pagina); border: 1px solid var(--rb-linha); border-radius: var(--rb-r-sm); }
+  .rb-lmp .lmp-res { --e: var(--rb-verde); }
+  .rb-lmp .e-ok { --e: var(--rb-verde); }
+  .rb-lmp .e-atencao { --e: var(--rb-amarelo); }
+  .rb-lmp .e-ruim { --e: var(--rb-vermelho); }
+  .rb-lmp .e-corrente { --e: var(--rb-laranja); }
+  .rb-lmp .e-tensao { --e: var(--rb-azul); }
+  .rb-lmp svg text { font-family: var(--rb-fonte); font-size: 13px; fill: var(--rb-tinta); }
+  .rb-lmp svg .ct-tit { font-weight: 700; }
+  .rb-lmp svg .ct-nota { font-size: 11px; fill: var(--rb-suave); }
+  .rb-lmp svg .ct-valor { font-weight: 700; fill: var(--e, var(--rb-tinta)); }
+  .rb-lmp svg .ct-grande { font-size: 18px; font-weight: 700; fill: var(--e, var(--rb-tinta)); }
+  .rb-lmp svg .ct-nota.e-ok, .rb-lmp svg .ct-nota.e-ruim, .rb-lmp svg .ct-nota.e-corrente { fill: var(--e); }
+  .rb-lmp svg .ct-polo { fill: var(--rb-pagina); font-weight: 700; }
+  .rb-lmp svg .ct-texto { font-size: 13px; }
+  .rb-lmp .ct-caixa, .rb-lmp .ct-carcaca { fill: var(--rb-superficie); stroke: var(--rb-suave); stroke-width: 2; }
+  .rb-lmp .ct-fio { fill: none; stroke: var(--rb-suave); stroke-width: 2.5; stroke-linejoin: round; }
+  .rb-lmp .ct-fio.fino { stroke-width: 1.8; }
+  .rb-lmp .ct-eixo { fill: var(--rb-suave); }
+  .rb-lmp .ct-eixo-graf { fill: none; stroke: var(--rb-linha); stroke-width: 1.5; }
+  .rb-lmp .ct-fluxo {
+    fill: none;
+    stroke: var(--e);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-dasharray: 3 11;
+    animation: rb-lmp-anda var(--dur, 1s) linear infinite;
+  }
+  .rb-lmp .ct-ref { stroke: var(--e, var(--rb-suave)); stroke-width: 1.5; stroke-dasharray: 2 4; }
+  .rb-lmp .ct-ref.tracejada { stroke-dasharray: 6 4; }
+  .rb-lmp .ct-ref.pontilhada { stroke: var(--rb-suave); stroke-width: 1; stroke-dasharray: 1 4; }
+  .rb-lmp .ct-curva { fill: none; stroke: var(--e); stroke-width: 2.2; stroke-linejoin: round; }
+  .rb-lmp .f-norte { fill: var(--rb-laranja); }
+  .rb-lmp .f-sul { fill: var(--rb-azul); }
+  .rb-lmp .lmp-selo {
+    display: inline-block;
+    padding: 0.05rem 0.55rem;
+    border: 1.5px solid var(--e);
+    border-radius: 999px;
+    color: var(--e);
+    font-size: var(--rb-fs-xs);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .rb-lmp .lmp-obs { color: var(--rb-suave); font-size: var(--rb-fs-xs); }
+  @keyframes rb-lmp-anda { to { stroke-dashoffset: -14; } }
+  @media (prefers-reduced-motion: reduce) { .rb-lmp .ct-fluxo { animation: none; } }
+</style>

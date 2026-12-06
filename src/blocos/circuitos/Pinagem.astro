@@ -1,0 +1,159 @@
+---
+/**
+ * <Pinagem> — desenho de um componente com os pinos nos dois lados + a lista do que cada pino faz.
+ * SVG gerado no build, sem JS. Serve para driver, fonte, motor, placa, sensor…
+ *
+ *   <Pinagem
+ *     nome="DRV8825"
+ *     esquerda={[
+ *       ['EN', 'sinal', 'Liga e desliga o motor. Em nível baixo, liga.'],
+ *       ['STEP', 'sinal', 'Cada pulso, um passo.'],
+ *     ]}
+ *     direita={[
+ *       ['VMOT', 'energia', '8,2 a 45 V da fonte.'],
+ *       ['GND', 'terra', 'Negativo da fonte.'],
+ *     ]}
+ *   />
+ *
+ * Papéis (cor do pino): energia · terra · sinal · motor · config · livre.
+ * `cor` (opcional) pinta a placa: 'roxo' (DRV8825), 'verde' (placa genérica), 'preto' (motor), 'cinza' (fonte).
+ */
+type Papel = 'energia' | 'terra' | 'sinal' | 'motor' | 'config' | 'livre';
+type Pino = [string, Papel, string];
+
+interface Props {
+  nome: string;
+  subtitulo?: string;
+  esquerda?: Pino[];
+  direita?: Pino[];
+  cor?: 'roxo' | 'verde' | 'preto' | 'cinza';
+}
+
+const { nome, subtitulo, esquerda = [], direita = [], cor = 'roxo' } = Astro.props;
+const ROTULO: Record<Papel, string> = {
+  energia: 'energia',
+  terra: 'terra (GND)',
+  sinal: 'sinal',
+  motor: 'motor',
+  config: 'configuração',
+  livre: 'não usa',
+};
+
+const linhas = Math.max(esquerda.length, direita.length, 2);
+const PASSO = 30;
+const CHIP_W = 150;
+const PERNA = 26;
+const ROT = 64; // espaço para o nome do pino fora da placa
+const W = ROT * 2 + PERNA * 2 + CHIP_W;
+const H = linhas * PASSO + 30;
+const x0 = ROT + PERNA;
+const y = (i: number) => 24 + i * PASSO;
+const papeisUsados = [...new Set([...esquerda, ...direita].map((p) => p[1]))];
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+---
+
+<figure class="rb-pinagem">
+  <div class="rb-pin-grade">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Pinos do ${nome}`}>
+      <rect class={`placa p-${cor}`} x={x0} y="6" width={CHIP_W} height={H - 12} rx="8" />
+      <text class="pin-nome" x={x0 + CHIP_W / 2} y={H / 2 - (subtitulo ? 4 : -5)} text-anchor="middle">{nome}</text>
+      {subtitulo && <text class="pin-sub" x={x0 + CHIP_W / 2} y={H / 2 + 14} text-anchor="middle">{subtitulo}</text>}
+      {
+        esquerda.map(([n, papel], i) => (
+          <>
+            <line class={`perna q-${papel}`} x1={x0 - PERNA} x2={x0} y1={y(i)} y2={y(i)} />
+            <circle class={`ponta q-${papel}`} cx={x0 - PERNA} cy={y(i)} r="4.5" />
+            <text class="pin-rot" x={x0 - PERNA - 9} y={y(i) + 4} text-anchor="end">{n}</text>
+          </>
+        ))
+      }
+      {
+        direita.map(([n, papel], i) => (
+          <>
+            <line class={`perna q-${papel}`} x1={x0 + CHIP_W} x2={x0 + CHIP_W + PERNA} y1={y(i)} y2={y(i)} />
+            <circle class={`ponta q-${papel}`} cx={x0 + CHIP_W + PERNA} cy={y(i)} r="4.5" />
+            <text class="pin-rot" x={x0 + CHIP_W + PERNA + 9} y={y(i) + 4}>{n}</text>
+          </>
+        ))
+      }
+    </svg>
+    <dl class="rb-pin-lista">
+      {
+        [...esquerda, ...direita].map(([n, papel, txt]) => (
+          <div>
+            <dt>
+              <span class={`marca q-${papel}`} aria-hidden="true" />
+              {n}
+            </dt>
+            <dd set:html={esc(txt).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')} />
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+  <figcaption class="rb-pin-leg">
+    {
+      papeisUsados.map((p) => (
+        <span>
+          <span class={`marca q-${p}`} aria-hidden="true" />
+          {ROTULO[p]}
+        </span>
+      ))
+    }
+  </figcaption>
+</figure>
+
+<style>
+  .rb-pinagem { margin: 1.5rem 0; max-width: var(--rb-medida); }
+  .rb-pin-grade {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (min-width: 46rem) {
+    .rb-pin-grade { grid-template-columns: minmax(16rem, 22rem) 1fr; }
+  }
+  svg { display: block; width: 100%; height: auto; }
+  .placa { stroke: var(--rb-linha); stroke-width: 1.5; }
+  .p-roxo { fill: color-mix(in srgb, var(--rb-foco) 30%, var(--rb-superficie)); }
+  .p-verde { fill: color-mix(in srgb, var(--rb-verde) 25%, var(--rb-superficie)); }
+  .p-preto { fill: color-mix(in srgb, var(--rb-pagina) 85%, var(--rb-tinta)); }
+  .p-cinza { fill: var(--rb-superficie); }
+  .pin-nome { fill: var(--rb-tinta); font: 700 15px var(--rb-fonte); }
+  .pin-sub { fill: var(--rb-suave); font: 11px var(--rb-fonte); }
+  .pin-rot { fill: var(--rb-tinta); font: 700 12px var(--rb-fonte); }
+  .perna { stroke-width: 3; }
+  .q-energia { --q: var(--rb-vermelho); }
+  .q-terra { --q: var(--rb-suave); }
+  .q-sinal { --q: var(--rb-azul); }
+  .q-motor { --q: var(--rb-laranja); }
+  .q-config { --q: var(--rb-foco); }
+  .q-livre { --q: var(--rb-linha); }
+  .perna { stroke: var(--q); }
+  .ponta { fill: var(--q); }
+  .marca {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    background: var(--q);
+    vertical-align: baseline;
+  }
+  .rb-pin-lista { margin: 0; display: grid; gap: 0.45rem; font-size: var(--rb-fs-sm); }
+  .rb-pin-lista > div { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.5rem; margin: 0; }
+  .rb-pin-lista dt { font-weight: var(--rb-peso-forte); white-space: nowrap; }
+  .rb-pin-lista dd { margin: 0; color: var(--rb-suave); }
+  .rb-pin-leg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.6rem;
+    font-size: var(--rb-fs-xs);
+    color: var(--rb-suave);
+  }
+  @media print {
+    .rb-pin-grade { grid-template-columns: 18rem 1fr; }
+  }
+</style>
