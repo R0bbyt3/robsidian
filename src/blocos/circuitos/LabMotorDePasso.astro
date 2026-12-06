@@ -14,6 +14,10 @@
  * Ilha em JS puro (só carrega nesta nota). Os desenhos usam `desenho.ts`, que serve para outras montagens.
  * Sem JS aparece um aviso; na impressão, os controles somem e fica o último estado desenhado.
  */
+import Botoes from '@/blocos/Botoes.astro';
+import Botao from '@/blocos/Botao.astro';
+import CaixaEstado from '@/blocos/CaixaEstado.astro';
+
 type Parte = 'valores' | 'circuito1' | 'passos' | 'chopper' | 'circuito2' | 'tabela';
 interface Props {
   parte: Parte;
@@ -26,10 +30,10 @@ const { parte } = Astro.props;
   {
     parte === 'valores' && (
       <>
-        <div class="lmp-chips" role="group" aria-label="Exemplos prontos">
-          <button type="button" data-preset="cortina">Cortina: NEMA 17 + fonte de bancada</button>
-          <button type="button" data-preset="nema23">NEMA 23 + fonte 12 V 1,25 A</button>
-        </div>
+        <Botoes rotulo="Exemplos prontos">
+          <Botao data-preset="cortina">Cortina: NEMA 17 + fonte de bancada</Botao>
+          <Botao data-preset="nema23">NEMA 23 + fonte 12 V 1,25 A</Botao>
+        </Botoes>
         <div class="lmp-vals">
           <div class="lmp-grupo g-fonte">
             <span class="rb-rotulo">Fonte</span>
@@ -58,23 +62,23 @@ const { parte } = Astro.props;
             </label>
           </div>
         </div>
-        <div class="lmp-res" data-k="resumo"><strong /><span /></div>
+        <CaixaEstado data-k="resumo" />
       </>
     )
   }
   {
     parte === 'circuito1' && (
       <>
-        <div class="lmp-chips" role="group" aria-label="Casos">
-          <button type="button" data-c1="sobra">Resistência alta (sobra)</button>
-          <button type="button" data-c1="limite">No limite</button>
-          <button type="button" data-c1="passa">Resistência baixa (passa)</button>
-        </div>
+        <Botoes rotulo="Casos">
+          <Botao data-c1="sobra">Resistência alta (sobra)</Botao>
+          <Botao data-c1="limite">No limite</Botao>
+          <Botao data-c1="passa">Resistência baixa (passa)</Botao>
+        </Botoes>
         <svg class="lmp-svg" data-k="c1" viewBox="0 0 460 160" role="img" aria-label="Fonte ligada a uma resistência" />
         <div class="lmp-faixa" aria-hidden="true"><i data-k="zruim" /><b data-k="zmarca" /></div>
         <div class="lmp-faixa-rot"><span>pede demais</span><span data-k="zlim" /><span>sobra</span></div>
         <label class="lmp-linha"><span>Resistência da carga</span><input data-k="R1" type="range" step="0.05" /><output data-k="R1o" /></label>
-        <div class="lmp-res" data-k="r1"><strong /><span /></div>
+        <CaixaEstado data-k="r1" />
       </>
     )
   }
@@ -132,12 +136,12 @@ const { parte } = Astro.props;
           <li data-s="2"><b>3</b> A2 e B2 em +</li>
           <li data-s="3"><b>4</b> A2 e B1 em +</li>
         </ol>
-        <div class="lmp-res" data-k="tR"><strong /><span /></div>
-        <div class="lmp-botoes">
-          <button type="button" class="lmp-btn forte" data-k="bPulso">Dar um pulso (STEP)</button>
-          <button type="button" class="lmp-btn" data-k="bAuto" aria-pressed="false">Girar sozinho</button>
-          <button type="button" class="lmp-btn" data-k="bDir" aria-pressed="false">Sentido (DIR): horário</button>
-        </div>
+        <CaixaEstado data-k="tR" />
+        <Botoes rotulo="Controles">
+          <Botao forte data-k="bPulso">Dar um pulso (STEP)</Botao>
+          <Botao pressionado={false} data-k="bAuto">Girar sozinho</Botao>
+          <Botao pressionado={false} data-k="bDir">Sentido (DIR): horário</Botao>
+        </Botoes>
         <p class="lmp-cap">Laranja = polo norte (N), azul = polo sul (S), no ímã e nas bobinas. O ímã aponta o seu N para o S mais próximo. O desenho gira 90° por pulso só para ficar visível; o eixo real gira 1,8° por passo inteiro (200 por volta). <span data-k="tN" /> · <span data-k="tG" /></p>
       </>
     )
@@ -147,7 +151,7 @@ const { parte } = Astro.props;
       <>
         <svg class="lmp-svg" data-k="chop" viewBox="0 0 460 210" role="img" aria-label="Corrente na bobina e chave do driver ao longo do tempo" />
         <label class="lmp-linha"><span>Ajuste do driver</span><input data-k="iset2" type="range" step="0.05" /><output data-k="iset2o" /></label>
-        <div class="lmp-res" data-k="r3"><strong /><span /></div>
+        <CaixaEstado data-k="r3" />
         <p class="lmp-cap">Tempo ilustrativo. O driver de verdade repete isso dezenas de milhares de vezes por segundo.</p>
       </>
     )
@@ -155,15 +159,15 @@ const { parte } = Astro.props;
   {
     parte === 'circuito2' && (
       <>
-        <div class="lmp-chips" role="group" aria-label="Casos">
-          <button type="button" data-c2="abaixo">Driver abaixo do motor</button>
-          <button type="button" data-c2="igual">Driver igual ao motor</button>
-          <button type="button" data-c2="acima">Driver acima do motor</button>
-          <button type="button" data-c2="direto">Sem driver</button>
-        </div>
+        <Botoes rotulo="Casos">
+          <Botao data-c2="abaixo">Driver abaixo do motor</Botao>
+          <Botao data-c2="igual">Driver igual ao motor</Botao>
+          <Botao data-c2="acima">Driver acima do motor</Botao>
+          <Botao data-c2="direto">Sem driver</Botao>
+        </Botoes>
         <svg class="lmp-svg" data-k="c2" viewBox="0 0 460 160" role="img" aria-label="Fonte, driver e bobina do motor" />
         <label class="lmp-linha" data-k="linhaAjuste"><span>Ajuste do driver</span><input data-k="iset" type="range" step="0.05" /><output data-k="iseto" /></label>
-        <div class="lmp-res" data-k="r2"><strong /><span /></div>
+        <CaixaEstado data-k="r2" />
       </>
     )
   }
@@ -186,6 +190,7 @@ const { parte } = Astro.props;
 
 <script>
   import { fonte, caixa, fio, fluxo, caminhoBobina, resistor, texto, fmt, estadoPorLimite, type Estado } from './desenho';
+  import { mostrarEstado, marcarEscolha } from '@/blocos/estado';
 
   type Valores = { V: number; Imax: number; Inom: number; Rb: number };
   const PRESETS: Record<string, Valores> = {
@@ -225,9 +230,7 @@ const { parte } = Astro.props;
   function resultado(nome: string, estado: Estado, titulo: string, nota: string) {
     const el = k(nome);
     if (!el) return;
-    el.className = `lmp-res e-${estado}`;
-    el.querySelector('strong')!.textContent = titulo;
-    el.querySelector('span')!.textContent = nota;
+    mostrarEstado(el, estado, titulo, nota);
   }
 
   /* ---------- desenho dos dois circuitos ---------- */
@@ -302,7 +305,7 @@ const { parte } = Astro.props;
       ruim: 'A fonte não consegue: desarma, esquenta ou a tensão cai.',
     };
     resultado('r1', st, st === 'ruim' ? `Pede ${fmt(I)} A, passa do teto de ${fmt(P.Imax)} A` : `Fonte entrega ${fmt(I)} A de até ${fmt(P.Imax)} A`, notas[st]);
-    for (const b of document.querySelectorAll<HTMLElement>('[data-c1]')) b.setAttribute('aria-pressed', String(b.dataset.c1 === S.caso1));
+    marcarEscolha('c1', S.caso1);
   }
 
   /* ---------- circuito 2: fonte + driver + bobina ---------- */
@@ -356,7 +359,7 @@ const { parte } = Astro.props;
         .join(' ');
     }
     resultado('r2', st, t, n);
-    for (const b of document.querySelectorAll<HTMLElement>('[data-c2]')) b.setAttribute('aria-pressed', String(b.dataset.c2 === S.caso2));
+    marcarEscolha('c2', S.caso2);
   }
 
   /* ---------- chopper: o driver ligando e desligando ---------- */
@@ -474,10 +477,12 @@ const { parte } = Astro.props;
     if (res) {
       const st = estadoPorLimite(rn.isup, P.Imax);
       const faltaTensao = P.Inom * P.Rb > P.V + 1e-9;
-      res.className = `lmp-res e-${st}`;
-      res.querySelector('strong')!.textContent =
-        st === 'ruim' ? `Sua fonte não aguenta este motor (precisa de ~${fmt(rn.isup)} A, tem ${fmt(P.Imax)} A)` : st === 'atencao' ? `Sua fonte aguenta, mas no limite (~${fmt(rn.isup)} A de ${fmt(P.Imax)} A)` : `Sua fonte aguenta este motor (~${fmt(rn.isup)} A de ${fmt(P.Imax)} A)`;
-      res.querySelector('span')!.textContent = (faltaTensao ? `Atenção: com ${fmt(P.V, 1)} V a bobina só chega a ${fmt(P.V / P.Rb)} A. ` : '') + 'Conta feita com o driver ajustado na corrente da etiqueta do motor.';
+      mostrarEstado(
+        res,
+        st,
+        st === 'ruim' ? `Sua fonte não aguenta este motor (precisa de ~${fmt(rn.isup)} A, tem ${fmt(P.Imax)} A)` : st === 'atencao' ? `Sua fonte aguenta, mas no limite (~${fmt(rn.isup)} A de ${fmt(P.Imax)} A)` : `Sua fonte aguenta este motor (~${fmt(rn.isup)} A de ${fmt(P.Imax)} A)`,
+        (faltaTensao ? `Atenção: com ${fmt(P.V, 1)} V a bobina só chega a ${fmt(P.V / P.Rb)} A. ` : '') + 'Conta feita com o driver ajustado na corrente da etiqueta do motor.',
+      );
     }
   }
 
@@ -512,9 +517,7 @@ const { parte } = Astro.props;
     for (const li of document.querySelectorAll<HTMLElement>('[data-s]')) li.classList.toggle('atual', Number(li.dataset.s) === i);
     const tr = k('tR');
     if (tr) {
-      tr.className = 'lmp-res e-corrente';
-      tr.querySelector('strong')!.textContent = `Passo ${i + 1}: ${a > 0 ? 'A1' : 'A2'} e ${b > 0 ? 'B1' : 'B2'} em +`;
-      tr.querySelector('span')!.textContent = `As bobinas viram ímãs: N (laranja) ${a > 0 ? 'à direita' : 'à esquerda'} e ${b > 0 ? 'em cima' : 'embaixo'}. O ímã do eixo aponta o seu N para o S (azul) e vai atrás.`;
+      mostrarEstado(tr, 'corrente', `Passo ${i + 1}: ${a > 0 ? 'A1' : 'A2'} e ${b > 0 ? 'B1' : 'B2'} em +`, `As bobinas viram ímãs: N (laranja) ${a > 0 ? 'à direita' : 'à esquerda'} e ${b > 0 ? 'em cima' : 'embaixo'}. O ímã do eixo aponta o seu N para o S (azul) e vai atrás.`);
     }
     k('tN')!.textContent = `Pulsos: ${S.n}`;
     k('tG')!.textContent = `Eixo real: ${fmt(S.n * 1.8, 1)}°`;
@@ -633,33 +636,7 @@ const { parte } = Astro.props;
     font-variant-numeric: tabular-nums;
   }
 
-  /* botões e chips */
-  .lmp-chips, .lmp-botoes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .lmp-chips button, .lmp-btn {
-    min-height: 2.25rem;
-    padding: 0.3rem 0.8rem;
-    border: 1px solid var(--rb-linha);
-    border-radius: 999px;
-    background: var(--rb-superficie);
-    color: var(--rb-tinta);
-    font: var(--rb-fs-sm) var(--rb-fonte);
-    cursor: pointer;
-  }
-  .lmp-btn { border-radius: var(--rb-r-sm); }
-  .lmp-chips button:hover, .lmp-btn:hover { border-color: var(--rb-foco); }
-  .lmp-chips button[aria-pressed='true'], .lmp-btn.forte {
-    background: var(--rb-foco);
-    border-color: var(--rb-foco);
-    color: var(--rb-pagina);
-    font-weight: var(--rb-peso-forte);
-  }
-  .lmp-btn[aria-pressed='true'] { border-color: var(--rb-foco); box-shadow: inset 0 0 0 1px var(--rb-foco); }
-  button:focus-visible, input:focus-visible { outline: 2px solid var(--rb-foco); outline-offset: 2px; }
-
-  /* resultado: fio colorido à esquerda, como o resto do site */
-  .lmp-res { display: grid; gap: 0.1rem; padding: 0.15rem 0 0.15rem 0.9rem; border-left: 4px solid var(--e); }
-  .lmp-res strong { font-size: var(--rb-fs-base); }
-  .lmp-res span { color: var(--rb-suave); font-size: var(--rb-fs-sm); }
+  input:focus-visible { outline: 2px solid var(--rb-foco); outline-offset: 2px; }
 
   /* deslizantes */
   .lmp-linha { display: grid; grid-template-columns: 10rem minmax(0, 1fr) 4.5rem; gap: 0.6rem; align-items: center; font-size: var(--rb-fs-sm); }
@@ -699,14 +676,13 @@ const { parte } = Astro.props;
   @media (prefers-reduced-motion: reduce) { .lmp-rotor { transition: none; } }
 
   @media print {
-    .lmp-chips, .lmp-botoes, .lmp-linha input { display: none; }
+    .lmp-linha input { display: none; }
   }
 </style>
 
 <style is:global>
   /* desenhos injetados pelo script (desenho.ts): estilos globais, mas sempre dentro de .rb-lmp */
   .rb-lmp .lmp-svg { display: block; width: 100%; height: auto; background: var(--rb-pagina); border: 1px solid var(--rb-linha); border-radius: var(--rb-r-sm); }
-  .rb-lmp .lmp-res { --e: var(--rb-verde); }
   .rb-lmp .e-ok { --e: var(--rb-verde); }
   .rb-lmp .e-atencao { --e: var(--rb-amarelo); }
   .rb-lmp .e-ruim { --e: var(--rb-vermelho); }

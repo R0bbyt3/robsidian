@@ -1,0 +1,32 @@
+---
+/**
+ * <Botoes> — fileira de <Botao>: colunas iguais, mesma altura, alinhados entre si.
+ * `rotulo` descreve o grupo para leitor de tela.
+ *
+ *   <Botoes rotulo="Casos">
+ *     <Botao data-c1="sobra">Resistência alta</Botao>
+ *     <Botao data-c1="passa">Resistência baixa</Botao>
+ *   </Botoes>
+ *
+ * Importar também `@/blocos/Botao.astro`. Some na impressão (são controles).
+ */
+interface Props {
+  rotulo?: string;
+}
+const { rotulo } = Astro.props;
+---
+
+<div class="rb-botoes" role="group" aria-label={rotulo}><slot /></div>
+
+<style is:global>
+  .rb-botoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.5rem;
+    margin: 0.8rem 0;
+  }
+  .rb-botoes > .rb-botao { width: 100%; }
+  @media print {
+    .rb-botoes { display: none; }
+  }
+</style>

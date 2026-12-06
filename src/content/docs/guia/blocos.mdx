@@ -20,6 +20,9 @@ import Plano from '@/blocos/Plano.astro';
 import Grafico from '@/blocos/exatas/Grafico.astro';
 import TabelaDePares from '@/blocos/exatas/TabelaDePares.astro';
 import Pinagem from '@/blocos/circuitos/Pinagem.astro';
+import Botoes from '@/blocos/Botoes.astro';
+import Botao from '@/blocos/Botao.astro';
+import CaixaEstado from '@/blocos/CaixaEstado.astro';
 
 Cada bloco mora em `src/blocos/`. Para usar numa nota, importe no topo do `.mdx` (`import Formula from '@/blocos/exatas/Formula.astro';`) e escreva a tag. Matemática vai entre `$...$` (no texto) ou `$$...$$` (em bloco).
 
@@ -310,6 +313,32 @@ Pares "isto ↔ aquilo" com fórmulas (transformadas, Laplace, identidades). O t
 />
 
 Dentro de `pares={[...]}` o TeX está numa string JS: barra dobrada (`\\frac`). Em `de="..."` e `para="..."` uma barra basta.
+
+## Botoes, Botao e CaixaEstado
+
+Controles dos blocos interativos. **Sempre use estes** em vez de `<button>` solto, para todo botão ter o mesmo tamanho, alinhamento e cor.
+
+```mdx
+<Botoes rotulo="Casos">
+  <Botao data-c1="sobra">Resistência alta</Botao>
+  <Botao forte>Ação principal</Botao>
+  <Botao pressionado={false}>Liga/desliga</Botao>
+</Botoes>
+
+<CaixaEstado estado="atencao" titulo="No limite">Texto de apoio.</CaixaEstado>
+```
+
+<Botoes rotulo="Exemplo">
+  <Botao>Normal</Botao>
+  <Botao forte>Principal</Botao>
+  <Botao pressionado={true}>Marcado</Botao>
+</Botoes>
+
+<CaixaEstado estado="ok" titulo="Funciona">A fonte aguenta com folga.</CaixaEstado>
+<CaixaEstado estado="atencao" titulo="Justo">Aguenta, mas no limite.</CaixaEstado>
+<CaixaEstado estado="ruim" titulo="Não aguenta">Passa do teto da fonte.</CaixaEstado>
+
+Estados: `ok`, `atencao`, `ruim`, `corrente`, `tensao`, `neutro`. No script de um bloco interativo, `mostrarEstado(el, estado, titulo, texto)` e `marcarEscolha('chave', valor)` (de `@/blocos/estado`) atualizam a caixa e os botões de escolha.
 
 ## Circuitos: Pinagem
 
