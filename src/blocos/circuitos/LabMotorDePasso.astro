@@ -706,7 +706,14 @@ const { parte } = Astro.props;
 <style is:global>
   /* desenhos injetados pelo script (desenho.ts): estilos globais, mas sempre dentro de .rb-lmp */
   .rb-lmp .lmp-svg { display: block; width: 100%; height: auto; background: var(--rb-pagina); border: 1px solid var(--rb-linha); border-radius: var(--rb-r-sm); }
-  .rb-lmp .lmp-res { --e: var(--rb-verde); }
+  .rb-lmp .lmp-chips, .rb-lmp .lmp-botoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.5rem; margin: 0.8rem 0; }
+  .rb-lmp .lmp-chips button, .rb-lmp .lmp-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    box-sizing: border-box; width: 100%; min-height: 2.75rem; margin: 0 !important;
+    padding: 0.4rem 0.8rem; text-align: center; line-height: 1.25;
+  }
+  .rb-lmp .lmp-res { display: grid; gap: 0.15rem; margin: 0.8rem 0; padding: 0.15rem 0 0.15rem 0.9rem; border-left: 4px solid var(--e); --e: var(--rb-verde); }
+  .rb-lmp .lmp-res > strong, .rb-lmp .lmp-res > span { display: block; margin: 0 !important; }
   .rb-lmp .e-ok { --e: var(--rb-verde); }
   .rb-lmp .e-atencao { --e: var(--rb-amarelo); }
   .rb-lmp .e-ruim { --e: var(--rb-vermelho); }
