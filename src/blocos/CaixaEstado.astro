@@ -1,0 +1,44 @@
+---
+/**
+ * <CaixaEstado> — caixa de veredito: fio colorido à esquerda, título forte e uma linha de apoio.
+ * Para resultados que mudam com o que a pessoa mexe. Cor pelo `estado`:
+ * ok (verde) · atencao (amarelo) · ruim (vermelho) · corrente (laranja) · tensao (azul) · neutro.
+ *
+ *   <CaixaEstado estado="ok" titulo="Funciona">A fonte aguenta com folga.</CaixaEstado>
+ *   <CaixaEstado data-k="resumo" />        o script preenche com mostrarEstado() de `@/blocos/estado`
+ */
+interface Props {
+  estado?: 'ok' | 'atencao' | 'ruim' | 'corrente' | 'tensao' | 'neutro';
+  titulo?: string;
+  class?: string;
+  [atributo: string]: unknown;
+}
+const { estado = 'ok', titulo = '', class: classe, ...resto } = Astro.props;
+---
+
+<div class:list={['rb-caixa', `e-${estado}`, classe]} role="status" {...resto}>
+  <strong>{titulo}</strong>
+  <span><slot /></span>
+</div>
+
+<style is:global>
+  .rb-caixa {
+    --e: var(--rb-verde);
+    display: grid;
+    gap: 0.15rem;
+    margin: 0.8rem 0;
+    padding: 0.15rem 0 0.15rem 0.9rem;
+    border-left: 4px solid var(--e);
+  }
+  .rb-caixa.e-ok { --e: var(--rb-verde); }
+  .rb-caixa.e-atencao { --e: var(--rb-amarelo); }
+  .rb-caixa.e-ruim { --e: var(--rb-vermelho); }
+  .rb-caixa.e-corrente { --e: var(--rb-laranja); }
+  .rb-caixa.e-tensao { --e: var(--rb-azul); }
+  .rb-caixa.e-neutro { --e: var(--rb-suave); }
+  .rb-caixa > strong,
+  .rb-caixa > span { display: block; margin: 0 !important; }
+  .rb-caixa > strong { font-size: var(--rb-fs-base); }
+  .rb-caixa > span { color: var(--rb-suave); font-size: var(--rb-fs-sm); }
+  .rb-caixa > span:empty { display: none; }
+</style>

@@ -1,0 +1,52 @@
+---
+/**
+ * <Botao> — botão padrão dos blocos interativos. Sempre dentro de <Botoes> (ou sozinho).
+ * Qualquer atributo extra passa direto para o <button> (data-*, id, aria-*).
+ *
+ *   <Botao data-c1="sobra">Resistência alta</Botao>        escolha (o script marca com aria-pressed)
+ *   <Botao forte data-k="bPulso">Dar um pulso</Botao>      ação principal (sempre preenchido)
+ *   <Botao pressionado={false} data-k="bAuto">Girar</Botao>  liga/desliga
+ */
+interface Props {
+  forte?: boolean;
+  pressionado?: boolean;
+  class?: string;
+  [atributo: string]: unknown;
+}
+const { forte = false, pressionado, class: classe, ...resto } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['rb-botao', forte && 'forte', classe]}
+  aria-pressed={pressionado === undefined ? undefined : String(pressionado)}
+  {...resto}><slot /></button>
+
+<style is:global>
+  .rb-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    margin: 0 !important;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: var(--rb-r-sm);
+    background: var(--rb-superficie);
+    color: var(--rb-tinta);
+    font: var(--rb-fs-sm) var(--rb-fonte);
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+  }
+  .rb-botao:hover { border-color: var(--rb-foco); }
+  .rb-botao:focus-visible { outline: 2px solid var(--rb-foco); outline-offset: 2px; }
+  .rb-botao.forte,
+  .rb-botao[aria-pressed='true'] {
+    background: var(--rb-foco);
+    border-color: var(--rb-foco);
+    color: var(--rb-pagina);
+    font-weight: var(--rb-peso-forte);
+  }
+</style>
