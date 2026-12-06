@@ -39,27 +39,46 @@ A fonte é uma **caixa d'água** no alto: a altura é a tensão, e o cano de sa�
 
 ### Fonte
 
-A fonte de bancada tem dois botões: um de **tensão** e um de **limite de corrente**. A fonte fechada (a caixinha de metal) tem um só valor de tensão, ajustado num parafusinho, e o teto vem escrito na etiqueta.
+A fonte desta explicação é a **fonte de parede** (chaveada): a pretinha com plugue na tomada e um fio com conector P4 na saída. Na etiqueta vem **12 V** e **1,25 A**. Ela só tem **uma tensão** e **um teto de corrente**. Não tem botão nem ajuste: a tensão fica firme e a corrente é a que a carga pedir, **até o teto**.
 
 <Pinagem
   nome="Fonte 12 V"
-  subtitulo="de bancada"
+  subtitulo="1,25 A, de parede (P4)"
   cor="cinza"
   esquerda={[
-    ['tomada', 'energia', 'Entrada de 127/220 V. Na fonte fechada são os bornes **L**, **N** e **⏚**: nunca encoste neles com ela ligada.'],
+    ['tomada', 'energia', 'Plugue de 127/220 V. Não tem nada a ligar aqui: ele só entra na tomada, e só depois de tudo montado.'],
   ]}
   direita={[
-    ['+', 'energia', 'Saída positiva (vermelho). Vai no **VMOT** do driver.', 'vermelho'],
-    ['−', 'terra', 'Saída negativa (preto). É o **GND** de todo o circuito: driver e ESP32 ligam aqui.', 'preto'],
-    ['⏚', 'livre', 'Terra da carcaça (verde, só na de bancada). Não precisa ligar.'],
+    ['centro +', 'energia', 'Pino de dentro do conector P4 (fio vermelho). Vai no **VMOT** do driver.', 'vermelho'],
+    ['luva −', 'terra', 'Parte de fora do P4 (fio preto). É o **GND** de todo o circuito: driver e ESP32 ligam aqui.', 'preto'],
   ]}
 />
 
-<Aviso tipo="dica" titulo="Antes de ligar no driver">
+<Aviso tipo="pegadinha" titulo="Confira a polaridade">
 
-Na fonte de bancada, ajuste **12 V** e o limite em **~1 A** com os fios soltos. O limite funciona como fusível: se algo der curto, ela segura a corrente em vez de queimar a placa.
+O mais comum é **+ no centro**, mas não é regra. Na etiqueta procure o desenho de círculo com o **+ no pino de dentro**. Na dúvida, multímetro em V: ponteira vermelha no centro tem que dar **+12 V**. Se estiver invertido, o driver queima na hora.
 
 </Aviso>
+
+<Aviso tipo="dica" titulo="E a fonte de bancada?">
+
+Ela tem dois botões a mais: **tensão** e **limite de corrente**. Com o limite em 1 A, ela vira um fusível que se recompõe. É a que a cortina usa nos testes. As contas abaixo valem para as duas, só que a de parede **não tem esse freio ajustável**: o teto dela é o da etiqueta.
+
+</Aviso>
+
+### Como a fonte se comporta de verdade
+
+A etiqueta diz o **teto**, não o quanto ela força. A carga puxa o que precisa, e o que acontece depende de quanto ela pede:
+
+| A carga pede | O que a fonte faz |
+|---|---|
+| Até uns 80% do teto (1 A) | Tensão firme em 12 V e fonte morna. Trabalha assim o dia todo. |
+| Perto do teto, por muito tempo | Esquenta bastante. Funciona, mas a vida dela encurta. Por isso se escolhe uma fonte com **25% de folga**. |
+| Passa do teto (1,6 A, por exemplo) | Depende do modelo. Fonte boa **limita**: a tensão cai e o motor fica fraco, ou ela desliga. Fonte barata pode insistir e superaquecer. |
+| Curto-circuito | Com proteção, ela desliga ou fica **soluçando** (liga e desliga) até você tirar a carga. Sem proteção, queima por dentro. |
+| Nada ligado | Sem problema: gasta uma gotinha. |
+
+O comportamento exato muda de um modelo para outro. Fonte com selo do INMETRO costuma ter essas proteções. Um **fusível de 1,25 A** no fio vermelho protege os fios e o resto do circuito se a proteção da fonte falhar.
 
 ### Driver DRV8825
 
@@ -153,7 +172,7 @@ Encaixar ou soltar o motor com a fonte ligada **queima o driver**. A bobina guar
 | Situação | Queima? | Por quê |
 |---|---|---|
 | Fonte com mais corrente máxima que o necessário (12 V 5 A) | **Não** | A fonte só entrega o que pedem. O teto não é empurrado para dentro. |
-| Fonte com corrente máxima menor que o necessário | **Não** | Ela desarma ou a tensão cai. O motor fica fraco. |
+| Fonte com corrente máxima menor que o necessário | **Ela, às vezes** | Fonte boa desarma ou a tensão cai (motor fraco). Fonte barata esquenta e pode queimar com o tempo. |
 | Tensão maior (24 V) num motor de "2,6 V" | **Não** | O driver segura a corrente. Mais tensão só faz a corrente subir mais rápido: mais força em alta velocidade. |
 | Tensão acima de 45 V no VMOT | **Driver** | Passa do máximo do DRV8825. |
 | `+` e `−` da fonte invertidos no VMOT | **Driver** | Na hora. |
@@ -167,7 +186,7 @@ Encaixar ou soltar o motor com a fonte ligada **queima o driver**. A bobina guar
 
 ## Como funciona, de um jeito que dá para ver
 
-Mexa nos valores aqui embaixo. O resto da página usa esses números. O botão "Cortina" é a montagem da cortina automática; o outro, um NEMA 23.
+Mexa nos valores aqui embaixo. O resto da página usa esses números. O primeiro botão é o desta explicação (NEMA 23 e fonte de 12 V 1,25 A); o outro é a montagem da cortina automática (NEMA 17 e fonte de bancada em 1 A).
 
 <Lab parte="valores" />
 
@@ -203,9 +222,9 @@ Parece mágica: a bobina recebe 1,7 A e a fonte entrega bem menos. O truque é q
 
 O 0,9 é a eficiência do driver (ele perde uns 10% em calor).
 
-<Exercicio titulo="A fonte da cortina aguenta?" fonte="cortina automática">
+<Exercicio titulo="A fonte aguenta o motor?" fonte="Moons 23HY1413-01">
 
-Motor NEMA 17 com bobinas de 1,5 Ω, driver ajustado em 1,7 A (a etiqueta) e fonte de 12 V com limite de 1 A. A fonte aguenta?
+Motor NEMA 23 com bobinas de 2,5 Ω, driver ajustado em 1,4 A (a etiqueta) e fonte de parede de 12 V e 1,25 A. A fonte aguenta?
 
 <div slot="dica">
 
@@ -217,23 +236,23 @@ Calcule a potência nas duas bobinas e divida pela tensão da fonte.
 
 <Passo titulo="Potência nas bobinas" porque="é a energia que o driver tem que tirar da fonte">
 
-$P = 2 \cdot 1{,}7^2 \cdot 1{,}5 = 8{,}67$ W
+$P = 2 \cdot 1{,}4^2 \cdot 2{,}5 = 9{,}8$ W
 
 </Passo>
 
 <Passo titulo="Corrente na fonte" porque="a fonte dá essa energia com 12 V, então a corrente é P ÷ V (com 90% de eficiência)">
 
-$I_{\text{fonte}} = 8{,}67 \div (12 \cdot 0{,}9) \approx 0{,}80$ A
+$I_{\text{fonte}} = 9{,}8 \div (12 \cdot 0{,}9) \approx 0{,}91$ A
 
 </Passo>
 
 <Resultado>
 
-Aguenta, mas no limite: **0,80 A de 1 A** (80%). Ajustando o driver em 0,8 A, como na cortina, a fonte entrega só uns 0,18 A.
+Aguenta: **0,91 A de 1,25 A** (73%). Com o driver em 1 A, a fonte entregaria só uns 0,46 A.
 
 <div slot="conferir">
 
-sem driver seriam $12 \div 1{,}5 = 8$ A por bobina, dez vezes mais
+sem driver seriam $12 \div 2{,}5 = 4{,}8$ A por bobina, mais de cinco vezes a fonte
 
 </div>
 
@@ -249,7 +268,7 @@ sem driver seriam $12 \div 1{,}5 = 8$ A por bobina, dez vezes mais
 
 <div slot="esquerda">
 
-A corrente é $V \div R$: **8 A** numa bobina de 1,5 Ω. O motor esquenta, a fonte desarma, e ele **nem gira**, porque ninguém troca o sentido das bobinas.
+A corrente é $V \div R$: **4,8 A** numa bobina de 2,5 Ω. O motor esquenta, a fonte desarma, e ele **nem gira**, porque ninguém troca o sentido das bobinas.
 
 </div>
 
