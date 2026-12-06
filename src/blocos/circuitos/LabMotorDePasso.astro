@@ -81,36 +81,64 @@ const { parte } = Astro.props;
   {
     parte === 'passos' && (
       <>
-        <svg class="lmp-svg" viewBox="0 0 460 210" role="img" aria-label="Eixo do motor girando a cada pulso">
-          <circle class="ct-carcaca" cx="120" cy="105" r="44" />
-          <rect data-pad="R" x="172" y="87" width="30" height="36" rx="5" />
-          <text data-tx="R" x="187" y="110" text-anchor="middle" class="ct-polo" />
-          <rect data-pad="L" x="38" y="87" width="30" height="36" rx="5" />
-          <text data-tx="L" x="53" y="110" text-anchor="middle" class="ct-polo" />
-          <rect data-pad="T" x="102" y="22" width="36" height="30" rx="5" />
-          <text data-tx="T" x="120" y="42" text-anchor="middle" class="ct-polo" />
-          <rect data-pad="B" x="102" y="158" width="36" height="30" rx="5" />
-          <text data-tx="B" x="120" y="178" text-anchor="middle" class="ct-polo" />
+        <svg class="lmp-svg" viewBox="0 0 460 362" role="img" aria-label="Driver com as quatro saídas ligadas às bobinas do motor; o ímã gira a cada pulso">
+          <rect class="ct-caixa" x="20" y="10" width="420" height="112" rx="10" />
+          <text x="36" y="34" class="ct-tit" text-anchor="start">DRIVER</text>
+          <text x="352" y="34" class="ct-tit" text-anchor="end">STEP</text>
+          <circle data-k="led" cx="376" cy="29" r="7" class="lmp-led" />
+          <text x="125" y="64" text-anchor="middle" class="ct-nota">bobina A</text>
+          <text x="305" y="64" text-anchor="middle" class="ct-nota">bobina B</text>
+          <line x1="80" x2="170" y1="72" y2="72" class="ct-ref pontilhada" />
+          <line x1="260" x2="350" y1="72" y2="72" class="ct-ref pontilhada" />
+          <text x="80" y="102" text-anchor="middle" class="ct-tit">A1</text>
+          <text x="170" y="102" text-anchor="middle" class="ct-tit">A2</text>
+          <text x="260" y="102" text-anchor="middle" class="ct-tit">B1</text>
+          <text x="350" y="102" text-anchor="middle" class="ct-tit">B2</text>
+          <circle data-pin="A1" cx="80" cy="122" r="10" class="lmp-pin" style="fill:#2a2a2e" />
+          <circle data-pin="A2" cx="170" cy="122" r="10" class="lmp-pin" style="fill:#2fb344" />
+          <circle data-pin="B1" cx="260" cy="122" r="10" class="lmp-pin" style="fill:#e5484d" />
+          <circle data-pin="B2" cx="350" cy="122" r="10" class="lmp-pin" style="fill:#3b82f6" />
+          <text data-sg="A1" x="80" y="156" text-anchor="middle" class="ct-grande" />
+          <text data-sg="A2" x="170" y="156" text-anchor="middle" class="ct-grande" />
+          <text data-sg="B1" x="260" y="156" text-anchor="middle" class="ct-grande" />
+          <text data-sg="B2" x="350" y="156" text-anchor="middle" class="ct-grande" />
+          <circle class="ct-carcaca" cx="230" cy="255" r="44" />
+          <rect data-pad="R" x="290" y="238" width="32" height="34" rx="5" />
+          <text data-tx="R" x="306" y="260" text-anchor="middle" class="ct-polo" />
+          <rect data-pad="L" x="138" y="238" width="32" height="34" rx="5" />
+          <text data-tx="L" x="154" y="260" text-anchor="middle" class="ct-polo" />
+          <rect data-pad="T" x="213" y="174" width="34" height="32" rx="5" />
+          <text data-tx="T" x="230" y="195" text-anchor="middle" class="ct-polo" />
+          <rect data-pad="B" x="213" y="304" width="34" height="32" rx="5" />
+          <text data-tx="B" x="230" y="325" text-anchor="middle" class="ct-polo" />
+          <circle cx="338" cy="255" r="5" style="fill:#2a2a2e;stroke:var(--rb-suave)" />
+          <text x="348" y="259" class="ct-nota" text-anchor="start">A1</text>
+          <circle cx="122" cy="255" r="5" style="fill:#2fb344" />
+          <text x="112" y="259" class="ct-nota" text-anchor="end">A2</text>
+          <circle cx="262" cy="190" r="5" style="fill:#e5484d" />
+          <text x="272" y="194" class="ct-nota" text-anchor="start">B1</text>
+          <circle cx="262" cy="320" r="5" style="fill:#3b82f6" />
+          <text x="272" y="324" class="ct-nota" text-anchor="start">B2</text>
           <g data-k="rotor" class="lmp-rotor">
-            <rect x="82" y="98" width="38" height="14" class="f-norte" />
-            <rect x="120" y="98" width="38" height="14" class="f-sul" />
+            <rect x="192" y="248" width="38" height="14" class="f-norte" />
+            <rect x="230" y="248" width="38" height="14" class="f-sul" />
           </g>
-          <circle cx="120" cy="105" r="5" class="ct-eixo" />
-          <text x="120" y="14" text-anchor="middle" class="ct-nota">bobina B</text>
-          <text x="10" y="80" class="ct-nota">bobina A</text>
-          <text x="238" y="34" class="ct-tit" text-anchor="start">STEP</text>
-          <circle data-k="led" cx="296" cy="29" r="7" class="lmp-led" />
-          <text data-k="tA" x="238" y="84" class="ct-texto" />
-          <text data-k="tB" x="238" y="110" class="ct-texto" />
-          <text data-k="tN" x="238" y="148" class="ct-nota" text-anchor="start" />
-          <text data-k="tG" x="238" y="168" class="ct-nota" text-anchor="start" />
+          <circle cx="230" cy="255" r="5" class="ct-eixo" />
+          <text x="230" y="356" text-anchor="middle" class="ct-nota">MOTOR (visto de frente)</text>
         </svg>
+        <ol class="lmp-seq" aria-label="Sequência dos 4 passos">
+          <li data-s="0"><b>1</b> A1 e B1 em +</li>
+          <li data-s="1"><b>2</b> A1 e B2 em +</li>
+          <li data-s="2"><b>3</b> A2 e B2 em +</li>
+          <li data-s="3"><b>4</b> A2 e B1 em +</li>
+        </ol>
+        <div class="lmp-res" data-k="tR"><strong /><span /></div>
         <div class="lmp-botoes">
           <button type="button" class="lmp-btn forte" data-k="bPulso">Dar um pulso (STEP)</button>
           <button type="button" class="lmp-btn" data-k="bAuto" aria-pressed="false">Girar sozinho</button>
           <button type="button" class="lmp-btn" data-k="bDir" aria-pressed="false">Sentido (DIR): horário</button>
         </div>
-        <p class="lmp-cap">O desenho gira 90° por pulso só para ficar visível. O eixo real gira 1,8° por passo inteiro (200 por volta). Laranja e azul são os dois polos (N e S) do ímã e das bobinas.</p>
+        <p class="lmp-cap">Laranja = polo norte (N), azul = polo sul (S), no ímã e nas bobinas. O ímã aponta o seu N para o S mais próximo. O desenho gira 90° por pulso só para ficar visível; o eixo real gira 1,8° por passo inteiro (200 por volta). <span data-k="tN" /> · <span data-k="tG" /></p>
       </>
     )
   }
@@ -474,8 +502,20 @@ const { parte } = Astro.props;
     polo('T', b > 0);
     polo('B', b < 0);
     rotor.style.transform = `rotate(${-45 + 90 * S.n}deg)`;
-    k('tA')!.textContent = `Bobina A: ${a > 0 ? '→ (+)' : '← (−)'}`;
-    k('tB')!.textContent = `Bobina B: ${b > 0 ? '↑ (+)' : '↓ (−)'}`;
+    const mais: Record<string, boolean> = { A1: a > 0, A2: a < 0, B1: b > 0, B2: b < 0 };
+    for (const n of Object.keys(mais)) {
+      q(`[data-pin="${n}"]`)!.setAttribute('class', mais[n] ? 'lmp-pin mais' : 'lmp-pin');
+      const sg = q(`[data-sg="${n}"]`)!;
+      sg.textContent = mais[n] ? '+' : '−';
+      sg.setAttribute('class', mais[n] ? 'ct-grande e-corrente' : 'ct-grande lmp-menos');
+    }
+    for (const li of document.querySelectorAll<HTMLElement>('[data-s]')) li.classList.toggle('atual', Number(li.dataset.s) === i);
+    const tr = k('tR');
+    if (tr) {
+      tr.className = 'lmp-res e-corrente';
+      tr.querySelector('strong')!.textContent = `Passo ${i + 1}: ${a > 0 ? 'A1' : 'A2'} e ${b > 0 ? 'B1' : 'B2'} em +`;
+      tr.querySelector('span')!.textContent = `As bobinas viram ímãs: N (laranja) ${a > 0 ? 'à direita' : 'à esquerda'} e ${b > 0 ? 'em cima' : 'embaixo'}. O ímã do eixo aponta o seu N para o S (azul) e vai atrás.`;
+    }
     k('tN')!.textContent = `Pulsos: ${S.n}`;
     k('tG')!.textContent = `Eixo real: ${fmt(S.n * 1.8, 1)}°`;
   }
@@ -646,7 +686,14 @@ const { parte } = Astro.props;
   .lmp-dica { margin: 0; padding-left: 0.9rem; border-left: 3px solid var(--rb-azul); font-size: var(--rb-fs-sm); }
 
   /* passos */
-  .lmp-rotor { transform-origin: 120px 105px; transition: transform 0.35s ease; }
+  .lmp-rotor { transform-origin: 230px 255px; transition: transform 0.35s ease; }
+  .lmp-pin { stroke: var(--rb-suave); stroke-width: 1.5; }
+  .lmp-pin.mais { stroke: var(--rb-amarelo); stroke-width: 4; }
+  .lmp-menos { fill: var(--rb-suave) !important; }
+  .lmp-seq { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin: 0.8rem 0; padding: 0; font-size: var(--rb-fs-sm); }
+  @media (min-width: 40rem) { .lmp-seq { grid-template-columns: repeat(4, 1fr); } }
+  .lmp-seq li { margin: 0; padding: 0.35rem 0.5rem; border: 1.5px solid var(--rb-linha); border-radius: var(--rb-r-sm); color: var(--rb-suave); }
+  .lmp-seq li.atual { border-color: var(--rb-laranja); color: var(--rb-tinta); background: color-mix(in srgb, var(--rb-laranja) 14%, transparent); }
   .lmp-led { fill: var(--rb-linha); }
   .lmp-led.aceso { fill: var(--rb-laranja); }
   @media (prefers-reduced-motion: reduce) { .lmp-rotor { transition: none; } }
