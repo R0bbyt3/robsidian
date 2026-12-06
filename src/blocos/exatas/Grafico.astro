@@ -1,0 +1,226 @@
+---
+/**
+ * <Grafico> — gráfico de função gerado no build (SVG puro, zero JS, imprime bem).
+ *
+ * Uma curva só:
+ *   <Grafico f={(t) => (t < 0 ? 0 : Math.exp(-t))} x={[-1.5, 6]} rotuloX="t" />
+ *
+ * Discreto (hastes em n inteiro):
+ *   <Grafico tipo="discreto" f={(n) => 0.5 ** n} x={[0, 7]} rotuloX="n" cor="laranja" />
+ *
+ * Várias curvas, eixo em múltiplos de π e faixa destacada:
+ *   <Grafico
+ *     x={[-3 * Math.PI, 3 * Math.PI]} marcasX="pi" faixa={[-Math.PI, Math.PI]} rotuloX="ω"
+ *     series={[
+ *       { f: (w) => 1 / Math.sqrt(1 + w * w), rotulo: 'contínua' },
+ *       { f: (w) => 1 / Math.sqrt(1.25 - Math.cos(w)), cor: 'laranja', rotulo: 'discreta' },
+ *     ]}
+ *   />
+ *
+ * Se `y` não vier, a escala vertical sai das próprias curvas. Pontos não finitos
+ * (divisão por zero, assíntota) quebram a linha em vez de riscar a tela.
+ */
+type Cor = 'azul' | 'laranja' | 'verde' | 'vermelho' | 'foco' | 'suave';
+type Serie = {
+  f: (x: number) => number;
+  tipo?: 'continuo' | 'discreto';
+  cor?: Cor;
+  tracejado?: boolean;
+  rotulo?: string;
+};
+type Marca = number | [number, string];
+
+interface Props {
+  /** atalho para uma curva só */
+  f?: Serie['f'];
+  tipo?: Serie['tipo'];
+  cor?: Cor;
+  series?: Serie[];
+  x: [number, number];
+  y?: [number, number];
+  /** números, pares [valor, rótulo] ou "pi" (múltiplos de π dentro do intervalo) */
+  marcasX?: Marca[] | 'pi';
+  marcasY?: Marca[];
+  rotuloX?: string;
+  rotuloY?: string;
+  /** intervalo de x pintado ao fundo, ex.: [-π, π] */
+  faixa?: [number, number];
+  /** texto para leitor de tela; mostrado como legenda se `legenda` for true */
+  descricao?: string;
+  altura?: number;
+}
+
+const p = Astro.props;
+const series: Serie[] = p.series ?? (p.f ? [{ f: p.f, tipo: p.tipo, cor: p.cor }] : []);
+if (series.length === 0) throw new Error('<Grafico>: passe `f` ou `series`.');
+
+const W = 640;
+const H = p.altura ?? 220;
+const M = { esq: 44, dir: 14, topo: 12, baixo: 28 };
+const [x0, x1] = p.x;
+
+// amostras de cada série
+const AMOSTRAS = 600;
+const pontos = series.map((s) => {
+  if (s.tipo === 'discreto') {
+    const out: [number, number][] = [];
+    for (let n = Math.ceil(x0); n <= Math.floor(x1); n++) out.push([n, s.f(n)]);
+    return out;
+  }
+  return Array.from({ length: AMOSTRAS + 1 }, (_, i) => {
+    const t = x0 + ((x1 - x0) * i) / AMOSTRAS;
+    return [t, s.f(t)] as [number, number];
+  });
+});
+
+// escala vertical: dada ou automática (com 0 sempre visível e uma folga)
+let [y0, y1] = p.y ?? [Infinity, -Infinity];
+if (!p.y) {
+  for (const lista of pontos)
+    for (const [, v] of lista)
+      if (Number.isFinite(v)) {
+        y0 = Math.min(y0, v);
+        y1 = Math.max(y1, v);
+      }
+  y0 = Math.min(y0, 0);
+  y1 = Math.max(y1, 0);
+  if (!Number.isFinite(y0) || y1 - y0 < 1e-9) [y0, y1] = [-1, 1];
+  const folga = (y1 - y0) * 0.08;
+  y0 -= y0 < 0 ? folga : 0;
+  y1 += folga;
+}
+
+const X = (t: number) => M.esq + ((t - x0) / (x1 - x0)) * (W - M.esq - M.dir);
+const Y = (v: number) => M.topo + ((y1 - v) / (y1 - y0)) * (H - M.topo - M.baixo);
+const r = (n: number) => n.toFixed(1);
+const dentro = (v: number) => Number.isFinite(v) && v >= y0 - (y1 - y0) && v <= y1 + (y1 - y0);
+const prender = (v: number) => Math.min(Math.max(v, y0 - (y1 - y0) * 0.02), y1 + (y1 - y0) * 0.02);
+
+// marcas dos eixos
+const fmt = (v: number) => String(+v.toFixed(3)).replace('.', ',').replace('-', '−');
+function passoBonito(amplitude: number, alvo = 6) {
+  const bruto = amplitude / alvo;
+  const pot = 10 ** Math.floor(Math.log10(bruto));
+  const n = bruto / pot;
+  return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * pot;
+}
+function automaticas(a: number, b: number): [number, string][] {
+  const passo = passoBonito(b - a);
+  const out: [number, string][] = [];
+  for (let v = Math.ceil(a / passo) * passo; v <= b + 1e-9; v += passo) out.push([v, fmt(Math.abs(v) < 1e-12 ? 0 : v)]);
+  return out;
+}
+function multiplosDePi(a: number, b: number): [number, string][] {
+  const out: [number, string][] = [];
+  const passo = (b - a) / Math.PI > 8 ? 2 : 1;
+  for (let k = Math.ceil(a / Math.PI); k * Math.PI <= b + 1e-9; k++) {
+    if (k % passo) continue;
+    const rot = k === 0 ? '0' : k === 1 ? 'π' : k === -1 ? '−π' : `${k < 0 ? '−' : ''}${Math.abs(k)}π`;
+    out.push([k * Math.PI, rot]);
+  }
+  return out;
+}
+const normalizar = (m: Marca[]) => m.map((v) => (Array.isArray(v) ? v : ([v, fmt(v)] as [number, string])));
+const marcasX = p.marcasX === 'pi' ? multiplosDePi(x0, x1) : p.marcasX ? normalizar(p.marcasX) : automaticas(x0, x1);
+const marcasY = p.marcasY ? normalizar(p.marcasY) : automaticas(y0, y1);
+
+// caminhos
+function caminho(lista: [number, number][]) {
+  let d = '';
+  let caneta = false;
+  for (const [t, v] of lista) {
+    if (!dentro(v)) {
+      caneta = false;
+      continue;
+    }
+    d += `${caneta ? 'L' : 'M'}${r(X(t))},${r(Y(prender(v)))}`;
+    caneta = true;
+  }
+  return d;
+}
+const desenhos = series.map((s, i) => ({
+  serie: s,
+  cor: s.cor ?? (['azul', 'laranja', 'verde', 'foco'] as Cor[])[i % 4],
+  d: s.tipo === 'discreto' ? '' : caminho(pontos[i]),
+  hastes: s.tipo === 'discreto' ? pontos[i].filter(([, v]) => dentro(v)) : [],
+}));
+const temLegenda = series.some((s) => s.rotulo);
+const y0px = Y(Math.min(Math.max(0, y0), y1));
+---
+
+<figure class="rb-grafico">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={p.descricao ?? `Gráfico em função de ${p.rotuloX ?? 'x'}`}>
+    {p.faixa && <rect class="faixa" x={r(X(p.faixa[0]))} y={M.topo} width={r(X(p.faixa[1]) - X(p.faixa[0]))} height={H - M.topo - M.baixo} />}
+    <line class="eixo" x1={M.esq} x2={W - M.dir} y1={r(y0px)} y2={r(y0px)} />
+    {x0 < 0 && x1 > 0 && <line class="eixo eixo-v" x1={r(X(0))} x2={r(X(0))} y1={M.topo} y2={H - M.baixo} />}
+    {marcasX.map(([v, rot]) => <text class="marca" x={r(X(v))} y={H - 8} text-anchor="middle">{rot}</text>)}
+    {marcasY.map(([v, rot]) => <text class="marca" x={M.esq - 6} y={r(Y(v) + 4)} text-anchor="end">{rot}</text>)}
+    {p.rotuloX && <text class="nome" x={W - M.dir} y={r(y0px - 6)} text-anchor="end">{p.rotuloX}</text>}
+    {p.rotuloY && <text class="nome" x={M.esq + 6} y={M.topo + 10}>{p.rotuloY}</text>}
+    {
+      desenhos.map((g) =>
+        g.serie.tipo === 'discreto' ? (
+          <g class={`serie c-${g.cor}`}>
+            {g.hastes.map(([n, v]) => (
+              <>
+                <line x1={r(X(n))} x2={r(X(n))} y1={r(y0px)} y2={r(Y(prender(v)))} />
+                <circle cx={r(X(n))} cy={r(Y(prender(v)))} r="4" />
+              </>
+            ))}
+          </g>
+        ) : (
+          <path class:list={['serie', `c-${g.cor}`, { tracejado: g.serie.tracejado }]} d={g.d} />
+        ),
+      )
+    }
+  </svg>
+  {
+    temLegenda && (
+      <figcaption class="legenda">
+        {desenhos.filter((g) => g.serie.rotulo).map((g) => <span class={`c-${g.cor}`}>{g.serie.rotulo}</span>)}
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .rb-grafico {
+    margin: 1.25rem 0;
+    max-width: var(--rb-medida);
+  }
+  svg { display: block; width: 100%; height: auto; }
+  .faixa { fill: color-mix(in srgb, var(--rb-foco) 14%, transparent); }
+  .eixo { stroke: var(--rb-linha); stroke-width: 1.5; }
+  .eixo-v { stroke-width: 1; }
+  .marca, .nome { fill: var(--rb-suave); font: 12px var(--rb-fonte); }
+  .nome { font-style: italic; }
+  path.serie { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+  path.tracejado { stroke-dasharray: 6 5; stroke-width: 1.5; }
+  g.serie line { stroke-width: 2.5; }
+  .c-azul { --c: var(--rb-azul); }
+  .c-laranja { --c: var(--rb-laranja); }
+  .c-verde { --c: var(--rb-verde); }
+  .c-vermelho { --c: var(--rb-vermelho); }
+  .c-foco { --c: var(--rb-foco); }
+  .c-suave { --c: var(--rb-suave); }
+  path.serie, g.serie line { stroke: var(--c); }
+  g.serie circle { fill: var(--c); }
+  .legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    margin-top: 0.3rem;
+    font-size: var(--rb-fs-sm);
+    color: var(--rb-suave);
+  }
+  .legenda span::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 3px;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+    border-radius: 2px;
+    background: var(--c);
+  }
+</style>

@@ -1,0 +1,279 @@
+---
+title: Fonte, driver e motor de passo
+description: "Os pinos da fonte, do DRV8825 e do NEMA 17, como ligar, o que queima e por que o driver deixa o motor usar mais corrente do que a fonte entrega."
+area: circuitos
+materia: montagens
+tags: [laboratorio, motor-de-passo, drv8825, fonte]
+status: pronto
+origem: https://claude.ai/artifact/311SzfSEgUgR94UF7Qo2HL
+sidebar:
+  order: 10
+---
+
+import Aviso from '@/blocos/Aviso.astro';
+import Analogia from '@/blocos/Analogia.astro';
+import Cola from '@/blocos/Cola.astro';
+import Comparacao from '@/blocos/Comparacao.astro';
+import Exercicio from '@/blocos/Exercicio.astro';
+import Passo from '@/blocos/Passo.astro';
+import Resultado from '@/blocos/Resultado.astro';
+import Formula from '@/blocos/exatas/Formula.astro';
+import Pinagem from '@/blocos/circuitos/Pinagem.astro';
+import Lab from '@/blocos/circuitos/LabMotorDePasso.astro';
+
+Três peças, cada uma com um trabalho só:
+
+- **Fonte:** dá a energia. Segura a **tensão** fixa (12 V) e tem um **teto** de corrente.
+- **Driver (DRV8825):** fica no meio. Decide **quando** cada bobina liga e **quanta** corrente passa nela.
+- **Motor de passo (NEMA 17):** dois eletroímãs em volta de um ímã. Cada vez que o driver vira um eletroímã, o eixo anda um passo.
+
+O ESP32 (ou Arduino) só manda **ordens** para o driver: "dá um passo", "agora para o outro lado". Ele nunca encosta no motor.
+
+<Analogia titulo="Tudo como água">
+
+A fonte é uma **caixa d'água** no alto: a altura é a tensão, e o cano de saída tem uma largura máxima, que é o teto de corrente. A bobina do motor é um **cano fino** que gira uma roda d'água. O driver é uma **torneira esperta** entre os dois: abre e fecha milhares de vezes por segundo para a roda girar no ritmo certo e o cano fino não estourar.
+
+</Analogia>
+
+## As peças e seus pinos
+
+### Fonte
+
+A fonte de bancada tem dois botões: um de **tensão** e um de **limite de corrente**. A fonte fechada (a caixinha de metal) tem um só valor de tensão, ajustado num parafusinho, e o teto vem escrito na etiqueta.
+
+<Pinagem
+  nome="Fonte 12 V"
+  subtitulo="de bancada"
+  cor="cinza"
+  esquerda={[
+    ['tomada', 'energia', 'Entrada de 127/220 V. Na fonte fechada são os bornes **L**, **N** e **⏚**: nunca encoste neles com ela ligada.'],
+  ]}
+  direita={[
+    ['+', 'energia', 'Saída positiva (vermelho). Vai no **VMOT** do driver.'],
+    ['−', 'terra', 'Saída negativa (preto). É o **GND** de todo o circuito: driver e ESP32 ligam aqui.'],
+    ['⏚', 'livre', 'Terra da carcaça (verde, só na de bancada). Não precisa ligar.'],
+  ]}
+/>
+
+<Aviso tipo="dica" titulo="Antes de ligar no driver">
+
+Na fonte de bancada, ajuste **12 V** e o limite em **~1 A** com os fios soltos. O limite funciona como fusível: se algo der curto, ela segura a corrente em vez de queimar a placa.
+
+</Aviso>
+
+### Driver DRV8825
+
+A plaquinha roxa. Tem 16 pinos: de um lado as **ordens** (vêm do ESP32), do outro a **força** (fonte e motor). Em cima dela fica um **parafusinho** que ajusta a corrente.
+
+<Pinagem
+  nome="DRV8825"
+  subtitulo="parafuso = ajuste de corrente"
+  cor="roxo"
+  esquerda={[
+    ['EN', 'sinal', 'Liga e desliga o motor. **Baixo (ou solto) = ligado**; alto = motor solto e sem consumo.'],
+    ['M0', 'config', 'Modo de passo (com M1 e M2). Soltos = passo inteiro. Os três no 3,3 V = 1/32 de passo, bem mais suave.'],
+    ['M1', 'config', 'Modo de passo.'],
+    ['M2', 'config', 'Modo de passo.'],
+    ['RST', 'config', 'Precisa ficar em **alto** (3,3 V). Em baixo, o driver fica travado em reset.'],
+    ['SLP', 'config', 'Precisa ficar em **alto** (3,3 V). Em baixo, o driver dorme e o motor não anda.'],
+    ['STEP', 'sinal', 'Cada pulso (baixo → alto) = **um passo**. A velocidade é quantos pulsos por segundo.'],
+    ['DIR', 'sinal', 'Sentido: alto gira para um lado, baixo para o outro.'],
+  ]}
+  direita={[
+    ['VMOT', 'energia', '**+** da fonte. Aceita de **8,2 V a 45 V**. Capacitor de 100 µF bem junto deste pino.'],
+    ['GND', 'terra', '**−** da fonte (o GND do motor).'],
+    ['B2', 'motor', 'Bobina B, um fio.'],
+    ['B1', 'motor', 'Bobina B, outro fio.'],
+    ['A1', 'motor', 'Bobina A, um fio.'],
+    ['A2', 'motor', 'Bobina A, outro fio.'],
+    ['FLT', 'livre', 'Avisa defeito (fica baixo se esquentar demais). Pode deixar solto.'],
+    ['GND', 'terra', 'GND da lógica: liga no **GND do ESP32**. Por dentro é o mesmo GND de cima.'],
+  ]}
+/>
+
+O DRV8825 não tem pino de alimentação da lógica: ele aceita ordens de 3,3 V (ESP32) ou 5 V (Arduino) direto.
+
+**Ajuste de corrente.** Com a fonte ligada e o motor conectado, meça a tensão entre o parafusinho e o GND (o multímetro em V). Essa tensão se chama **Vref**:
+
+<Formula nome="Corrente que o driver deixa passar em cada bobina" tex="I_{\text{limite}} = 2 \cdot V_{\text{ref}}">
+
+O DRV8825 mede a corrente num resistor de 0,1 Ω da placa, por isso o fator 2. Girar o parafuso no sentido horário aumenta. Comece baixo (0,4 V = 0,8 A) e suba até o motor andar sem pular passos, sem passar da etiqueta.
+
+</Formula>
+
+| M0 | M1 | M2 | Passo | Pulsos por volta (motor de 1,8°) |
+|---|---|---|---|---|
+| solto | solto | solto | inteiro | 200 |
+| 3,3 V | solto | solto | 1/2 | 400 |
+| solto | 3,3 V | solto | 1/4 | 800 |
+| 3,3 V | 3,3 V | solto | 1/8 | 1.600 |
+| solto | solto | 3,3 V | 1/16 | 3.200 |
+| 3,3 V | 3,3 V | 3,3 V | 1/32 | 6.400 |
+
+### Motor de passo NEMA 17
+
+Quatro fios, **duas bobinas**. Não importa qual é "+" e qual é "−": importa só quais dois fios formam cada bobina.
+
+<Pinagem
+  nome="NEMA 17"
+  subtitulo="17HS4401, 1,7 A"
+  cor="preto"
+  esquerda={[
+    ['preto', 'motor', 'Bobina A. Vai no **A1**.'],
+    ['verde', 'motor', 'Bobina A. Vai no **A2**.'],
+  ]}
+  direita={[
+    ['vermelho', 'motor', 'Bobina B. Vai no **B1**.'],
+    ['azul', 'motor', 'Bobina B. Vai no **B2**.'],
+  ]}
+/>
+
+<Aviso tipo="pegadinha" titulo="As cores mudam de um cabo para outro">
+
+Confira com o multímetro em Ω: os dois fios que dão **poucos ohms** entre si (1 a 3 Ω) são a mesma bobina. Entre fios de bobinas diferentes não dá nada. Se o motor girar ao contrário, troque só os dois fios de **uma** bobina (ou mude o DIR no código).
+
+</Aviso>
+
+## Como ligar
+
+1. **Fonte → driver:** `+` no VMOT, `−` no GND de cima. Capacitor de 100 µF entre os dois, com a perninha da faixa (−) no GND.
+2. **Motor → driver:** bobina A em A1 e A2, bobina B em B1 e B2.
+3. **ESP32 → driver:** um pino em STEP, outro em DIR, outro em EN. O 3,3 V do ESP32 em SLP e RST (e em M0, M1 e M2 se quiser 1/32).
+4. **GND comum:** o GND do ESP32 no GND de baixo do driver. Sem isso o driver não entende as ordens.
+5. **Só agora** a fonte na tomada. Ajuste o Vref e teste.
+
+<Aviso tipo="pegadinha" titulo="Nunca com a fonte ligada">
+
+Encaixar ou soltar o motor com a fonte ligada **queima o driver**. A bobina guarda energia como uma mola esticada: quando o fio sai, ela solta tudo de uma vez num pico de tensão que fura o chip.
+
+</Aviso>
+
+## Queima ou não queima
+
+| Situação | Queima? | Por quê |
+|---|---|---|
+| Fonte com mais corrente máxima que o necessário (12 V 5 A) | **Não** | A fonte só entrega o que pedem. O teto não é empurrado para dentro. |
+| Fonte com corrente máxima menor que o necessário | **Não** | Ela desarma ou a tensão cai. O motor fica fraco. |
+| Tensão maior (24 V) num motor de "2,6 V" | **Não** | O driver segura a corrente. Mais tensão só faz a corrente subir mais rápido: mais força em alta velocidade. |
+| Tensão acima de 45 V no VMOT | **Driver** | Passa do máximo do DRV8825. |
+| `+` e `−` da fonte invertidos no VMOT | **Driver** | Na hora. |
+| Soltar ou encaixar o motor ligado | **Driver** | Pico de tensão da bobina. |
+| Sem o capacitor de 100 µF | **Driver, às vezes** | Ao ligar, os fios geram picos acima de 45 V. |
+| Vref acima da etiqueta do motor | **Motor, com o tempo** | A bobina esquenta além do que foi testada. |
+| Ajuste acima de ~1,5 A sem dissipador | **Não** | O driver esquenta e se desliga sozinho (proteção térmica). O motor para e volta. |
+| Motor direto na fonte, sem driver | **Motor** | Corrente = V ÷ R, muito acima da etiqueta. E nem gira. |
+| ESP32 sem GND comum com o driver | **Não** | Os pulsos não chegam direito. Motor parado ou tremendo. |
+| 12 V encostando num pino do ESP32 | **ESP32** | Os pinos dele aguentam só 3,3 V. |
+
+## Como funciona, de um jeito que dá para ver
+
+Mexa nos valores aqui embaixo. O resto da página usa esses números. O botão "Cortina" é a montagem da cortina automática; o outro, um NEMA 23.
+
+<Lab parte="valores" />
+
+### 1. A fonte não empurra corrente
+
+Uma fonte de 12 V e 1,25 A **não** joga 1,25 A em tudo que você liga nela. Quem decide a corrente é a carga: $I = V \div R$. O 1,25 A é só o **teto**. Diminua a resistência e veja a corrente subir até passar do teto.
+
+<Lab parte="circuito1" />
+
+### 2. Como o motor anda
+
+Dentro do motor tem um **ímã** preso no eixo e **dois eletroímãs** (as bobinas A e B) em volta. Ímã gira para encostar o polo norte no sul mais próximo. O driver vira a corrente de uma bobina por vez, o "sul" muda de lugar, e o ímã vai atrás: **um passo**. Por isso se chama motor de passo: ele não gira solto, ele anda de degrau em degrau.
+
+<Lab parte="passos" />
+
+### 3. Como o driver segura a corrente
+
+A bobina tem só alguns ohms. Ligada direto em 12 V, ela puxaria $12 \div 1{,}5 = 8$ A, quase cinco vezes a etiqueta. O driver resolve isso **ligando e desligando** a tensão muito rápido: liga, a corrente sobe; chega no ajuste, desliga, a corrente cai um pouco; liga de novo.
+
+<Analogia titulo="Encher um copo com a mangueira no máximo">
+
+Você não consegue diminuir a pressão da mangueira, mas consegue apertar e soltar o gatilho. Apertando em pulsos curtos, o copo enche no ritmo que você quer, sem transbordar. A pressão (tensão) continua alta; a vazão média (corrente) fica no valor que você escolheu.
+
+</Analogia>
+
+<Lab parte="chopper" />
+
+### 4. Por que a fonte entrega menos corrente do que a bobina recebe
+
+Parece mágica: a bobina recebe 1,7 A e a fonte entrega bem menos. O truque é que **energia não some**. A bobina só precisa de poucos volts ($V = I \cdot R$), e a fonte tem 12 V sobrando. O driver troca essa tensão que sobra por corrente, como a **marcha leve da bicicleta**: você pedala rápido com pouca força, e a roda gira devagar com muita força.
+
+<Formula nome="Energia por segundo nas duas bobinas" tex="P = 2 \cdot I^2 R \qquad I_{\text{fonte}} \approx \frac{P}{V \cdot 0{,}9}" />
+
+O 0,9 é a eficiência do driver (ele perde uns 10% em calor).
+
+<Exercicio titulo="A fonte da cortina aguenta?" fonte="cortina automática">
+
+Motor NEMA 17 com bobinas de 1,5 Ω, driver ajustado em 1,7 A (a etiqueta) e fonte de 12 V com limite de 1 A. A fonte aguenta?
+
+<div slot="dica">
+
+Calcule a potência nas duas bobinas e divida pela tensão da fonte.
+
+</div>
+
+<div slot="resolucao">
+
+<Passo titulo="Potência nas bobinas" porque="é a energia que o driver tem que tirar da fonte">
+
+$P = 2 \cdot 1{,}7^2 \cdot 1{,}5 = 8{,}67$ W
+
+</Passo>
+
+<Passo titulo="Corrente na fonte" porque="a fonte dá essa energia com 12 V, então a corrente é P ÷ V (com 90% de eficiência)">
+
+$I_{\text{fonte}} = 8{,}67 \div (12 \cdot 0{,}9) \approx 0{,}80$ A
+
+</Passo>
+
+<Resultado>
+
+Aguenta, mas no limite: **0,80 A de 1 A** (80%). Ajustando o driver em 0,8 A, como na cortina, a fonte entrega só uns 0,18 A.
+
+<div slot="conferir">
+
+sem driver seriam $12 \div 1{,}5 = 8$ A por bobina, dez vezes mais
+
+</div>
+
+</Resultado>
+
+</div>
+
+</Exercicio>
+
+<Lab parte="circuito2" />
+
+<Comparacao esquerda="Sem driver" direita="Com driver">
+
+<div slot="esquerda">
+
+A corrente é $V \div R$: **8 A** numa bobina de 1,5 Ω. O motor esquenta, a fonte desarma, e ele **nem gira**, porque ninguém troca o sentido das bobinas.
+
+</div>
+
+<div slot="direita">
+
+A corrente é **a que você ajustou** no parafuso. A fonte entrega só a energia que o motor usa. Mais tensão vira mais força em velocidade, não mais calor.
+
+</div>
+
+</Comparacao>
+
+### 5. Que fonte comprar
+
+<Lab parte="tabela" />
+
+## Resumo para não queimar nada
+
+<Cola titulo="Fonte, driver e motor">
+
+- Fonte: **tensão** fixa entre 12 e 24 V; corrente máxima **maior** que a conta. Sobrar não faz mal.
+- Driver: Vref = metade da corrente. Nunca acima da etiqueta do motor.
+- Capacitor de 100 µF no VMOT, sempre.
+- Motor: ache os pares com o multímetro. Nunca solte com a fonte ligada.
+- ESP32: STEP, DIR, EN, **GND comum**. SLP e RST no 3,3 V.
+- Motor morno é normal. Quente de não dar para encostar: baixe o Vref.
+
+</Cola>

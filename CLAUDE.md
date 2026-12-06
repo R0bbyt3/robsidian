@@ -19,7 +19,7 @@ Se não der para rodar o build no ambiente (sem acesso ao npm), faça push numa 
 ## Onde as coisas ficam
 - Notas: `src/content/docs/<area>/<materia>/<slug>.mdx`. Áreas: `matematica`, `fisica`, `circuitos`, `computacao`.
 - Áreas e matérias (fonte única, gera o menu): `src/lib/estrutura.mjs`.
-- Blocos didáticos reutilizáveis: `src/blocos/` (catálogo em `src/content/docs/guia/blocos.mdx`). Importar com `@/blocos/Nome.astro`.
+- Blocos didáticos reutilizáveis (catálogo em `src/content/docs/guia/blocos.mdx`): genéricos em `src/blocos/`, notação/gráficos de exatas em `src/blocos/exatas/`, específicos de uma área em `src/blocos/<area>/`. Importar com `@/blocos/Nome.astro` ou `@/blocos/exatas/Nome.astro`.
 - Componentes de página (índices, mapa, override do Starlight): `src/componentes/`.
 - Tokens visuais (cores, tamanhos, fonte): `src/styles/tokens.css`. Componentes usam só `--rb-*` e `--sl-*`.
 - Features com banco/servidor: `src/features/<nome>/` (`schema.ts`, `servico.ts`, `api.ts`, `componentes/`).
@@ -32,7 +32,7 @@ Se não der para rodar o build no ambiente (sem acesso ao npm), faça push numa 
 
 **Matéria nova:** adicionar em `src/lib/estrutura.mjs` e criar `src/content/docs/<area>/<slug>/index.mdx` (copiar de uma matéria existente).
 
-**Bloco novo:** só se nenhum bloco existente servir. Props tipadas, CSS em escopo usando os tokens de `src/styles/`, funcionar impresso, exemplo no catálogo.
+**Bloco novo:** só se nenhum bloco existente servir. Nasce no nível mais específico que precisa (área → exatas → genérico) e sobe quando outra área usar. Props tipadas, CSS em escopo usando os tokens de `src/styles/`, funcionar impresso, exemplo no catálogo.
 
 **Feature nova:** pasta nova em `src/features/` (`schema.ts`, `servico.ts`, `api.ts`, `componentes/`), reexportar o schema em `src/db/schema.ts`, `npm run db:nova -- nome` e escrever o SQL equivalente, rota fina em `src/pages/api/` com `export const prerender = false`. Toda rota começa com `usuarioDo(ctx)` (`src/features/auth/servico.ts`). No navegador, usar `api()` e `usuarioAtual()` de `src/features/auth/cliente.ts`. Feature com migração vai por branch.
 

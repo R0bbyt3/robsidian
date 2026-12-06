@@ -139,27 +139,34 @@ Já existem (fase 0): `Formula`, `Cola`, `Exercicio` + `Passo` + `Resultado`, `A
 
 ### Sistema visual (herdado do Lab de Sinais)
 - 6 tamanhos de texto (`--rb-fs-xs` … `--rb-fs-xl`), 2 pesos, 2 raios, 1 medida de leitura (`--rb-medida`).
-- Cores: azul/laranja/verde para dados e gráficos, roxo (`--rb-foco`) para interação e destaque, verde também para resultado.
+- Cores: azul/laranja/verde para dados e gráficos, roxo (`--rb-foco`) para interação e destaque, verde também para resultado. Estados (ok / atenção / ruim): verde, amarelo (`--rb-amarelo`), vermelho.
 - Destaques com **fio à esquerda**, sem caixa pesada. Caixa só para o que se consulta (cola, lembrete) ou se mexe (simulador).
 - Rótulos em versalete (`.rb-rotulo`), um estilo só.
 - Tema claro e escuro.
 
 
-Ficam em `src/blocos/`, um arquivo por bloco, importáveis em qualquer MDX. Todos têm de funcionar sem JS quando possível (conteúdo visível no HTML) e ser imprimíveis.
+Um arquivo por bloco, importáveis em qualquer MDX. Todos têm de funcionar sem JS quando possível (conteúdo visível no HTML) e ser imprimíveis. Três níveis:
 
-| Bloco | Para quê |
-|---|---|
-| `<Formula tex="..." nome="..." >explicação</Formula>` | Fórmula em destaque; clique abre a explicação |
-| `<Cola>` | Container de folha de cola (grade densa, CSS de impressão) |
-| `<Exercicio enunciado>` + `<Passo titulo>` | Resolução passo a passo, cada passo revelável |
-| `<Spoiler>` | Esconde resposta até clicar |
-| `<Analogia>` | Caixa de analogia (ex.: circuito como água) |
-| `<Aviso tipo="pegadinha|cai-na-prova|dica">` | Destaques didáticos |
-| `<Grafico>` | Wrapper sobre Mafs/Plot com sliders |
-| `<Simulador>` | Wrapper genérico para simulação interativa (ilha) |
-| `<Circuito src>` | Embed do CircuitJS |
-| `<Python>` | Célula Python com Pyodide (lazy) |
-| `<Tabela>` | Tabela de pares (ex.: transformadas) com busca |
+- `src/blocos/` — **genéricos** (estrutura didática, qualquer matéria).
+- `src/blocos/exatas/` — **notação e gráficos** de matemática, física e circuitos.
+- `src/blocos/<area>/` — só o que não serve em outra área. O bloco nasce no nível mais específico que precisa e sobe quando uma segunda área usar.
+
+| Nível | Bloco | Para quê |
+|---|---|---|
+| genérico | `<Cola>` | Folha de cola (grade densa, CSS de impressão) |
+| genérico | `<Exercicio>` + `<Passo>` + `<Resultado>` | Resolução passo a passo revelável; `Resultado` tem slot `conferir` |
+| genérico | `<Spoiler>` | Esconde resposta até clicar |
+| genérico | `<Analogia>` | Caixa de analogia (ex.: circuito como água) |
+| genérico | `<Aviso tipo="ideia\|dica\|cai-na-prova\|pegadinha">` | Destaques didáticos |
+| genérico | `<Lembrete nota>` | Traz um trecho de outra nota |
+| genérico | `<Comparacao esquerda direita>` | Duas coisas lado a lado (empilha no celular) |
+| genérico | `<Plano etapas>` | Barra fixa com as etapas de um simulado |
+| exatas | `<Formula tex nome>` | Fórmula em destaque; clique abre a explicação |
+| exatas | `<Grafico f x …>` | Gráfico de função (contínuo ou discreto) gerado no build, SVG sem JS |
+| exatas | `<TabelaDePares pares>` | Pares de transformada / identidades, TeX no build |
+| circuitos | `<Pinagem nome esquerda direita>` | Componente com pinos e o papel de cada um (energia, terra, sinal, motor…) |
+| circuitos | `<LabMotorDePasso parte>` + `desenho.ts` | Laboratório de fonte/driver/motor em partes; `desenho.ts` tem as peças de desenho reutilizáveis |
+| futuro | `<Simulador>`, `<Tabela>` com busca, `circuitos/Circuito`, `computacao/…` | Interativos em ilha, carregados sob demanda |
 
 Regras: props tipadas, sem estado global, CSS em escopo do componente usando os tokens de `src/styles/`. Bloco novo → exemplo de uso em `src/content/docs/guia/blocos.mdx` (catálogo).
 

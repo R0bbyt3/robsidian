@@ -1,0 +1,91 @@
+---
+/**
+ * <TabelaDePares> — tabela de pares de transformada (ou qualquer "isto ↔ aquilo" com fórmulas).
+ * Cada célula é TeX renderizado no build (KaTeX), sem JS.
+ *
+ *   <TabelaDePares
+ *     titulo="Fourier contínua"
+ *     de="x(t)" para="X(\omega)"
+ *     pares={[
+ *       ['e^{-at}u(t)', '\frac{1}{a + j\omega}', 'a > 0'],
+ *       ['\delta(t - t_0)', 'e^{-j\omega t_0}'],
+ *     ]}
+ *   />
+ *
+ * O terceiro item de cada par (opcional) é a condição ou nota, também em TeX.
+ * `compacta` tira a moldura, para usar dentro de <Cola>.
+ */
+import katex from 'katex';
+
+interface Props {
+  pares: ([string, string] | [string, string, string])[];
+  /** cabeçalhos das colunas, em TeX */
+  de?: string;
+  para?: string;
+  titulo?: string;
+  compacta?: boolean;
+}
+const { pares, de, para, titulo, compacta = false } = Astro.props;
+const tex = (s: string) => katex.renderToString(s, { throwOnError: true, output: 'html' });
+const temCondicao = pares.some((par) => par.length > 2 && par[2]);
+---
+
+<figure class:list={['rb-pares', { compacta }]}>
+  {titulo && <figcaption class="rb-rotulo">{titulo}</figcaption>}
+  <div class="rb-pares-rolagem">
+    <table>
+      {
+        (de || para) && (
+          <thead>
+            <tr>
+              <th set:html={de ? tex(de) : ''} />
+              <th aria-hidden="true" />
+              <th set:html={para ? tex(para) : ''} />
+              {temCondicao && <th>condição</th>}
+            </tr>
+          </thead>
+        )
+      }
+      <tbody>
+        {
+          pares.map(([a, b, c]) => (
+            <tr>
+              <td set:html={tex(a)} />
+              <td class="seta" aria-label="corresponde a">↔</td>
+              <td set:html={tex(b)} />
+              {temCondicao && <td class="cond" set:html={c ? tex(c) : ''} />}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</figure>
+
+<style>
+  .rb-pares {
+    margin: 1.25rem 0;
+    max-width: var(--rb-medida);
+  }
+  .rb-pares-rolagem { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.3rem 0 0;
+    display: table;
+  }
+  th, td {
+    padding: 0.45rem 0.6rem;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--rb-linha) 60%, transparent);
+    text-align: left;
+    vertical-align: middle;
+  }
+  th { color: var(--rb-suave); font-weight: var(--rb-peso-normal); }
+  tbody tr:nth-child(odd) td { background: color-mix(in srgb, var(--rb-superficie) 70%, transparent); }
+  .seta { color: var(--rb-suave); text-align: center; width: 2rem; }
+  .cond { color: var(--rb-suave); font-size: var(--rb-fs-sm); }
+  .compacta { margin: 0; }
+  .compacta th, .compacta td { padding: 0.3rem 0.4rem; }
+  .compacta tbody tr:nth-child(odd) td { background: none; }
+</style>
