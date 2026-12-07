@@ -21,7 +21,7 @@ const { type = 'button', forte = false, pressionado, class: classe, ...resto } =
 <button
   type={type}
   class:list={['rb-botao', forte && 'forte', classe]}
-  aria-pressed={pressionado === undefined ? undefined : String(pressionado)}
+  aria-pressed={pressionado === undefined ? undefined : pressionado ? 'true' : 'false'}
   {...resto}><slot /></button>
 
 <style is:global>
