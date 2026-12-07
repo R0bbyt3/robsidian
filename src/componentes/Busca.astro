@@ -1,0 +1,353 @@
+---
+/**
+ * Busca do topo (substitui o botão + popup do Starlight).
+ * Computador: campo largo e sempre visível no meio do topo; as sugestões aparecem logo abaixo enquanto digita.
+ * Celular: lupa que abre a busca em tela cheia.
+ * Teclado: Ctrl+K / ⌘K ou "/" foca; ↑ ↓ escolhem; Enter abre; Esc fecha.
+ * Usa o índice do Pagefind que o Starlight gera no build (só carrega quando a pessoa vai buscar).
+ */
+import { areas } from '../lib/estrutura.mjs';
+
+const nomes: Record<string, string> = {};
+for (const a of areas) {
+  nomes[a.slug] = a.titulo;
+  for (const m of a.materias) nomes[`${a.slug}/${m.slug}`] = m.titulo;
+}
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<div class="rb-busca" data-rb-busca data-base={base} data-nomes={JSON.stringify(nomes)}>
+  <button type="button" class="rb-busca-lupa" data-abrir aria-label="Buscar nas notas">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+  </button>
+
+  <div class="rb-busca-painel" data-painel>
+    <div class="rb-busca-campo">
+      <svg class="rb-busca-icone" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+      <input
+        type="search"
+        data-campo
+        placeholder="Buscar notas, fórmulas, exercícios…"
+        autocomplete="off"
+        spellcheck="false"
+        role="combobox"
+        aria-label="Buscar nas notas"
+        aria-expanded="false"
+        aria-controls="rb-busca-lista"
+        aria-autocomplete="list"
+      />
+      <kbd class="rb-busca-atalho" data-atalho>Ctrl K</kbd>
+      <button type="button" class="rb-busca-fechar" data-fechar>Fechar</button>
+    </div>
+    <div class="rb-busca-sugestoes" data-sugestoes hidden>
+      <p class="rb-busca-status" data-status aria-live="polite"></p>
+      <ul id="rb-busca-lista" role="listbox" data-lista></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Achado = { url: string; titulo: string; onde: string; trecho: string };
+  type Pagefind = {
+    options: (o: object) => Promise<void>;
+    debouncedSearch: (q: string, o?: object, ms?: number) => Promise<{ results: { data: () => Promise<PfDados> }[] } | null>;
+  };
+  type PfDados = { url: string; meta: { title?: string }; excerpt: string; sub_results?: { title: string; url: string; excerpt: string }[] };
+
+  const raiz = document.querySelector<HTMLElement>('[data-rb-busca]');
+  if (raiz) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const base = raiz.dataset.base || '/';
+    const nomes: Record<string, string> = JSON.parse(raiz.dataset.nomes || '{}');
+    const $ = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+    const campo = $<HTMLInputElement>('[data-campo]');
+    const sugestoes = $<HTMLElement>('[data-sugestoes]');
+    const lista = $<HTMLUListElement>('[data-lista]');
+    const status = $<HTMLElement>('[data-status]');
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+    $<HTMLElement>('[data-atalho]').textContent = mac ? '⌘ K' : 'Ctrl K';
+
+    let pf: Promise<Pagefind | null> | undefined;
+    const carregar = () =>
+      (pf ??= import(/* @vite-ignore */ `${base}pagefind/pagefind.js`)
+        .then(async (m: Pagefind) => {
+          await m.options({ excerptLength: 16 });
+          return m;
+        })
+        .catch(() => null));
+
+    let achados: Achado[] = [];
+    let ativo = -1;
+
+    const celular = () => matchMedia('(max-width: 49.99rem)').matches;
+    const abrir = () => {
+      raiz.dataset.aberta = '';
+      document.documentElement.classList.toggle('rb-busca-tela-cheia', celular());
+      carregar();
+      campo.focus();
+      if (campo.value) buscar();
+    };
+    const fechar = () => {
+      delete raiz.dataset.aberta;
+      document.documentElement.classList.remove('rb-busca-tela-cheia');
+      mostrar(false);
+      campo.blur();
+    };
+    const mostrar = (sim: boolean) => {
+      sugestoes.hidden = !sim;
+      campo.setAttribute('aria-expanded', String(sim));
+    };
+
+    $('[data-abrir]').addEventListener('click', abrir);
+    $('[data-fechar]').addEventListener('click', fechar);
+    campo.addEventListener('focus', () => {
+      raiz.dataset.aberta = '';
+      carregar();
+      if (campo.value.trim()) mostrar(true);
+    });
+    campo.addEventListener('input', buscar);
+
+    // clicar fora fecha as sugestões (no computador)
+    document.addEventListener('pointerdown', (e) => {
+      if (!raiz.contains(e.target as Node) && !celular()) {
+        mostrar(false);
+        delete raiz.dataset.aberta;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const digitando = e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]');
+      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !digitando)) {
+        e.preventDefault();
+        abrir();
+      }
+    });
+
+    campo.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (campo.value && !sugestoes.hidden) mostrar(false);
+        else fechar();
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!achados.length) return;
+        e.preventDefault();
+        mostrar(true);
+        ativo = (ativo + (e.key === 'ArrowDown' ? 1 : -1) + achados.length) % achados.length;
+        pintarAtivo();
+      } else if (e.key === 'Enter') {
+        const a = achados[ativo] ?? achados[0];
+        if (a) {
+          e.preventDefault();
+          location.href = a.url;
+        }
+      }
+    });
+
+    function pintarAtivo() {
+      [...lista.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === ativo)));
+      const li = lista.children[ativo] as HTMLElement | undefined;
+      campo.setAttribute('aria-activedescendant', li?.id ?? '');
+      li?.scrollIntoView({ block: 'nearest' });
+    }
+
+    function onde(url: string) {
+      const partes = new URL(url, location.origin).pathname.slice(base.length).split('/').filter(Boolean);
+      const area = nomes[partes[0]];
+      const materia = nomes[`${partes[0]}/${partes[1]}`];
+      return [area, materia].filter(Boolean).join(' › ') || (partes[0] === 'guia' ? 'Guia' : '');
+    }
+    const limparUrl = (u: string) => u.replace(/index\.html$/, '').replace(/\.html$/, '/');
+
+    async function buscar() {
+      const q = campo.value.trim();
+      if (!q) {
+        achados = [];
+        lista.replaceChildren();
+        mostrar(false);
+        return;
+      }
+      mostrar(true);
+      const m = await carregar();
+      if (!m) {
+        status.textContent = 'A busca só funciona no site publicado.';
+        return;
+      }
+      const r = await m.debouncedSearch(q, {}, 120);
+      if (r === null || campo.value.trim() !== q) return; // veio outra tecla no meio
+      const dados = await Promise.all(r.results.slice(0, 8).map((x) => x.data()));
+      achados = dados.map((d) => {
+        // se o termo está numa seção, leva direto para ela
+        const sub = d.sub_results?.find((s) => s.url !== d.url && s.excerpt.includes('<mark>'));
+        const titulo = d.meta.title || 'Sem título';
+        return {
+          url: limparUrl(sub?.url ?? d.url),
+          titulo: sub && sub.title !== titulo ? `${titulo} › ${sub.title}` : titulo,
+          onde: onde(d.url),
+          trecho: sub?.excerpt ?? d.excerpt,
+        };
+      });
+      ativo = achados.length ? 0 : -1;
+      status.textContent = achados.length
+        ? `${r.results.length} ${r.results.length === 1 ? 'resultado' : 'resultados'}${r.results.length > achados.length ? `, mostrando ${achados.length}` : ''}`
+        : `Nada encontrado para “${q}”. Tente outra palavra ou só o começo dela.`;
+      lista.replaceChildren(
+        ...achados.map((a, i) => {
+          const li = document.createElement('li');
+          li.id = `rb-busca-op-${i}`;
+          li.setAttribute('role', 'option');
+          const link = document.createElement('a');
+          link.href = a.url;
+          link.tabIndex = -1;
+          const t = document.createElement('span');
+          t.className = 'rb-busca-tit';
+          t.textContent = a.titulo;
+          const o = document.createElement('span');
+          o.className = 'rb-busca-onde';
+          o.textContent = a.onde;
+          const p = document.createElement('span');
+          p.className = 'rb-busca-trecho';
+          p.innerHTML = a.trecho; // HTML do Pagefind: texto das próprias notas, só com <mark>
+          link.append(t, o, p);
+          li.append(link);
+          li.addEventListener('pointerenter', () => {
+            ativo = i;
+            pintarAtivo();
+          });
+          return li;
+        }),
+      );
+      pintarAtivo();
+    }
+  }
+</script>
+
+<style>
+  .rb-busca { flex: 1; display: flex; justify-content: center; min-width: 0; }
+  .rb-busca-lupa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: 999px;
+    background: none;
+    color: var(--rb-tinta);
+    cursor: pointer;
+  }
+  .rb-busca-painel { position: relative; width: 100%; max-width: 36rem; }
+  .rb-busca-campo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding: 0 0.6rem 0 0.8rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: var(--rb-r-sm);
+    background: var(--rb-superficie);
+    color: var(--rb-suave);
+  }
+  .rb-busca-campo:focus-within { border-color: var(--rb-foco); box-shadow: 0 0 0 2px color-mix(in srgb, var(--rb-foco) 30%, transparent); }
+  .rb-busca-campo input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: none;
+    color: var(--rb-tinta);
+    font: inherit;
+    font-size: var(--rb-fs-sm);
+    outline: none;
+  }
+  .rb-busca-campo input::-webkit-search-cancel-button { cursor: pointer; }
+  .rb-busca-atalho {
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: 4px;
+    font: var(--rb-fs-xs) var(--rb-fonte);
+    color: var(--rb-suave);
+    white-space: nowrap;
+  }
+  .rb-busca[data-aberta] .rb-busca-atalho { display: none; }
+  .rb-busca-fechar { display: none; }
+
+  .rb-busca-sugestoes {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    max-height: min(70vh, 32rem);
+    overflow-y: auto;
+    padding: 0.4rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: var(--rb-r-sm);
+    background: var(--rb-pagina);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  }
+  .rb-busca-sugestoes[hidden] { display: none; }
+  .rb-busca-status { margin: 0.2rem 0.5rem 0.4rem; font-size: var(--rb-fs-xs); color: var(--rb-suave); }
+  .rb-busca-status:empty { display: none; }
+  .rb-busca-sugestoes ul { list-style: none; margin: 0; padding: 0; }
+  .rb-busca-sugestoes li { margin: 0; }
+  .rb-busca-sugestoes a {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--rb-r-sm);
+    color: var(--rb-tinta);
+    text-decoration: none;
+  }
+  .rb-busca-sugestoes li[aria-selected='true'] a { background: color-mix(in srgb, var(--rb-foco) 16%, transparent); }
+  .rb-busca-tit { font-weight: var(--rb-peso-forte); }
+  .rb-busca-onde { font-size: var(--rb-fs-xs); color: var(--rb-foco); }
+  .rb-busca-onde:empty { display: none; }
+  .rb-busca-trecho { font-size: var(--rb-fs-sm); color: var(--rb-suave); }
+  .rb-busca-trecho :global(mark) { background: none; color: var(--rb-tinta); font-weight: var(--rb-peso-forte); text-decoration: underline 2px var(--rb-foco); }
+
+  /* computador: campo sempre visível, sem lupa */
+  @media (min-width: 50rem) {
+    .rb-busca-lupa { display: none; }
+  }
+  /* celular: só a lupa; aberta = tela cheia */
+  @media (max-width: 49.99rem) {
+    .rb-busca { flex: 0 0 auto; }
+    .rb-busca-painel { display: none; }
+    .rb-busca[data-aberta] .rb-busca-painel {
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      max-width: none;
+      padding: 0.75rem;
+      background: var(--rb-pagina);
+    }
+    .rb-busca-atalho { display: none; }
+    .rb-busca-fechar {
+      display: block;
+      padding: 0 0.2rem;
+      border: 0;
+      background: none;
+      color: var(--rb-foco);
+      font: inherit;
+      font-size: var(--rb-fs-sm);
+      font-weight: var(--rb-peso-forte);
+      cursor: pointer;
+    }
+    .rb-busca-campo { height: 3rem; }
+    .rb-busca-campo input { font-size: 16px; } /* menos de 16px faz o iPhone dar zoom */
+    .rb-busca-sugestoes {
+      position: static;
+      flex: 1;
+      max-height: none;
+      margin-top: 0.5rem;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+    }
+  }
+  :global(html.rb-busca-tela-cheia) { overflow: hidden; }
+  @media print { .rb-busca { display: none; } }
+</style>

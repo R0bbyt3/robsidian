@@ -1,8 +1,10 @@
 ---
-// Override do Starlight: botão da conta + ícones sociais padrão no topo.
+// Override do Starlight: Exercícios, conta e ícones sociais no topo (computador e rodapé do menu no celular).
 import Default from '@astrojs/starlight/components/SocialIcons.astro';
 import BotaoConta from '../features/auth/componentes/BotaoConta.astro';
+import LinkExercicios from '../features/exercicios/componentes/LinkExercicios.astro';
 ---
 
+<LinkExercicios />
 <BotaoConta />
 <Default />
