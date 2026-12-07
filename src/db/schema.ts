@@ -2,3 +2,4 @@
 export * from '../features/auth/schema';
 export * from '../features/progresso/schema';
 export * from '../features/favoritos/schema';
+export * from '../features/exercicios/schema';

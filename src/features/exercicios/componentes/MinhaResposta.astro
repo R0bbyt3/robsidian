@@ -1,0 +1,371 @@
+---
+/**
+ * Painel "Minha resposta" no fim de cada <Exercicio id="…">: feito / não feito, respostas anteriores
+ * (texto + fotos) e o formulário para mandar outra. Sem login, só convida a entrar.
+ * Um script para a página toda: uma requisição busca o estado de todos os exercícios da nota.
+ */
+import Botao from '@/blocos/Botao.astro';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<div class="rb-resp" data-rb-resp={id}>
+  <details class="rb-resp-caixa">
+    <summary><span class="rb-resp-tit">Minha resposta</span> <span class="rb-resp-info" data-info></span></summary>
+
+    <p class="rb-resp-anon" data-anon hidden>
+      <a data-entrar href="#">Entre</a> para guardar suas respostas (texto e fotos), marcar como feito e acompanhar o progresso de qualquer aparelho.
+    </p>
+
+    <div data-logado hidden>
+      <div class="rb-resp-linha">
+        <Botao pressionado={false} data-feito>Feito</Botao>
+        <span class="rb-resp-dica">Mandar uma resposta já marca como feito.</span>
+      </div>
+
+      <ol class="rb-resp-lista" data-lista></ol>
+
+      <form class="rb-resp-form" data-form>
+        <label class="rb-resp-rot" for={`rb-txt-${id}`}>Nova resposta</label>
+        <textarea id={`rb-txt-${id}`} data-texto rows="4" maxlength="20000" placeholder="Escreva a resposta, as contas ou o que travou…"></textarea>
+        <div class="rb-resp-fotos" data-previas></div>
+        <div class="rb-resp-acoes">
+          <label class="rb-botao rb-resp-arquivo">
+            Adicionar fotos
+            <input type="file" accept="image/*" multiple data-arquivo />
+          </label>
+          <Botao forte type="submit" data-enviar>Salvar resposta</Botao>
+        </div>
+        <p class="rb-resp-erro" data-erro role="alert" hidden></p>
+      </form>
+    </div>
+  </details>
+</div>
+
+<script>
+  import { api, entrarComGitHub, rota, usuarioAtual } from '../../auth/cliente';
+
+  type Resp = { id: string; texto: string; criadoEm: number; fotos: string[] };
+  type Ex = { feito: boolean; respostas: Resp[] };
+
+  const MAX_FOTOS = 6;
+  const paineis = [...document.querySelectorAll<HTMLElement>('[data-rb-resp]')];
+  let zoom: HTMLDialogElement | undefined;
+  if (paineis.length) iniciar();
+
+  /** Foto grande, um <dialog> só para a página toda. */
+  function abrirZoom(src: string) {
+    if (!zoom) {
+      zoom = document.createElement('dialog');
+      zoom.className = 'rb-resp-zoom';
+      zoom.innerHTML = '<form method="dialog"><button class="rb-botao">Fechar</button></form><img alt="Foto da resposta" />';
+      zoom.addEventListener('click', (e) => e.target === zoom && zoom.close());
+      document.body.append(zoom);
+    }
+    zoom.querySelector('img')!.src = src;
+    zoom.showModal();
+  }
+
+  async function iniciar() {
+    const u = await usuarioAtual();
+    if (!u) {
+      for (const p of paineis) {
+        p.querySelector<HTMLElement>('[data-anon]')!.hidden = false;
+        p.querySelector('[data-entrar]')!.addEventListener('click', (e) => {
+          e.preventDefault();
+          entrarComGitHub(location.pathname + '#ex-' + p.dataset.rbResp).catch(() => (location.href = rota('conta/')));
+        });
+      }
+      return;
+    }
+    const ids = paineis.map((p) => p.dataset.rbResp!);
+    const dados = await api<{ itens: Record<string, Ex> }>(`api/exercicios?ids=${ids.join(',')}`).catch(() => null);
+    for (const p of paineis) montar(p, dados?.itens[p.dataset.rbResp!] ?? { feito: false, respostas: [] }, Boolean(dados));
+  }
+
+  function montar(p: HTMLElement, ex: Ex, ok: boolean) {
+    const id = p.dataset.rbResp!;
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => p.querySelector<T>(s)!;
+    const info = $('[data-info]');
+    const botaoFeito = $<HTMLButtonElement>('[data-feito]');
+    const lista = $('[data-lista]');
+    const form = $<HTMLFormElement>('[data-form]');
+    const texto = $<HTMLTextAreaElement>('[data-texto]');
+    const arquivo = $<HTMLInputElement>('[data-arquivo]');
+    const previas = $('[data-previas]');
+    const enviar = $<HTMLButtonElement>('[data-enviar]');
+    const erro = $('[data-erro]');
+    let fotos: string[] = [];
+
+    $('[data-logado]').hidden = false;
+    if (!ok) return falhar('Não deu para carregar suas respostas agora.');
+
+    const pintar = () => {
+      botaoFeito.setAttribute('aria-pressed', String(ex.feito));
+      botaoFeito.textContent = ex.feito ? '✓ Feito' : 'Marcar como feito';
+      const n = ex.respostas.length;
+      info.textContent = [ex.feito ? '✓ feito' : '', n ? `${n} resposta${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+      p.classList.toggle('feito', ex.feito);
+      lista.replaceChildren(...ex.respostas.map(item));
+    };
+
+    function item(r: Resp) {
+      const li = document.createElement('li');
+      const topo = document.createElement('div');
+      topo.className = 'rb-resp-topo';
+      const quando = document.createElement('time');
+      quando.dateTime = new Date(r.criadoEm).toISOString();
+      quando.textContent = new Date(r.criadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      const apagar = document.createElement('button');
+      apagar.type = 'button';
+      apagar.className = 'rb-resp-apagar';
+      apagar.textContent = 'Apagar';
+      apagar.addEventListener('click', async () => {
+        if (apagar.dataset.confirmar !== '1') {
+          apagar.dataset.confirmar = '1';
+          apagar.textContent = 'Confirmar: apagar de vez';
+          setTimeout(() => {
+            apagar.dataset.confirmar = '';
+            apagar.textContent = 'Apagar';
+          }, 4000);
+          return;
+        }
+        apagar.disabled = true;
+        try {
+          await api(`api/exercicios/respostas/${r.id}`, 'DELETE');
+          ex.respostas = ex.respostas.filter((x) => x.id !== r.id);
+          pintar();
+        } catch {
+          apagar.disabled = false;
+          falhar('Não deu para apagar. Tente de novo.');
+        }
+      });
+      topo.append(quando, apagar);
+      li.append(topo);
+      if (r.texto) {
+        const t = document.createElement('p');
+        t.className = 'rb-resp-texto';
+        t.textContent = r.texto;
+        li.append(t);
+      }
+      if (r.fotos.length) {
+        const g = document.createElement('div');
+        g.className = 'rb-resp-fotos';
+        for (const f of r.fotos) g.append(miniatura(f));
+        li.append(g);
+      }
+      return li;
+    }
+
+    botaoFeito.addEventListener('click', async () => {
+      ex.feito = !ex.feito;
+      pintar();
+      await api('api/exercicios/feito', 'PUT', { exercicio: id, feito: ex.feito }).catch(() => {
+        ex.feito = !ex.feito;
+        pintar();
+        falhar('Não deu para salvar. Tente de novo.');
+      });
+    });
+
+    arquivo.addEventListener('change', async () => {
+      erro.hidden = true;
+      for (const f of [...(arquivo.files ?? [])]) {
+        if (fotos.length >= MAX_FOTOS) {
+          falhar(`No máximo ${MAX_FOTOS} fotos por resposta.`);
+          break;
+        }
+        try {
+          fotos.push(await comprimir(f));
+        } catch {
+          falhar(`Não deu para ler "${f.name}". Use JPG, PNG ou foto da câmera.`);
+        }
+      }
+      arquivo.value = '';
+      mostrarPrevias();
+    });
+
+    function mostrarPrevias() {
+      previas.replaceChildren(
+        ...fotos.map((src, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'rb-resp-previa';
+          b.title = 'Tirar esta foto';
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = `Foto ${i + 1} (toque para tirar)`;
+          b.append(img);
+          b.addEventListener('click', () => {
+            fotos.splice(i, 1);
+            mostrarPrevias();
+          });
+          return b;
+        }),
+      );
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const t = texto.value.trim();
+      if (!t && !fotos.length) return falhar('Escreva algo ou adicione uma foto.');
+      erro.hidden = true;
+      enviar.disabled = true;
+      enviar.textContent = 'Salvando…';
+      try {
+        const r = await api<{ id: string; criadoEm: number }>('api/exercicios/respostas', 'POST', { exercicio: id, texto: t });
+        const nova: Resp = { id: r.id, texto: t, criadoEm: r.criadoEm, fotos: [] };
+        for (let i = 0; i < fotos.length; i++) {
+          enviar.textContent = `Enviando foto ${i + 1} de ${fotos.length}…`;
+          const f = await api<{ id: string }>(`api/exercicios/respostas/${r.id}/fotos`, 'POST', { dados: fotos[i] });
+          cacheFotos.set(f.id, fotos[i]);
+          nova.fotos.push(f.id);
+        }
+        ex.respostas.unshift(nova);
+        ex.feito = true;
+        texto.value = '';
+        fotos = [];
+        mostrarPrevias();
+        pintar();
+      } catch {
+        falhar('Não deu para salvar tudo. O que já foi aparece na lista; tente de novo o resto.');
+        await api<{ itens: Record<string, Ex> }>(`api/exercicios?ids=${id}`)
+          .then((d) => {
+            ex = d.itens[id];
+            pintar();
+          })
+          .catch(() => null);
+      } finally {
+        enviar.disabled = false;
+        enviar.textContent = 'Salvar resposta';
+      }
+    });
+
+    function falhar(msg: string) {
+      erro.textContent = msg;
+      erro.hidden = false;
+    }
+
+    pintar();
+  }
+
+  /* fotos: buscadas uma vez e guardadas (o servidor também manda o navegador guardar) */
+  const cacheFotos = new Map<string, string>();
+  function miniatura(idFoto: string) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rb-resp-previa';
+    const img = document.createElement('img');
+    img.alt = 'Foto da resposta';
+    img.loading = 'lazy';
+    b.append(img);
+    const carregar = async () => {
+      let src = cacheFotos.get(idFoto);
+      if (!src) {
+        const r = await fetch(rota(`api/exercicios/fotos/${idFoto}`), { credentials: 'same-origin' });
+        if (!r.ok) return;
+        src = await r.text();
+        cacheFotos.set(idFoto, src);
+      }
+      img.src = src;
+    };
+    carregar();
+    b.addEventListener('click', () => {
+      if (img.src) abrirZoom(img.src);
+    });
+    return b;
+  }
+
+  /** Reduz a foto no próprio aparelho (lado maior 1600 px, JPEG) para caber no banco e subir rápido no 4G. */
+  async function comprimir(arq: File): Promise<string> {
+    const bmp = await createImageBitmap(arq);
+    for (const [lado, q] of [
+      [1600, 0.82],
+      [1280, 0.72],
+      [1024, 0.62],
+    ] as const) {
+      const k = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k);
+      c.height = Math.round(bmp.height * k);
+      c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+      const url = c.toDataURL('image/jpeg', q);
+      if (url.length <= 1_350_000) return url;
+    }
+    throw new Error('foto grande demais');
+  }
+</script>
+
+<style>
+  .rb-resp { margin-top: 0.9rem; }
+  .rb-resp-caixa > summary {
+    cursor: pointer;
+    width: fit-content;
+    font-size: var(--rb-fs-sm);
+    font-weight: var(--rb-peso-forte);
+    color: var(--rb-tinta);
+  }
+  .rb-resp-info { color: var(--rb-verde); font-weight: var(--rb-peso-normal); }
+  .rb-resp-caixa[open] > summary { margin-bottom: 0.6rem; }
+  .rb-resp-anon, .rb-resp-dica { color: var(--rb-suave); font-size: var(--rb-fs-sm); }
+  .rb-resp-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+  .rb-resp-lista { list-style: none; margin: 0.8rem 0; padding: 0; display: grid; gap: 0.7rem; }
+  .rb-resp-lista > :global(li) {
+    margin: 0;
+    padding: 0.2rem 0 0.2rem 0.8rem;
+    border-left: 3px solid var(--rb-verde);
+  }
+  .rb-resp-lista :global(.rb-resp-topo) { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--rb-fs-xs); color: var(--rb-suave); }
+  .rb-resp-lista :global(.rb-resp-texto) { margin: 0.3rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .rb-resp :global(.rb-resp-apagar) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--rb-suave);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .rb-resp :global(.rb-resp-apagar[data-confirmar='1']) { color: var(--rb-vermelho); }
+  .rb-resp :global(.rb-resp-fotos) { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+  .rb-resp :global(.rb-resp-previa) {
+    width: 5.5rem;
+    height: 5.5rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--rb-linha);
+    border-radius: var(--rb-r-sm);
+    background: var(--rb-superficie);
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .rb-resp :global(.rb-resp-previa img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rb-resp-form { display: grid; gap: 0.5rem; margin-top: 0.4rem; }
+  .rb-resp-rot { font-size: var(--rb-fs-sm); font-weight: var(--rb-peso-forte); }
+  .rb-resp-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--rb-linha);
+    border-radius: var(--rb-r-sm);
+    background: var(--rb-pagina);
+    color: var(--rb-tinta);
+    font: inherit;
+    resize: vertical;
+  }
+  .rb-resp-form textarea:focus-visible { outline: 2px solid var(--rb-foco); outline-offset: 1px; }
+  .rb-resp-acoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.5rem; }
+  .rb-resp-acoes > * { width: 100%; }
+  .rb-resp-arquivo { position: relative; }
+  .rb-resp-arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .rb-resp-arquivo:focus-within { outline: 2px solid var(--rb-foco); outline-offset: 2px; }
+  .rb-resp-erro { margin: 0; color: var(--rb-vermelho); font-size: var(--rb-fs-sm); }
+  :global(.rb-resp-zoom) { max-width: 96vw; max-height: 96vh; padding: 0.5rem; border: 1px solid var(--rb-linha); background: var(--rb-pagina); }
+  :global(.rb-resp-zoom::backdrop) { background: rgb(0 0 0 / 0.7); }
+  :global(.rb-resp-zoom img) { display: block; max-width: 92vw; max-height: 85vh; margin-top: 0.5rem; }
+  @media print { .rb-resp, :global(.rb-resp-zoom) { display: none !important; } }
+</style>

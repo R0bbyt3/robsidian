@@ -16,6 +16,6 @@ export function mostrarEstado(el: Element | null, estado: EstadoCaixa, titulo: s
 }
 
 /** Marca, entre botões de uma escolha, só o que tem o valor dado em `data-<chave>`. */
-export function marcarEscolha(chave: string, valor: string) {
+export function marcarEscolha(chave: string, valor: string | null) {
   for (const b of document.querySelectorAll<HTMLElement>(`[data-${chave}]`)) b.setAttribute('aria-pressed', String(b.dataset[chave] === valor));
 }

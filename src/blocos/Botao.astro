@@ -8,18 +8,20 @@
  *   <Botao pressionado={false} data-k="bAuto">Girar</Botao>  liga/desliga
  */
 interface Props {
+  /** "submit" dentro de um <form>; o padrão é "button" */
+  type?: 'button' | 'submit';
   forte?: boolean;
   pressionado?: boolean;
   class?: string;
   [atributo: string]: unknown;
 }
-const { forte = false, pressionado, class: classe, ...resto } = Astro.props;
+const { type = 'button', forte = false, pressionado, class: classe, ...resto } = Astro.props;
 ---
 
 <button
-  type="button"
+  type={type}
   class:list={['rb-botao', forte && 'forte', classe]}
-  aria-pressed={pressionado === undefined ? undefined : String(pressionado)}
+  aria-pressed={pressionado === undefined ? undefined : pressionado ? 'true' : 'false'}
   {...resto}><slot /></button>
 
 <style is:global>

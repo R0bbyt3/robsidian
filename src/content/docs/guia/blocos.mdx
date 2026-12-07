@@ -64,8 +64,10 @@ Grade de fórmulas compactas, pensada para imprimir (`Ctrl+P` sai só o conteúd
 
 ## Exercicio, Passo e Resultado
 
+Todo `<Exercicio>` leva um **`id`** único (`<materia>-<tema>-<n>`, só minúsculas, números e hífen). Com ele, quem está logado vê embaixo do exercício o painel **Minha resposta**: marcar como feito, mandar texto e fotos (quantas vezes quiser) e ver o que já mandou. Tudo aparece em [Meus exercícios](/exercicios/). **Nunca mude o id depois de publicado:** as respostas ficam presas a ele. Id repetido quebra o build.
+
 ```mdx
-<Exercicio titulo="Derivada do produto" fonte="Lista 2, ex. 4">
+<Exercicio id="calculo-1-produto-1" titulo="Derivada do produto" fonte="Lista 2, ex. 4">
 
 Derive $f(x) = x^2 \sin x$.
 
@@ -94,7 +96,7 @@ $f'(x) = 2x\sin x + x^2\cos x$
 </Exercicio>
 ```
 
-<Exercicio titulo="Derivada do produto" fonte="Lista 2, ex. 4">
+<Exercicio id="guia-exemplo-1" titulo="Derivada do produto" fonte="Lista 2, ex. 4">
 
 Derive $f(x) = x^2 \sin x$.
 

@@ -154,7 +154,8 @@ Um arquivo por bloco, importáveis em qualquer MDX. Todos têm de funcionar sem 
 | Nível | Bloco | Para quê |
 |---|---|---|
 | genérico | `<Cola>` | Folha de cola (grade densa, CSS de impressão) |
-| genérico | `<Exercicio>` + `<Passo>` + `<Resultado>` | Resolução passo a passo revelável; `Resultado` tem slot `conferir` |
+| genérico | `<Exercicio id>` + `<Passo>` + `<Resultado>` | Resolução passo a passo revelável; `Resultado` tem slot `conferir`. O `id` liga às respostas (feature `exercicios`) |
+| genérico | `<Botoes>` + `<Botao>`, `<CaixaEstado>` | Controles e veredito padrão dos blocos interativos (`estado.ts`: `mostrarEstado`, `marcarEscolha`) |
 | genérico | `<Spoiler>` | Esconde resposta até clicar |
 | genérico | `<Analogia>` | Caixa de analogia (ex.: circuito como água) |
 | genérico | `<Aviso tipo="ideia\|dica\|cai-na-prova\|pegadinha">` | Destaques didáticos |
@@ -190,13 +191,14 @@ features/progresso/
 
 ### Features iniciais (fase 2, prontas)
 
-Rotas: `/api/auth/*` (Better Auth), `GET /api/estado?nota=`, `GET|PUT /api/progresso`, `GET|PUT /api/favoritos`. Página `/conta/` (entrar, sair, favoritas, progresso). Barra "Lendo / Entendi / Revisar · Favoritar" no topo das notas.
+Rotas: `/api/auth/*` (Better Auth), `GET /api/estado?nota=`, `GET|PUT /api/progresso`, `GET|PUT /api/favoritos`, `/api/exercicios/*`. Página `/conta/` (entrar, sair, favoritas, progresso). Barra "Lendo / Entendi / Revisar · Favoritar" no topo das notas.
 
 Economia do plano grátis: quem nunca entrou não faz requisição ao servidor (marca `rb-logado` no localStorage); a sessão fica num cookie assinado por 5 min (`cookieCache`) para poupar o D1.
 
 - **auth** – Better Auth (Google + GitHub). Tabelas padrão do Better Auth (`user`, `session`, `account`, `verification`) + coluna `role` (`admin` | `leitor`). Quem tem e-mail em `ADMIN_EMAILS` vira admin no primeiro login.
-- **progresso** – `progresso(user_id, nota_slug, status, atualizado_em)`; status: `lendo` | `entendi` | `revisar`. Exercício marcado como feito.
+- **progresso** – `progresso(user_id, nota_slug, status, atualizado_em)`; status: `lendo` | `entendi` | `revisar`.
 - **favoritos** – `favorito(user_id, nota_slug, criado_em)`.
+- **exercicios** – respostas por exercício. O exercício **não é cadastrado no banco**: é o `id` do `<Exercicio id="…">` na nota (regras no CLAUDE.md). Tabelas: `exercicio_estado(user_id, exercicio, feito)`, `resposta(id, user_id, exercicio, texto, criado_em)` (várias por exercício) e `resposta_foto(id, resposta_id, user_id, dados)`. Fotos são comprimidas no navegador (JPEG, lado maior ≤ 1600 px, ≤ ~1 MB) e guardadas como data URL no D1: sem R2 por enquanto (exigiria ativar cobrança na Cloudflare e dar permissão ao token), e o servidor só guarda e devolve texto, sem processar. Se o banco crescer, migrar as fotos para o R2. Rotas em `src/features/exercicios/api.ts`; painel em `componentes/MinhaResposta.astro` (dentro do `<Exercicio>`); página `/exercicios/` lista tudo pelo build (`src/lib/exercicios.ts`, que também barra id repetido). Sem login, o painel só convida a entrar.
 
 ### Futuras (cada uma é uma pasta nova)
 
