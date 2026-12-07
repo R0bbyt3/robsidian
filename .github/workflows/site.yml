@@ -31,6 +31,10 @@ jobs:
       - name: Instalar dependências
         run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
 
+      - name: Checar tipos (aviso, ainda não bloqueia)
+        continue-on-error: true
+        run: npx astro check
+
       - name: Build
         run: npm run build
 
