@@ -28,6 +28,8 @@ Se não der para rodar o build no ambiente (sem acesso ao npm), faça push numa 
 ## Como fazer
 **Nota nova:** criar o `.mdx` na matéria certa com frontmatter completo (ver ARQUITETURA §4), usar blocos existentes e adicionar `[[wikilinks]]` / `relacionados` para notas ligadas. O índice da matéria se atualiza sozinho. A `tags` precisa ter o tipo (`teoria`, `cola`, `exercicio`, `simulado` ou `laboratorio`).
 
+**Exercício:** todo `<Exercicio>` leva `id` único no formato `<materia>-<tema>-<n>` (ex.: `calculo-4-laplace-3`; só minúsculas, números e hífen). O `id` é o cadastro: com ele o exercício ganha o painel "Minha resposta" (feito, texto e fotos, várias respostas) e entra em `/exercicios/`. Antes de escolher, veja os ids da matéria (`grep -rn 'Exercicio id=' src/content/docs/<area>/<materia>`) e use o próximo número. **Nunca mudar nem reaproveitar um id publicado** (as respostas ficam presas a ele); tirar o exercício da nota "descadastra" sem apagar as respostas. Id repetido quebra o build.
+
 **MDX:** não indentar conteúdo dentro de tags JSX e deixar linha em branco depois da tag de abertura e antes da de fechamento (senão `$$...$$` e parágrafos não são reconhecidos).
 
 **Matéria nova:** adicionar em `src/lib/estrutura.mjs` e criar `src/content/docs/<area>/<slug>/index.mdx` (copiar de uma matéria existente).

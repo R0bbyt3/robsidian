@@ -1,0 +1,109 @@
+---
+// /exercicios/ — todos os exercícios do site, com o que já fiz e quantas respostas guardei.
+// A lista vem do build (exercícios com id nas notas); o "feito" e as respostas vêm por script, de quem está logado.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { exerciciosDoSite, ordemEMateria } from '../lib/exercicios';
+
+const lista = await exerciciosDoSite();
+const grupos = new Map<string, { nome: string; ordem: number; itens: typeof lista }>();
+for (const ex of lista) {
+  const chave = `${ex.area}/${ex.materia}`;
+  if (!grupos.has(chave)) grupos.set(chave, { ...ordemEMateria(ex.area, ex.materia), itens: [] });
+  grupos.get(chave)!.itens.push(ex);
+}
+const ordenados = [...grupos.values()].sort((a, b) => a.ordem - b.ordem);
+---
+
+<StarlightPage frontmatter={{ title: 'Meus exercícios', description: 'Todos os exercícios do site, o que já fiz e minhas respostas.', tableOfContents: false }}>
+  <div id="rb-exs" data-ids={JSON.stringify(lista.map((e) => e.id))}>
+    <p class="rb-exs-resumo" data-resumo>{lista.length} exercícios no site. <a href="../conta/">Entre</a> para ver o que já fez.</p>
+    <div class="rb-exs-barra" data-barra hidden><span data-barra-cheia></span></div>
+
+    {
+      ordenados.map((g) => (
+        <section>
+          <h2>
+            {g.nome} <span class="rb-exs-conta" data-grupo={g.itens.map((e) => e.id).join(',')} />
+          </h2>
+          <ul class="rb-exs-lista">
+            {g.itens.map((ex) => (
+              <li data-ex={ex.id}>
+                <span class="rb-exs-marca" aria-hidden="true" />
+                <a href={ex.url}>{ex.titulo}</a>
+                <span class="rb-exs-onde">
+                  {ex.tituloNota}
+                  {ex.fonte && ` · ${ex.fonte}`}
+                </span>
+                <span class="rb-exs-info" data-info />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <section data-orfaos hidden>
+      <h2>Fora do site</h2>
+      <p class="rb-exs-onde">Exercícios que saíram das notas ou mudaram de id. As respostas continuam guardadas.</p>
+      <ul class="rb-exs-lista" data-orfaos-lista></ul>
+    </section>
+  </div>
+</StarlightPage>
+
+<script>
+  import { api, usuarioAtual } from '../features/auth/cliente';
+
+  type Item = { feito: boolean; respostas: number; ultima: number | null };
+  const raiz = document.getElementById('rb-exs')!;
+  const ids: string[] = JSON.parse(raiz.dataset.ids || '[]');
+
+  (async () => {
+    if (!(await usuarioAtual())) return;
+    const d = await api<{ itens: Record<string, Item> }>('api/exercicios').catch(() => null);
+    if (!d) return;
+    const feitos = ids.filter((id) => d.itens[id]?.feito).length;
+    raiz.querySelector('[data-resumo]')!.textContent = `${feitos} de ${ids.length} feitos.`;
+    const barra = raiz.querySelector<HTMLElement>('[data-barra]')!;
+    barra.hidden = false;
+    barra.querySelector<HTMLElement>('[data-barra-cheia]')!.style.width = `${ids.length ? (100 * feitos) / ids.length : 0}%`;
+
+    const texto = (i: Item) =>
+      [i.respostas ? `${i.respostas} resposta${i.respostas > 1 ? 's' : ''}` : '', i.ultima ? new Date(i.ultima).toLocaleDateString('pt-BR') : ''].filter(Boolean).join(' · ');
+
+    for (const li of raiz.querySelectorAll<HTMLElement>('[data-ex]')) {
+      const i = d.itens[li.dataset.ex!];
+      if (!i) continue;
+      li.classList.toggle('feito', i.feito);
+      li.querySelector('[data-info]')!.textContent = texto(i);
+    }
+    for (const h of raiz.querySelectorAll<HTMLElement>('[data-grupo]')) {
+      const g = h.dataset.grupo!.split(',');
+      h.textContent = `${g.filter((id) => d.itens[id]?.feito).length}/${g.length}`;
+    }
+    const orfaos = Object.entries(d.itens).filter(([id, i]) => !ids.includes(id) && i.respostas);
+    if (orfaos.length) {
+      raiz.querySelector<HTMLElement>('[data-orfaos]')!.hidden = false;
+      const ul = raiz.querySelector('[data-orfaos-lista]')!;
+      for (const [id, i] of orfaos) {
+        const li = document.createElement('li');
+        li.textContent = `${id} — ${texto(i)}`;
+        ul.append(li);
+      }
+    }
+  })();
+</script>
+
+<style>
+  .rb-exs-barra { height: 0.5rem; border-radius: 999px; background: var(--rb-linha); overflow: hidden; margin: 0.3rem 0 1rem; max-width: var(--rb-medida); }
+  .rb-exs-barra[hidden] { display: none; }
+  .rb-exs-barra span { display: block; height: 100%; background: var(--rb-verde); transition: width 0.4s ease; }
+  .rb-exs-conta { color: var(--rb-suave); font-size: var(--rb-fs-sm); font-weight: var(--rb-peso-normal); }
+  .rb-exs-lista { list-style: none; padding: 0; margin: 0.5rem 0 1.5rem; display: grid; gap: 0.45rem; }
+  .rb-exs-lista li { display: grid; grid-template-columns: 1.2rem 1fr; column-gap: 0.4rem; margin: 0; }
+  .rb-exs-lista li > :not(.rb-exs-marca) { grid-column: 2; }
+  .rb-exs-marca { width: 0.9rem; height: 0.9rem; margin-top: 0.3rem; border: 2px solid var(--rb-linha); border-radius: 50%; }
+  .feito .rb-exs-marca { border-color: var(--rb-verde); background: var(--rb-verde); }
+  .rb-exs-onde, .rb-exs-info { color: var(--rb-suave); font-size: var(--rb-fs-sm); }
+  .rb-exs-info { color: var(--rb-verde); }
+  .rb-exs-info:empty { display: none; }
+</style>
