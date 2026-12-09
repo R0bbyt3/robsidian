@@ -9,10 +9,10 @@
    "n": "Muçarela fatiada (balcão ou pacote de 200 g)",
    "q": 0.5,
    "u": "kg",
-   "pu": 59.9,
-   "onde": "Estimativa com folga: ~R$ 47/kg em atacarejo, R$ 70–90/kg no Pão de Açúcar",
+   "pu": 49.0,
+   "onde": "Preço informado pelo grupo: R$ 49/kg",
    "marca": "Italac, Apolo ou balcão",
-   "st": "estimado",
+   "st": "pesquisado",
    "m": "Pedido: 500 g. Preço conservador pra não faltar dinheiro"
   },
   {
@@ -22,11 +22,24 @@
    "n": "Presunto cozido fatiado",
    "q": 0.5,
    "u": "kg",
-   "pu": 32.9,
-   "onde": "Estimativa com folga: Perdigão R$ 25,98/kg no Guanabara (oferta até 11/12), fora da oferta costuma ser mais",
+   "pu": 32.0,
+   "onde": "Preço informado pelo grupo: R$ 32/kg",
    "marca": "Perdigão",
-   "st": "estimado",
+   "st": "pesquisado",
    "m": "Pedido: 500 g. Preço conservador pra não faltar dinheiro"
+  },
+  {
+   "id": "ovos",
+   "g": "Café da manhã",
+   "cat": "Ovos",
+   "n": "Ovos (bandeja com 30)",
+   "q": 1,
+   "u": "bandeja",
+   "pu": 22.0,
+   "onde": "Preço informado pelo grupo",
+   "marca": "qualquer",
+   "st": "pesquisado",
+   "m": "Pedido: 30 ovos pro café"
   },
   {
    "id": "requeij-o-cremoso-200-g",
@@ -176,13 +189,13 @@
    "g": "Churrasco",
    "cat": "Carne",
    "n": "Picanha bovina",
-   "q": 3.8,
+   "q": 3.6,
    "u": "kg",
    "pu": 79.98,
    "onde": "Guanabara (site, ofertas até 11/12/2026)",
    "marca": "Friboi Maturatta (peça a vácuo)",
    "st": "pesquisado",
-   "m": "Pedido do grupo: ~345 g/pessoa, a estrela do churrasco"
+   "m": "Pedido do grupo: ~330 g/pessoa, a estrela do churrasco"
   },
   {
    "id": "cora-o-da-alcatra",
