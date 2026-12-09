@@ -205,9 +205,10 @@
         for (const [n, { dados }] of Object.entries(todos)) {
           if (dados.pizza) votos[dados.pizza].push(n);
           if (dados.aguaComGas) agua[dados.aguaComGas].push(n);
-          if (dados.semRefriNormal) semNormal.push(n);
-          if (dados.semRefriZero) semZero.push(n);
+          // quem não bebe nenhum entra só em "nenhum", não repete em normal/zero
           if (dados.semRefriNormal && dados.semRefriZero) semNenhum.push(n);
+          else if (dados.semRefriNormal) semNormal.push(n);
+          else if (dados.semRefriZero) semZero.push(n);
           if (dados.restricoes?.trim()) restr.push([n, dados.restricoes.trim()]);
         }
         const totalVotos = votos.fubango.length + votos.pizza.length + votos.tanto.length;
@@ -236,8 +237,8 @@
               'ol',
               { class: 'rank' },
               linhaQtd('Não bebe refrigerante nenhum', semNenhum, responderam.length, 'nao'),
-              linhaQtd('Não bebe refri normal', semNormal, responderam.length, 'nao'),
-              linhaQtd('Não bebe refri zero', semZero, responderam.length, 'nao'),
+              linhaQtd('Só não bebe refri normal', semNormal, responderam.length, 'nao'),
+              linhaQtd('Só não bebe refri zero', semZero, responderam.length, 'nao'),
               linhaQtd('Água com gás: gosta muito', agua.muito, responderam.length),
               linhaQtd('Água com gás: toma', agua.tomo, responderam.length),
               linhaQtd('Água com gás: não toma', agua.nao, responderam.length, 'nao'),
