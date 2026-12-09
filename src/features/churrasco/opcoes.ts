@@ -224,8 +224,11 @@ export type Dados = {
   fim?: boolean;
 };
 
-/** Listas que ganham tela de favoritos no fim (se a pessoa come pelo menos 2 itens). */
-export const LISTAS_FAVORITOS = ['cafe', 'carnes', 'acomp', 'sobremesas', 'bolo', 'sorvete', 'fubango', 'sucos', 'refri', 'refri-zero', 'outras'];
+/** Listas que ganham tela de favoritos no fim (se a pessoa come pelo menos 2 itens). Sempre itens específicos, nunca os grupos gerais do café. */
+export const LISTAS_FAVORITOS = [
+  'cafe-paes', 'cafe-recheios', 'cafe-doces', 'cafe-frutas', 'cafe-iogurte', 'cafe-quentes', 'cafe-biscoitos',
+  'carnes', 'acomp', 'sobremesas', 'bolo', 'sorvete', 'fubango', 'sucos', 'refri', 'refri-zero', 'outras',
+];
 
 /** Confere e limpa o que veio do navegador: só ids conhecidos; favoritos só entre o que come, no máximo 3. */
 export function limpar(bruto: unknown): Dados | null {
