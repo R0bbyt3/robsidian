@@ -1,4 +1,5 @@
-// Página provisória /churrasco: quem vai, as etapas da viagem e as listas de opções.
+// ⚠️ PROVISÓRIO — NÃO SERÁ MANTIDO (ver LEIA-ME.md nesta pasta).
+// Página /churrasco: quem vai, as etapas da viagem e as listas de opções.
 // Tudo é comprado pronto (nada é cozinhado além da churrasqueira e do jantar fubango): itens caros ou
 // trabalhosos ficaram de fora (picanha, costela, sobremesas individuais, coisas que precisam ser preparadas).
 // Preços: aproximados, de supermercado, pesquisados em dez/2026. Só para dar noção.
@@ -192,7 +193,6 @@ export const SECOES = [
   { id: 'churrasco', titulo: 'Churrasco', listas: ['carnes', 'acomp', 'sobremesas'] },
   { id: 'fubango', titulo: 'Comida fubango', listas: ['fubango'] },
   { id: 'bebidas', titulo: 'Bebidas', listas: ['sucos', 'refri', 'refri-zero', 'outras'] },
-  { id: 'resultado', titulo: 'Resultado', listas: [] },
 ] as const;
 
 /** A viagem, na ordem. Etapas que apontam para a mesma seção usam as mesmas escolhas. */
