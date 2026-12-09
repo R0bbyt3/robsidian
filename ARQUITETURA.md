@@ -202,7 +202,7 @@ Economia do plano grátis: quem nunca entrou não faz requisição ao servidor (
 
 ### Provisórias
 
-- **churrasco** (`/churrasco`, PROVISÓRIA): escolhas de comida de uma viagem com amigos. Página fora do Starlight e do design system, sem link no site, `noindex` e fora da busca. **Sem login por decisão do Robbie** (grupo fechado; a pessoa só escolhe o nome numa lista): é a única rota que não chama `usuarioDo`; aceita só os nomes e ids de opção de `src/features/churrasco/opcoes.ts`. Tabela `churrasco(pessoa, dados JSON)`. Para remover: migração com `DROP TABLE churrasco`, apagar `src/features/churrasco/`, `src/pages/churrasco.astro`, `src/pages/api/churrasco.ts` e a linha em `src/db/schema.ts`.
+- **churrasco** (`/churrasco/` e `/churrasco/dashboard/`) — ⚠️ **PROVISÓRIA, NÃO SERÁ MANTIDA.** Escolhas de comida de uma viagem com amigos; não faz parte do robsidian, só usa a mesma hospedagem e o mesmo D1. Fora do Starlight e do design system, sem link no site, `noindex`, fora da busca. **Sem login por decisão do Robbie** (única rota que não chama `usuarioDo`; aceita só os nomes e ids de `opcoes.ts`). Banco separado no código: a tabela `churrasco` não entra em `src/db/schema.ts` e a feature usa a própria conexão (`banco.ts`). Tudo, inclusive como remover, em `src/features/churrasco/LEIA-ME.md`.
 
 ### Futuras (cada uma é uma pasta nova)
 

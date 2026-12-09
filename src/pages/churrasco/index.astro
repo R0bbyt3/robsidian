@@ -1,8 +1,9 @@
 ---
-// PROVISÓRIO: /churrasco — escolhas de comida da viagem. Sem link em lugar nenhum do site, fora da busca e do Google.
+// ⚠️ PROVISÓRIO — NÃO SERÁ MANTIDO. Sai do site depois da viagem (como remover: src/features/churrasco/LEIA-ME.md).
+// /churrasco — escolhas de comida da viagem. Sem link em lugar nenhum do site, fora da busca e do Google.
 // Desacoplada do robsidian de propósito: não usa Starlight nem os tokens do site, só a hospedagem e o banco.
 // Dados e listas: src/features/churrasco/opcoes.ts. Rotas: /api/churrasco.
-import { ETAPAS, PESSOAS } from '../features/churrasco/opcoes';
+import { ETAPAS, PESSOAS } from '../../features/churrasco/opcoes';
 ---
 
 <!doctype html>
@@ -56,7 +57,7 @@ import { ETAPAS, PESSOAS } from '../features/churrasco/opcoes';
         </ol>
         <div class="extras">
           <button type="button" class="aba" data-secao="bebidas">🥤 Bebidas <small>(viagem toda)</small> <span class="etapa-ok" aria-hidden="true">✓</span></button>
-          <button type="button" class="aba" data-secao="resultado">📊 Resultado</button>
+          <a class="aba" href="/churrasco/dashboard/">📊 Ver resultados</a>
         </div>
       </nav>
 
@@ -76,7 +77,7 @@ import { ETAPAS, PESSOAS } from '../features/churrasco/opcoes';
     <div class="aviso" id="aviso" role="alert" hidden></div>
 
     <script>
-      import { ETAPAS, LISTAS, MAX_FAVORITOS, SECOES, type Dados, type Escolha, type Lista } from '../features/churrasco/opcoes';
+      import { ETAPAS, LISTAS, MAX_FAVORITOS, SECOES, type Dados, type Escolha, type Lista } from '../../features/churrasco/opcoes';
 
       type Todos = Record<string, { dados: Dados; atualizadoEm: number }>;
       const CHAVE = 'churrasco-pessoa';
@@ -304,95 +305,6 @@ import { ETAPAS, PESSOAS } from '../features/churrasco/opcoes';
         return frag;
       }
 
-      /* ---------- resultado ---------- */
-      function ranking(lista: Lista) {
-        const pontos = new Map<string, { p: number; favs: string[]; nao: string[] }>(lista.itens.map((x) => [x.id, { p: 0, favs: [], nao: [] }]));
-        for (const [nome, { dados }] of Object.entries(todos)) {
-          const e = dados.escolhas?.[lista.id];
-          if (!e) continue;
-          for (const f of e.fav) {
-            const r = pontos.get(f);
-            if (r) {
-              r.p += 1 / e.fav.length;
-              r.favs.push(nome);
-            }
-          }
-          for (const n of e.nao) pontos.get(n)?.nao.push(nome);
-        }
-        const max = Math.max(1, ...[...pontos.values()].map((x) => x.p));
-        const linhas = lista.itens.map((x) => ({ it: x, ...pontos.get(x.id)! })).sort((a, b) => b.p - a.p || a.nao.length - b.nao.length);
-        const card = h('div', { class: 'cartao lista' }, h('h3', {}, lista.titulo));
-        const ol = h('ol', { class: 'rank' });
-        for (const l of linhas) {
-          const barraPts = h('span', { class: 'rank-barra' });
-          barraPts.style.setProperty('--w', `${(100 * l.p) / max}%`);
-          ol.append(
-            h(
-              'li',
-              {},
-              h('span', { class: 'rank-nome' }, l.it.nome),
-              h('span', { class: 'rank-pts' }, l.p ? l.p.toFixed(1).replace('.', ',') : '0'),
-              barraPts,
-              l.favs.length ? h('span', { class: 'rank-quem' }, `★ ${l.favs.join(', ')}`) : null,
-              l.nao.length ? h('span', { class: 'rank-nao' }, `✕ não consome: ${l.nao.join(', ')}`) : null,
-            ),
-          );
-        }
-        card.append(ol);
-        return card;
-      }
-
-      function telaResultado() {
-        const frag = document.createDocumentFragment();
-        frag.append(h('div', { class: 'tela-cab' }, h('h2', {}, 'Resultado'), h('p', { class: 'vale' }, 'Pontos = soma dos votos (cada pessoa tem 1 voto por lista, dividido entre os favoritos).')));
-        const nomes = Object.keys(todos);
-        const quem = h('div', { class: 'cartao' }, h('h3', {}, `Quem já respondeu (${nomes.length}/${sel.options.length - 1})`));
-        const ul = h('ul', { class: 'quem-lista' });
-        for (const o of [...sel.options].slice(1)) {
-          const t = todos[o.value];
-          const feitas = t ? SECOES.filter((s) => s.listas.length > 0 && temAlgo(s.listas, t.dados)).map((s) => s.titulo) : [];
-          ul.append(h('li', { class: t ? 'sim' : 'nao' }, h('b', {}, o.value), ' ', feitas.length ? feitas.join(' · ') : 'ainda não'));
-        }
-        quem.append(ul);
-        frag.append(quem);
-
-        const votos = { fubango: [] as string[], pizza: [] as string[] };
-        const agua = { muito: [] as string[], tomo: [] as string[], nao: [] as string[] };
-        const semNormal: string[] = [];
-        const semZero: string[] = [];
-        const restr: [string, string][] = [];
-        for (const [n, { dados }] of Object.entries(todos)) {
-          if (dados.pizza) votos[dados.pizza].push(n);
-          if (dados.aguaComGas) agua[dados.aguaComGas].push(n);
-          if (dados.semRefri || dados.semRefriNormal) semNormal.push(n);
-          if (dados.semRefri || dados.semRefriZero) semZero.push(n);
-          if (dados.restricoes?.trim()) restr.push([n, dados.restricoes.trim()]);
-        }
-        const linha = (rot: string, ns: string[]) => h('li', {}, h('b', {}, `${rot}: ${ns.length}`), ns.length ? ` (${ns.join(', ')})` : '');
-        frag.append(
-          h('div', { class: 'cartao' }, h('h3', {}, 'Sábado à noite'), h('ul', { class: 'simples' }, linha('Churrasco + fubango', votos.fubango), linha('Churrasco menor + pizza', votos.pizza))),
-          h(
-            'div',
-            { class: 'cartao' },
-            h('h3', {}, 'Refrigerante e água com gás'),
-            h('ul', { class: 'simples' }, linha('Não bebe refri normal', semNormal), linha('Não bebe refri zero', semZero), linha('Água com gás: gosta muito', agua.muito), linha('Água com gás: toma', agua.tomo), linha('Água com gás: não toma', agua.nao)),
-          ),
-        );
-        if (restr.length) frag.append(h('div', { class: 'cartao' }, h('h3', {}, 'Restrições e alergias'), h('ul', { class: 'simples' }, ...restr.map(([n, t]) => h('li', {}, h('b', {}, n), `: ${t}`)))));
-
-        const grupos: [string, string[]][] = [
-          ['Café e lanche', ['cafe', ...LISTAS.cafe.itens.map((x) => x.detalhe!)]],
-          ['Churrasco', ['carnes', 'acomp', 'sobremesas', 'bolo', 'sorvete']],
-          ['Comida fubango', ['fubango']],
-          ['Bebidas', ['sucos', 'refri', 'refri-zero', 'outras']],
-        ];
-        for (const [titulo, listas] of grupos) {
-          frag.append(h('h2', { class: 'grupo' }, titulo));
-          for (const l of listas) frag.append(ranking(LISTAS[l]));
-        }
-        return frag;
-      }
-
       /* ---------- navegação ---------- */
       function pintarEtapas() {
         for (const b of document.querySelectorAll<HTMLElement>('[data-secao]')) {
@@ -409,7 +321,6 @@ import { ETAPAS, PESSOAS } from '../features/churrasco/opcoes';
         tela.replaceChildren();
         if (secao === 'bebidas') tela.append(telaBebidas());
         else if (secao === 'fubango') tela.append(telaFubango());
-        else if (secao === 'resultado') tela.append(telaResultado());
         else {
           const s = SECOES.find((x) => x.id === secao)!;
           tela.append(cabecalho(s.id, s.titulo));
@@ -419,17 +330,13 @@ import { ETAPAS, PESSOAS } from '../features/churrasco/opcoes';
         window.scrollTo(0, y);
       }
 
-      async function irPara(s: string) {
+      function irPara(s: string) {
         secao = s;
-        if (s === 'resultado') {
-          await salvar();
-          await carregar().catch(() => null);
-        }
         desenhar();
         $('.viagem').scrollIntoView({ block: 'start', behavior: 'smooth' });
       }
 
-      for (const b of document.querySelectorAll<HTMLElement>('[data-secao]')) b.addEventListener('click', () => irPara(b.dataset.secao!));
+      for (const b of document.querySelectorAll<HTMLElement>('button[data-secao]')) b.addEventListener('click', () => irPara(b.dataset.secao!));
 
       /* ---------- pessoa ---------- */
       function entrar(nome: string) {
@@ -595,6 +502,7 @@ import { ETAPAS, PESSOAS } from '../features/churrasco/opcoes';
       .etapa.atual .etapa-dia { border-color: var(--brasa); background: var(--brasa); color: #fff; }
       .etapa.atual .etapa-nome { color: var(--brasa); }
       .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.4rem; }
+      a.aba { display: grid; place-items: center; text-decoration: none; color: inherit; }
       .aba {
         min-height: 2.75rem;
         padding: 0.3rem 0.6rem;
@@ -610,7 +518,6 @@ import { ETAPAS, PESSOAS } from '../features/churrasco/opcoes';
       .tela-cab { margin: 1.2rem 0 0.6rem; }
       .tela-cab h2 { margin: 0; font-size: 1.4rem; }
       .vale { margin: 0.2rem 0 0; color: var(--brasa); font-weight: 600; font-size: 0.95rem; }
-      h2.grupo { margin: 1.6rem 0 0.4rem; font-size: 1.2rem; }
 
       .cartao { margin: 0.8rem 0; padding: 0.9rem 1rem; border: 1px solid var(--linha); border-radius: var(--r); background: var(--cartao); }
       .cartao h3, .cartao h4 { margin: 0; font-size: 1.1rem; }
@@ -670,19 +577,6 @@ import { ETAPAS, PESSOAS } from '../features/churrasco/opcoes';
       .restricoes small { color: var(--suave); }
       textarea { width: 100%; padding: 0.6rem; border: 1px solid var(--linha); border-radius: 10px; background: var(--fundo); resize: vertical; }
 
-      .rank { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
-      .rank li { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.6rem; }
-      .rank-nome { font-weight: 600; }
-      .rank-pts { font-weight: 800; color: var(--brasa); font-variant-numeric: tabular-nums; }
-      .rank-barra { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--linha); position: relative; overflow: hidden; }
-      .rank-barra::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--brasa); border-radius: inherit; }
-      .rank-quem, .rank-nao { grid-column: 1 / -1; font-size: 0.85rem; color: var(--suave); }
-      .rank-nao { color: var(--nao); }
-      .simples { margin: 0.5rem 0 0; padding-left: 1.1rem; }
-      .quem-lista { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; font-size: 0.92rem; }
-      .quem-lista .sim::before { content: '✓ '; color: var(--ok); font-weight: 900; }
-      .quem-lista .nao { color: var(--suave); }
-      .quem-lista .nao::before { content: '○ '; }
 
       .barra {
         position: fixed;

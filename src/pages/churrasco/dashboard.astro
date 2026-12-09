@@ -1,0 +1,256 @@
+---
+// ⚠️ PROVISÓRIO — NÃO SERÁ MANTIDO (ver src/features/churrasco/LEIA-ME.md).
+// /churrasco/dashboard — resultados de todo mundo, de um jeito simples. Página estática; os dados vêm de /api/churrasco.
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#1c1917" />
+    <title>Viagem · resultados</title>
+  </head>
+  <body data-pagefind-ignore="all">
+    <header class="topo">
+      <div>
+        <h1>📊 Resultados da viagem</h1>
+        <p class="sub"><span id="quando">Carregando…</span> · <a href="/churrasco/">← marcar minhas escolhas</a></p>
+      </div>
+      <button type="button" id="atualizar" class="btn">Atualizar</button>
+    </header>
+
+    <main id="painel">
+      <section class="resumo" id="resumo"></section>
+      <nav class="pular" id="pular" aria-label="Ir para"></nav>
+      <div id="grupos"></div>
+    </main>
+
+    <script>
+      import { LISTAS, PESSOAS, type Dados, type Lista } from '../../features/churrasco/opcoes';
+
+      type Todos = Record<string, { dados: Dados; atualizadoEm: number }>;
+      const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+      const h = (tag: string, attrs: Record<string, string> = {}, ...filhos: (Node | string | null | false | undefined)[]) => {
+        const el = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        for (const f of filhos) if (f) el.append(f);
+        return el;
+      };
+      const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','));
+
+      const GRUPOS: [string, string, string[]][] = [
+        ['cafe', '☕ Café e lanche', ['cafe', ...LISTAS.cafe.itens.map((x) => x.detalhe!)]],
+        ['churrasco', '🔥 Churrasco', ['carnes', 'acomp', 'sobremesas', 'bolo', 'sorvete']],
+        ['fubango', '🍝 Comida fubango', ['fubango']],
+        ['bebidas', '🥤 Bebidas', ['sucos', 'refri', 'refri-zero', 'outras']],
+      ];
+
+      async function carregar() {
+        $('#quando').textContent = 'Carregando…';
+        try {
+          const r = await fetch('/api/churrasco', { cache: 'no-store' });
+          if (!r.ok) throw new Error(String(r.status));
+          desenhar((await r.json()).pessoas ?? {});
+          $('#quando').textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+        } catch {
+          $('#quando').textContent = 'Não deu para carregar. Toque em Atualizar.';
+        }
+      }
+
+      function barra(frac: number, cls = '') {
+        const b = h('span', { class: `barra ${cls}` });
+        b.style.setProperty('--w', `${Math.round(100 * Math.max(0, Math.min(1, frac)))}%`);
+        return b;
+      }
+
+      function cartaoLista(l: Lista, todos: Todos) {
+        const st = new Map(l.itens.map((x) => [x.id, { p: 0, favs: [] as string[], nao: [] as string[] }]));
+        let votaram = 0;
+        for (const [nome, { dados }] of Object.entries(todos)) {
+          const e = dados.escolhas?.[l.id];
+          if (!e) continue;
+          if (e.fav.length) votaram++;
+          for (const f of e.fav) {
+            const r = st.get(f);
+            if (r) {
+              r.p += 1 / e.fav.length;
+              r.favs.push(nome);
+            }
+          }
+          for (const n of e.nao) st.get(n)?.nao.push(nome);
+        }
+        const linhas = l.itens.map((it) => ({ it, ...st.get(it.id)! })).sort((a, b) => b.p - a.p || a.nao.length - b.nao.length);
+        const max = Math.max(1, ...linhas.map((x) => x.p));
+        const comVoto = linhas.filter((x) => x.p > 0 || x.nao.length);
+        const semNada = linhas.filter((x) => x.p === 0 && !x.nao.length);
+
+        const card = h('article', { class: 'cartao' }, h('header', {}, h('h3', {}, l.titulo), h('span', { class: 'meta' }, `${votaram} ${votaram === 1 ? 'pessoa votou' : 'pessoas votaram'}`)));
+        if (!comVoto.length) {
+          card.append(h('p', { class: 'vazio' }, 'Ninguém marcou nada ainda.'));
+          return card;
+        }
+        const ol = h('ol', { class: 'rank' });
+        comVoto.forEach((x, i) => {
+          ol.append(
+            h(
+              'li',
+              { class: i === 0 && x.p > 0 ? 'top' : '' },
+              h('span', { class: 'nome' }, x.it.nome),
+              h('span', { class: 'pts', title: 'Soma dos votos' }, x.p ? num(x.p) : ''),
+              barra(x.p / max),
+              x.favs.length ? h('span', { class: 'quem fav' }, `★ ${x.favs.join(', ')}`) : null,
+              x.nao.length ? h('span', { class: 'quem nao' }, `✕ ${x.nao.join(', ')}`) : null,
+            ),
+          );
+        });
+        card.append(ol);
+        if (semNada.length) card.append(h('p', { class: 'resto' }, `Sem votos: ${semNada.map((x) => x.it.nome).join(', ')}`));
+        return card;
+      }
+
+      function desenhar(todos: Todos) {
+        const nomes = PESSOAS as readonly string[];
+        const responderam = nomes.filter((n) => todos[n]);
+
+        // ---- resumo ----
+        const votos = { fubango: [] as string[], pizza: [] as string[] };
+        const agua = { muito: [] as string[], tomo: [] as string[], nao: [] as string[] };
+        const semNormal: string[] = [];
+        const semZero: string[] = [];
+        const restr: [string, string][] = [];
+        for (const [n, { dados }] of Object.entries(todos)) {
+          if (dados.pizza) votos[dados.pizza].push(n);
+          if (dados.aguaComGas) agua[dados.aguaComGas].push(n);
+          if (dados.semRefri || dados.semRefriNormal) semNormal.push(n);
+          if (dados.semRefri || dados.semRefriZero) semZero.push(n);
+          if (dados.restricoes?.trim()) restr.push([n, dados.restricoes.trim()]);
+        }
+        const totalVotos = votos.fubango.length + votos.pizza.length;
+        const linhaQtd = (rot: string, ns: string[], total: number, cls = '') =>
+          h('li', {}, h('span', { class: 'nome' }, rot), h('span', { class: 'pts' }, String(ns.length)), barra(total ? ns.length / total : 0, cls), ns.length ? h('span', { class: 'quem' }, ns.join(', ')) : null);
+
+        $('#resumo').replaceChildren(
+          h(
+            'article',
+            { class: 'cartao' },
+            h('header', {}, h('h3', {}, 'Quem já respondeu'), h('span', { class: 'meta grande' }, `${responderam.length}/${nomes.length}`)),
+            h('ul', { class: 'pessoas' }, ...nomes.map((n) => h('li', { class: todos[n] ? 'sim' : 'nao' }, todos[n] ? '✓ ' : '○ ', n))),
+          ),
+          h(
+            'article',
+            { class: 'cartao' },
+            h('header', {}, h('h3', {}, 'Sábado à noite'), h('span', { class: 'meta' }, `${totalVotos} votos`)),
+            h('ol', { class: 'rank' }, linhaQtd('Churrasco + jantar fubango', votos.fubango, totalVotos), linhaQtd('Churrasco menor + pizza', votos.pizza, totalVotos, 'outra')),
+          ),
+          h(
+            'article',
+            { class: 'cartao' },
+            h('header', {}, h('h3', {}, 'Refri e água com gás')),
+            h(
+              'ol',
+              { class: 'rank' },
+              linhaQtd('Não bebe refri normal', semNormal, responderam.length, 'nao'),
+              linhaQtd('Não bebe refri zero', semZero, responderam.length, 'nao'),
+              linhaQtd('Água com gás: gosta muito', agua.muito, responderam.length),
+              linhaQtd('Água com gás: toma', agua.tomo, responderam.length),
+              linhaQtd('Água com gás: não toma', agua.nao, responderam.length, 'nao'),
+            ),
+          ),
+          h(
+            'article',
+            { class: 'cartao' },
+            h('header', {}, h('h3', {}, '⚠️ Restrições e alergias')),
+            restr.length ? h('ul', { class: 'restr' }, ...restr.map(([n, t]) => h('li', {}, h('b', {}, n), ` ${t}`))) : h('p', { class: 'vazio' }, 'Ninguém informou.'),
+          ),
+        );
+
+        // ---- grupos ----
+        $('#pular').replaceChildren(...GRUPOS.map(([id, titulo]) => h('a', { href: `#g-${id}` }, titulo)));
+        $('#grupos').replaceChildren(
+          ...GRUPOS.map(([id, titulo, listas]) => h('section', { class: 'grupo', id: `g-${id}` }, h('h2', {}, titulo), h('div', { class: 'grade' }, ...listas.map((l) => cartaoLista(LISTAS[l], todos))))),
+        );
+      }
+
+      $('#atualizar').addEventListener('click', carregar);
+      carregar();
+      setInterval(() => document.visibilityState === 'visible' && carregar(), 60_000);
+    </script>
+
+    <style is:global>
+      :root {
+        color-scheme: light dark;
+        --fundo: #faf7f2;
+        --cartao: #ffffff;
+        --tinta: #1c1917;
+        --suave: #6b625b;
+        --linha: #e7ded3;
+        --brasa: #e8590c;
+        --fav: #b98500;
+        --nao: #d6336c;
+        --ok: #2f9e44;
+        --azul: #1c7ed6;
+        --r: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fundo: #1c1917;
+          --cartao: #292524;
+          --tinta: #f5f0ea;
+          --suave: #b8ada3;
+          --linha: #3f3a36;
+          --brasa: #ff8a3d;
+          --fav: #ffcc33;
+          --nao: #ff6b9a;
+          --ok: #69db7c;
+          --azul: #74c0fc;
+        }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      a { color: var(--brasa); }
+      .topo, main { max-width: 80rem; margin: 0 auto; padding: 0 1rem; }
+      .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; padding-top: 1rem; }
+      h1 { margin: 0; font-size: 1.4rem; }
+      .sub { margin: 0.2rem 0 0; color: var(--suave); font-size: 0.92rem; }
+      .btn { min-height: 2.75rem; padding: 0 1.2rem; border: 0; border-radius: var(--r); background: var(--brasa); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+      .btn:focus-visible, a:focus-visible { outline: 3px solid var(--brasa); outline-offset: 2px; }
+
+      .resumo, .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.8rem; align-items: start; }
+      .resumo { margin-top: 1rem; }
+      .pular { position: sticky; top: 0; z-index: 5; display: flex; gap: 0.5rem; margin: 1.2rem -1rem 0; padding: 0.6rem 1rem; overflow-x: auto; background: var(--fundo); border-bottom: 1px solid var(--linha); }
+      .pular a { flex: none; padding: 0.4rem 0.8rem; border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); color: var(--tinta); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+      .grupo { scroll-margin-top: 3.5rem; }
+      .grupo h2 { margin: 1.6rem 0 0.6rem; font-size: 1.3rem; }
+
+      .cartao { padding: 0.9rem 1rem; border: 1px solid var(--linha); border-radius: var(--r); background: var(--cartao); }
+      .cartao header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+      .cartao h3 { margin: 0; font-size: 1.05rem; }
+      .meta { color: var(--suave); font-size: 0.85rem; white-space: nowrap; }
+      .meta.grande { color: var(--brasa); font-size: 1.3rem; font-weight: 800; }
+      .vazio, .resto { margin: 0.6rem 0 0; color: var(--suave); font-size: 0.88rem; }
+
+      .rank { margin: 0.7rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
+      .rank li { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.6rem; }
+      .rank .nome { font-weight: 600; }
+      .rank .top .nome::before { content: '🏆 '; }
+      .rank .pts { font-weight: 800; color: var(--brasa); font-variant-numeric: tabular-nums; }
+      .barra { grid-column: 1 / -1; position: relative; height: 7px; border-radius: 999px; background: var(--linha); overflow: hidden; }
+      .barra::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: var(--brasa); }
+      .barra.outra::after { background: var(--azul); }
+      .barra.nao::after { background: var(--nao); }
+      .quem { grid-column: 1 / -1; font-size: 0.84rem; color: var(--suave); }
+      .quem.fav { color: var(--fav); }
+      .quem.nao { color: var(--nao); }
+
+      .pessoas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0 0; padding: 0; list-style: none; }
+      .pessoas li { padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.9rem; font-weight: 600; }
+      .pessoas .sim { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+      .pessoas .nao { background: var(--linha); color: var(--suave); }
+      .restr { margin: 0.6rem 0 0; padding-left: 1.1rem; }
+      .restr li { margin: 0.25rem 0; }
+      main { padding-bottom: 3rem; }
+    </style>
+  </body>
+</html>

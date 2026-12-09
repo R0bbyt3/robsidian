@@ -1,4 +1,5 @@
-import type { Banco } from '../../db';
+// ⚠️ PROVISÓRIO — NÃO SERÁ MANTIDO (ver LEIA-ME.md nesta pasta).
+import type { BancoDoChurrasco as Banco } from './banco';
 import { churrasco } from './schema';
 import type { Dados } from './opcoes';
 
