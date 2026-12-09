@@ -200,6 +200,10 @@ Economia do plano grátis: quem nunca entrou não faz requisição ao servidor (
 - **favoritos** – `favorito(user_id, nota_slug, criado_em)`.
 - **exercicios** – respostas por exercício. O exercício **não é cadastrado no banco**: é o `id` do `<Exercicio id="…">` na nota (regras no CLAUDE.md). Tabelas: `exercicio_estado(user_id, exercicio, feito)`, `resposta(id, user_id, exercicio, texto, criado_em)` (várias por exercício) e `resposta_foto(id, resposta_id, user_id, dados)`. Fotos são comprimidas no navegador (JPEG, lado maior ≤ 1600 px, ≤ ~1 MB) e guardadas como data URL no D1: sem R2 por enquanto (exigiria ativar cobrança na Cloudflare e dar permissão ao token), e o servidor só guarda e devolve texto, sem processar. Se o banco crescer, migrar as fotos para o R2. Rotas em `src/features/exercicios/api.ts`; painel em `componentes/MinhaResposta.astro` (dentro do `<Exercicio>`); página `/exercicios/` lista tudo pelo build (`src/lib/exercicios.ts`, que também barra id repetido). Sem login, o painel só convida a entrar.
 
+### Provisórias
+
+- **churrasco** (`/churrasco`, PROVISÓRIA): escolhas de comida de uma viagem com amigos. Página fora do Starlight e do design system, sem link no site, `noindex` e fora da busca. **Sem login por decisão do Robbie** (grupo fechado; a pessoa só escolhe o nome numa lista): é a única rota que não chama `usuarioDo`; aceita só os nomes e ids de opção de `src/features/churrasco/opcoes.ts`. Tabela `churrasco(pessoa, dados JSON)`. Para remover: migração com `DROP TABLE churrasco`, apagar `src/features/churrasco/`, `src/pages/churrasco.astro`, `src/pages/api/churrasco.ts` e a linha em `src/db/schema.ts`.
+
 ### Futuras (cada uma é uma pasta nova)
 
 - **comentarios** – comentários por nota.
