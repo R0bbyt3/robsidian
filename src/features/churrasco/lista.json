@@ -189,13 +189,13 @@
    "g": "Churrasco",
    "cat": "Carne",
    "n": "Picanha bovina",
-   "q": 3.6,
+   "q": 3.8,
    "u": "kg",
    "pu": 79.98,
    "onde": "Guanabara (site, ofertas até 11/12/2026)",
    "marca": "Friboi Maturatta (peça a vácuo)",
    "st": "pesquisado",
-   "m": "Pedido do grupo: ~330 g/pessoa, a estrela do churrasco"
+   "m": "Pedido do grupo: ~345 g/pessoa, a estrela do churrasco"
   },
   {
    "id": "cora-o-da-alcatra",
@@ -508,19 +508,6 @@
    "marca": "Matte Leão",
    "st": "pesquisado",
    "m": "Mate ★4,50 pts, 8 bebem"
-  },
-  {
-   "id": "-gua-com-g-s-1-5-l",
-   "g": "Bebidas normais",
-   "cat": "Água",
-   "n": "Água com gás 1,5 L",
-   "q": 4.0,
-   "u": "garrafa",
-   "pu": 3.99,
-   "onde": "Preço médio de mercado",
-   "marca": "Minalba / Crystal",
-   "st": "estimado",
-   "m": "3 tomam muito e 4 tomam às vezes"
   },
   {
    "id": "cerveja-lata-350",
