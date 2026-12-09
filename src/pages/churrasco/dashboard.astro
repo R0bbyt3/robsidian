@@ -113,8 +113,8 @@
           pilha(x.sim.length, x.nao.length, total),
           h(
             'span',
-            { class: 'legenda empilhada' },
-            h('span', { class: 'l-sim' }, `✓ ${x.sim.length} ${x.sim.length === 1 ? 'come' : 'comem'}${x.sim.length ? `: ${x.sim.join(', ')}` : ''}`),
+            { class: 'legenda' },
+            h('span', x.sim.length ? { class: 'l-sim dica', tabindex: '0', 'data-nomes': x.sim.join(', '), 'aria-label': `${x.sim.length} comem: ${x.sim.join(', ')}` } : { class: 'l-sim' }, `✓ ${x.sim.length} ${x.sim.length === 1 ? 'come' : 'comem'}`),
             x.nao.length ? h('span', { class: 'l-nao' }, `✕ ${x.nao.length} não: ${x.nao.join(', ')}`) : null,
           ),
           x.favs.length ? h('span', { class: 'l-fav' }, `★ ${x.favs.join(', ')}`) : null,
@@ -323,7 +323,25 @@
       .p-nao { background: var(--nao); }
       .legenda { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.1rem 0.8rem; font-size: 0.84rem; }
       .l-sim { color: var(--ok); font-weight: 700; }
-      .legenda.empilhada { flex-direction: column; gap: 0.05rem; }
+      /* nomes de quem come: aparecem ao passar o mouse (ou tocar, no celular) */
+      .dica { position: relative; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; outline: none; }
+      .dica:hover::after, .dica:focus::after {
+        content: attr(data-nomes);
+        position: absolute;
+        left: 0;
+        top: calc(100% + 0.3rem);
+        z-index: 20;
+        width: max-content;
+        max-width: min(18rem, 80vw);
+        padding: 0.45rem 0.65rem;
+        border-radius: 10px;
+        background: var(--tinta);
+        color: var(--fundo);
+        font-weight: 600;
+        line-height: 1.35;
+        white-space: normal;
+        box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
+      }
       .l-nao { grid-column: 1 / -1; color: var(--nao); font-size: 0.84rem; }
       .l-fav { grid-column: 1 / -1; color: var(--fav); font-size: 0.84rem; }
       .linha.rejeitado .nome { color: var(--nao); }
