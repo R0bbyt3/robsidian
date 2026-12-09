@@ -1,0 +1,721 @@
+---
+// PROVISÓRIO: /churrasco — escolhas de comida da viagem. Sem link em lugar nenhum do site, fora da busca e do Google.
+// Desacoplada do robsidian de propósito: não usa Starlight nem os tokens do site, só a hospedagem e o banco.
+// Dados e listas: src/features/churrasco/opcoes.ts. Rotas: /api/churrasco.
+import { ETAPAS, PESSOAS } from '../features/churrasco/opcoes';
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#1c1917" />
+    <title>Viagem · o que vamos comer</title>
+  </head>
+  <body data-pagefind-ignore="all">
+    <header class="topo">
+      <div class="topo-linha">
+        <h1>🔥 Viagem · o que vamos comer</h1>
+      </div>
+      <label class="quem">
+        <span>Quem é você?</span>
+        <select id="pessoa">
+          <option value="">Escolha seu nome…</option>
+          {PESSOAS.map((p) => <option value={p}>{p}</option>)}
+        </select>
+      </label>
+    </header>
+
+    <main id="app" hidden>
+      <details class="como" open>
+        <summary>Como marcar</summary>
+        <ul>
+          <li><b class="i-fav">★</b> <b>Favorito:</b> até 3 por lista. <b>Não precisa marcar 3.</b></li>
+          <li>Você tem <b>1 voto por lista</b>, dividido entre seus favoritos: 1 favorito = voto inteiro · 2 = ½ cada · 3 = ⅓ cada. Quanto menos favoritos, mais peso cada um tem.</li>
+          <li><b class="i-nao">✕</b> <b>Não consumo:</b> quantos quiser.</li>
+          <li>Sem marcar nada = "como de boa".</li>
+          <li>Salva sozinho a cada toque.</li>
+        </ul>
+      </details>
+
+      <nav class="viagem" aria-label="Etapas da viagem">
+        <ol>
+          {
+            ETAPAS.map((e) => (
+              <li>
+                <button type="button" class="etapa" data-etapa={e.id} data-secao={e.secao}>
+                  <span class="etapa-dia">{e.dia}</span>
+                  <span class="etapa-nome">{e.nome}</span>
+                  <span class="etapa-ok" aria-hidden="true">✓</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="extras">
+          <button type="button" class="aba" data-secao="bebidas">🥤 Bebidas <small>(viagem toda)</small> <span class="etapa-ok" aria-hidden="true">✓</span></button>
+          <button type="button" class="aba" data-secao="resultado">📊 Resultado</button>
+        </div>
+      </nav>
+
+      <section class="tela" id="tela" aria-live="polite"></section>
+
+      <section class="cartao restricoes">
+        <label for="restricoes"><b>Alguma restrição ou alergia?</b> <small>(vegetariano, alergia a algo…)</small></label>
+        <textarea id="restricoes" rows="2" maxlength="500" placeholder="Opcional"></textarea>
+      </section>
+    </main>
+
+    <footer class="barra" id="barra" hidden>
+      <span id="status" class="status">—</span>
+      <button type="button" id="salvar" class="btn-salvar">Salvar</button>
+    </footer>
+
+    <div class="aviso" id="aviso" role="alert" hidden></div>
+
+    <script>
+      import { ETAPAS, LISTAS, MAX_FAVORITOS, SECOES, type Dados, type Escolha, type Lista } from '../features/churrasco/opcoes';
+
+      type Todos = Record<string, { dados: Dados; atualizadoEm: number }>;
+      const CHAVE = 'churrasco-pessoa';
+      const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+      const sel = $<HTMLSelectElement>('#pessoa');
+      const app = $('#app');
+      const tela = $('#tela');
+      const barra = $('#barra');
+      const status = $('#status');
+      const restricoes = $<HTMLTextAreaElement>('#restricoes');
+
+      let todos: Todos = {};
+      let pessoa = '';
+      let d: Dados = { escolhas: {} };
+      let secao = 'cafe';
+      let sujo = false;
+      let timer = 0;
+      let salvando: Promise<void> | null = null;
+      const abertos = new Map<string, boolean>(); // detalhes abertos/fechados à mão (padrão: aberto se for favorito)
+
+      /* ---------- dados ---------- */
+      const vazio = (): Dados => ({ escolhas: {} });
+      const esc = (lista: string): Escolha => (d.escolhas[lista] ??= { fav: [], nao: [] });
+      /** a lista e as listas de detalhe dela (bolo, sorvete, grupos do café) */
+      const comDetalhes = (listas: readonly string[]) => listas.flatMap((l) => [l, ...LISTAS[l].itens.flatMap((x) => (x.detalhe ? [x.detalhe] : []))]);
+      const temAlgo = (listas: readonly string[], dd: Dados = d) => comDetalhes(listas).some((l) => !!dd.escolhas?.[l] && (dd.escolhas[l].fav.length > 0 || dd.escolhas[l].nao.length > 0));
+
+      async function carregar() {
+        const r = await fetch('/api/churrasco', { cache: 'no-store' });
+        if (!r.ok) throw new Error(String(r.status));
+        todos = (await r.json()).pessoas ?? {};
+      }
+
+      function mudou() {
+        sujo = true;
+        pintarStatus('Salvando…');
+        clearTimeout(timer);
+        timer = window.setTimeout(salvar, 700);
+        pintarEtapas();
+      }
+
+      async function salvar() {
+        clearTimeout(timer);
+        if (!pessoa) return;
+        if (salvando) await salvando;
+        if (!sujo) return;
+        sujo = false;
+        const enviado = JSON.stringify({ pessoa, dados: d });
+        salvando = fetch('/api/churrasco', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: enviado })
+          .then(async (r) => {
+            if (!r.ok) throw new Error(String(r.status));
+            const { atualizadoEm } = await r.json();
+            todos[pessoa] = { dados: structuredClone(d), atualizadoEm };
+            if (!sujo) pintarStatus(`Salvo ✓ ${new Date(atualizadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`, 'ok');
+          })
+          .catch(() => {
+            sujo = true;
+            pintarStatus('Não salvou. Sem internet? Toque em Salvar.', 'erro');
+          })
+          .finally(() => (salvando = null));
+        await salvando;
+      }
+
+      function pintarStatus(t: string, tipo = '') {
+        status.textContent = t;
+        status.className = `status ${tipo}`;
+      }
+
+      let avisoTimer = 0;
+      function avisar(t: string) {
+        const a = $('#aviso');
+        a.textContent = t;
+        a.hidden = false;
+        clearTimeout(avisoTimer);
+        avisoTimer = window.setTimeout(() => (a.hidden = true), 2600);
+      }
+
+      /* ---------- marcar ---------- */
+      function marcar(lista: string, item: string, tipo: 'fav' | 'nao') {
+        const e = esc(lista);
+        const outro = tipo === 'fav' ? 'nao' : 'fav';
+        if (e[tipo].includes(item)) e[tipo] = e[tipo].filter((x) => x !== item);
+        else {
+          if (tipo === 'fav' && e.fav.length >= MAX_FAVORITOS) return avisar(`Já tem ${MAX_FAVORITOS} favoritos aqui. Tire um antes.`);
+          e[tipo].push(item);
+          e[outro] = e[outro].filter((x) => x !== item);
+        }
+        mudou();
+        desenhar();
+      }
+
+      /* ---------- desenhar ---------- */
+      const h = (tag: string, attrs: Record<string, string | boolean | undefined> = {}, ...filhos: (Node | string | null | undefined | false)[]) => {
+        const el = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== false) el.setAttribute(k, v === true ? '' : v);
+        for (const f of filhos) if (f) el.append(f);
+        return el;
+      };
+      const peso = (n: number) => (n === 1 ? 'vale 1 voto' : n === 2 ? 'cada um vale ½' : n === 3 ? 'cada um vale ⅓' : '');
+
+      function cartaoLista(l: Lista, opts: { desligada?: string; aninhada?: boolean } = {}) {
+        const e = d.escolhas[l.id] ?? { fav: [], nao: [] };
+        const cab = h(
+          'div',
+          { class: 'lista-cab' },
+          h(opts.aninhada ? 'h4' : 'h3', {}, l.titulo),
+          h('span', { class: `contador ${e.fav.length ? 'tem' : ''}` }, `★ ${e.fav.length}/${MAX_FAVORITOS}${e.fav.length ? ' · ' + peso(e.fav.length) : ''}`),
+        );
+        const card = h('div', { class: `cartao lista ${opts.aninhada ? 'aninhada' : ''} ${opts.desligada ? 'desligada' : ''}` }, cab);
+        if (l.ajuda) card.append(h('p', { class: 'ajuda' }, l.ajuda));
+        if (opts.desligada) {
+          card.append(h('p', { class: 'ajuda' }, opts.desligada));
+          return card;
+        }
+        const ul = h('ul', { class: 'itens' });
+        for (const it of l.itens) {
+          const fav = e.fav.includes(it.id);
+          const nao = e.nao.includes(it.id);
+          const li = h('li', { class: `item ${fav ? 'e-fav' : ''} ${nao ? 'e-nao' : ''}` });
+          const texto = h('div', { class: 'item-texto' }, h('span', { class: 'item-nome' }, it.nome));
+          if (it.preco) texto.append(h('span', { class: 'item-preco' }, it.preco));
+          if (it.descricao) texto.append(h('span', { class: 'item-desc' }, it.descricao));
+          const bFav = h('button', { type: 'button', class: 'b-fav', 'aria-pressed': String(fav), 'aria-label': `Favorito: ${it.nome}` }, '★');
+          const bNao = h('button', { type: 'button', class: 'b-nao', 'aria-pressed': String(nao), 'aria-label': `Não consumo: ${it.nome}` }, '✕');
+          bFav.addEventListener('click', () => marcar(l.id, it.id, 'fav'));
+          bNao.addEventListener('click', () => marcar(l.id, it.id, 'nao'));
+          li.append(texto, h('div', { class: 'item-botoes' }, bFav, bNao));
+          ul.append(li);
+          const sub = it.detalhe ? LISTAS[it.detalhe] : undefined;
+          if (sub && !nao) {
+            const chave = `${l.id}/${it.id}`;
+            const aberto = abertos.get(chave) ?? fav;
+            const subEsc = d.escolhas[sub.id];
+            const marcados = subEsc ? subEsc.fav.length + subEsc.nao.length : 0;
+            const bAbrir = h('button', { type: 'button', class: 'b-detalhar', 'aria-expanded': String(aberto) }, `${aberto ? '▾' : '▸'} Detalhar ${it.nome.toLowerCase()}${marcados ? ` (${marcados} marcados)` : ''}`);
+            bAbrir.addEventListener('click', () => {
+              abertos.set(chave, !aberto);
+              desenhar();
+            });
+            const liSub = h('li', { class: 'detalhe' }, bAbrir);
+            if (aberto) liSub.append(cartaoLista(sub, { aninhada: true }));
+            ul.append(liSub);
+          }
+        }
+        card.append(ul);
+        return card;
+      }
+
+      function cabecalho(id: string, titulo: string) {
+        const vale = ETAPAS.filter((e) => e.secao === id);
+        const frag = h('div', { class: 'tela-cab' }, h('h2', {}, titulo));
+        if (vale.length > 1) frag.append(h('p', { class: 'vale' }, `Mesmas escolhas para: ${vale.map((e) => `${e.dia} ${e.nome.toLowerCase()}`).join(' · ')}`));
+        else if (id === 'bebidas') frag.append(h('p', { class: 'vale' }, 'Vale para a viagem toda.'));
+        return frag;
+      }
+
+      function segmento(nome: string, valor: string | undefined, opcoes: [string, string][], aoMudar: (v: string | undefined) => void) {
+        const g = h('div', { class: 'segmento', role: 'group', 'aria-label': nome });
+        for (const [v, rot] of opcoes) {
+          const b = h('button', { type: 'button', 'aria-pressed': String(valor === v) }, rot);
+          b.addEventListener('click', () => aoMudar(valor === v ? undefined : v));
+          g.append(b);
+        }
+        return g;
+      }
+
+      function interruptor(rotulo: string, ligado: boolean, aoMudar: (v: boolean) => void) {
+        const b = h('button', { type: 'button', class: 'interruptor', role: 'switch', 'aria-checked': String(ligado) }, h('span', { class: 'chave', 'aria-hidden': 'true' }), rotulo);
+        b.addEventListener('click', () => aoMudar(!ligado));
+        return b;
+      }
+
+      function telaBebidas() {
+        const frag = document.createDocumentFragment();
+        frag.append(cabecalho('bebidas', 'Bebidas'));
+        frag.append(cartaoLista(LISTAS.sucos));
+        const refri = h('div', { class: 'cartao' }, h('h3', {}, 'Refrigerante'));
+        refri.append(
+          interruptor('Não bebo refrigerante', !!d.semRefri, (v) => {
+            d.semRefri = v;
+            mudou();
+            desenhar();
+          }),
+        );
+        if (!d.semRefri)
+          refri.append(
+            interruptor('Não bebo refrigerante normal', !!d.semRefriNormal, (v) => {
+              d.semRefriNormal = v;
+              mudou();
+              desenhar();
+            }),
+            interruptor('Não bebo refrigerante zero', !!d.semRefriZero, (v) => {
+              d.semRefriZero = v;
+              mudou();
+              desenhar();
+            }),
+          );
+        frag.append(refri);
+        frag.append(cartaoLista(LISTAS.refri, { desligada: d.semRefri || d.semRefriNormal ? 'Você marcou que não bebe refrigerante normal.' : undefined }));
+        frag.append(cartaoLista(LISTAS['refri-zero'], { desligada: d.semRefri || d.semRefriZero ? 'Você marcou que não bebe refrigerante zero.' : undefined }));
+        const agua = h('div', { class: 'cartao' }, h('h3', {}, 'Água com gás'));
+        agua.append(
+          segmento('Água com gás', d.aguaComGas, [['muito', 'Gosto muito'], ['tomo', 'Tomo'], ['nao', 'Não tomo']], (v) => {
+            d.aguaComGas = v as Dados['aguaComGas'];
+            mudou();
+            desenhar();
+          }),
+        );
+        frag.append(agua, cartaoLista(LISTAS.outras));
+        return frag;
+      }
+
+      function telaFubango() {
+        const frag = document.createDocumentFragment();
+        frag.append(cabecalho('fubango', 'Comida fubango'));
+        const voto = h('div', { class: 'cartao votacao' }, h('h3', {}, 'Sábado à noite: pizza ou fubango?'), h('p', { class: 'ajuda' }, 'Por enquanto está combinado jantar fubango. Se muita gente preferir, dá para dividir o dinheiro com pizza.'));
+        voto.append(
+          segmento('Voto da pizza', d.pizza, [['fubango', 'Focar no churrasco + jantar fubango'], ['pizza', 'Churrasco menor + pizza']], (v) => {
+            d.pizza = v as Dados['pizza'];
+            mudou();
+            desenhar();
+          }),
+        );
+        frag.append(voto, cartaoLista(LISTAS.fubango));
+        return frag;
+      }
+
+      /* ---------- resultado ---------- */
+      function ranking(lista: Lista) {
+        const pontos = new Map<string, { p: number; favs: string[]; nao: string[] }>(lista.itens.map((x) => [x.id, { p: 0, favs: [], nao: [] }]));
+        for (const [nome, { dados }] of Object.entries(todos)) {
+          const e = dados.escolhas?.[lista.id];
+          if (!e) continue;
+          for (const f of e.fav) {
+            const r = pontos.get(f);
+            if (r) {
+              r.p += 1 / e.fav.length;
+              r.favs.push(nome);
+            }
+          }
+          for (const n of e.nao) pontos.get(n)?.nao.push(nome);
+        }
+        const max = Math.max(1, ...[...pontos.values()].map((x) => x.p));
+        const linhas = lista.itens.map((x) => ({ it: x, ...pontos.get(x.id)! })).sort((a, b) => b.p - a.p || a.nao.length - b.nao.length);
+        const card = h('div', { class: 'cartao lista' }, h('h3', {}, lista.titulo));
+        const ol = h('ol', { class: 'rank' });
+        for (const l of linhas) {
+          const barraPts = h('span', { class: 'rank-barra' });
+          barraPts.style.setProperty('--w', `${(100 * l.p) / max}%`);
+          ol.append(
+            h(
+              'li',
+              {},
+              h('span', { class: 'rank-nome' }, l.it.nome),
+              h('span', { class: 'rank-pts' }, l.p ? l.p.toFixed(1).replace('.', ',') : '0'),
+              barraPts,
+              l.favs.length ? h('span', { class: 'rank-quem' }, `★ ${l.favs.join(', ')}`) : null,
+              l.nao.length ? h('span', { class: 'rank-nao' }, `✕ não consome: ${l.nao.join(', ')}`) : null,
+            ),
+          );
+        }
+        card.append(ol);
+        return card;
+      }
+
+      function telaResultado() {
+        const frag = document.createDocumentFragment();
+        frag.append(h('div', { class: 'tela-cab' }, h('h2', {}, 'Resultado'), h('p', { class: 'vale' }, 'Pontos = soma dos votos (cada pessoa tem 1 voto por lista, dividido entre os favoritos).')));
+        const nomes = Object.keys(todos);
+        const quem = h('div', { class: 'cartao' }, h('h3', {}, `Quem já respondeu (${nomes.length}/${sel.options.length - 1})`));
+        const ul = h('ul', { class: 'quem-lista' });
+        for (const o of [...sel.options].slice(1)) {
+          const t = todos[o.value];
+          const feitas = t ? SECOES.filter((s) => s.listas.length > 0 && temAlgo(s.listas, t.dados)).map((s) => s.titulo) : [];
+          ul.append(h('li', { class: t ? 'sim' : 'nao' }, h('b', {}, o.value), ' ', feitas.length ? feitas.join(' · ') : 'ainda não'));
+        }
+        quem.append(ul);
+        frag.append(quem);
+
+        const votos = { fubango: [] as string[], pizza: [] as string[] };
+        const agua = { muito: [] as string[], tomo: [] as string[], nao: [] as string[] };
+        const semNormal: string[] = [];
+        const semZero: string[] = [];
+        const restr: [string, string][] = [];
+        for (const [n, { dados }] of Object.entries(todos)) {
+          if (dados.pizza) votos[dados.pizza].push(n);
+          if (dados.aguaComGas) agua[dados.aguaComGas].push(n);
+          if (dados.semRefri || dados.semRefriNormal) semNormal.push(n);
+          if (dados.semRefri || dados.semRefriZero) semZero.push(n);
+          if (dados.restricoes?.trim()) restr.push([n, dados.restricoes.trim()]);
+        }
+        const linha = (rot: string, ns: string[]) => h('li', {}, h('b', {}, `${rot}: ${ns.length}`), ns.length ? ` (${ns.join(', ')})` : '');
+        frag.append(
+          h('div', { class: 'cartao' }, h('h3', {}, 'Sábado à noite'), h('ul', { class: 'simples' }, linha('Churrasco + fubango', votos.fubango), linha('Churrasco menor + pizza', votos.pizza))),
+          h(
+            'div',
+            { class: 'cartao' },
+            h('h3', {}, 'Refrigerante e água com gás'),
+            h('ul', { class: 'simples' }, linha('Não bebe refri normal', semNormal), linha('Não bebe refri zero', semZero), linha('Água com gás: gosta muito', agua.muito), linha('Água com gás: toma', agua.tomo), linha('Água com gás: não toma', agua.nao)),
+          ),
+        );
+        if (restr.length) frag.append(h('div', { class: 'cartao' }, h('h3', {}, 'Restrições e alergias'), h('ul', { class: 'simples' }, ...restr.map(([n, t]) => h('li', {}, h('b', {}, n), `: ${t}`)))));
+
+        const grupos: [string, string[]][] = [
+          ['Café e lanche', ['cafe', ...LISTAS.cafe.itens.map((x) => x.detalhe!)]],
+          ['Churrasco', ['carnes', 'acomp', 'sobremesas', 'bolo', 'sorvete']],
+          ['Comida fubango', ['fubango']],
+          ['Bebidas', ['sucos', 'refri', 'refri-zero', 'outras']],
+        ];
+        for (const [titulo, listas] of grupos) {
+          frag.append(h('h2', { class: 'grupo' }, titulo));
+          for (const l of listas) frag.append(ranking(LISTAS[l]));
+        }
+        return frag;
+      }
+
+      /* ---------- navegação ---------- */
+      function pintarEtapas() {
+        for (const b of document.querySelectorAll<HTMLElement>('[data-secao]')) {
+          const s = SECOES.find((x) => x.id === b.dataset.secao);
+          b.classList.toggle('atual', b.dataset.secao === secao);
+          b.classList.toggle('feita', !!s && s.listas.length > 0 && temAlgo(s.listas));
+          if (b.dataset.secao === secao) b.setAttribute('aria-current', 'step');
+          else b.removeAttribute('aria-current');
+        }
+      }
+
+      function desenhar() {
+        const y = window.scrollY;
+        tela.replaceChildren();
+        if (secao === 'bebidas') tela.append(telaBebidas());
+        else if (secao === 'fubango') tela.append(telaFubango());
+        else if (secao === 'resultado') tela.append(telaResultado());
+        else {
+          const s = SECOES.find((x) => x.id === secao)!;
+          tela.append(cabecalho(s.id, s.titulo));
+          for (const l of s.listas) tela.append(cartaoLista(LISTAS[l]));
+        }
+        pintarEtapas();
+        window.scrollTo(0, y);
+      }
+
+      async function irPara(s: string) {
+        secao = s;
+        if (s === 'resultado') {
+          await salvar();
+          await carregar().catch(() => null);
+        }
+        desenhar();
+        $('.viagem').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
+
+      for (const b of document.querySelectorAll<HTMLElement>('[data-secao]')) b.addEventListener('click', () => irPara(b.dataset.secao!));
+
+      /* ---------- pessoa ---------- */
+      function entrar(nome: string) {
+        pessoa = nome;
+        d = structuredClone(todos[nome]?.dados ?? vazio());
+        d.escolhas ??= {};
+        restricoes.value = d.restricoes ?? '';
+        try {
+          localStorage.setItem(CHAVE, nome);
+        } catch {
+          /* sem armazenamento: só não lembra o nome */
+        }
+        app.hidden = barra.hidden = !nome;
+        pintarStatus(todos[nome] ? 'Suas escolhas foram carregadas ✓' : 'Nada marcado ainda', 'ok');
+        if (nome) desenhar();
+      }
+
+      sel.addEventListener('change', async () => {
+        if (sujo && !confirm('Tem coisa que ainda não foi salva. Trocar de pessoa mesmo assim?')) {
+          sel.value = pessoa;
+          return;
+        }
+        sujo = false;
+        entrar(sel.value);
+      });
+
+      restricoes.addEventListener('input', () => {
+        d.restricoes = restricoes.value;
+        mudou();
+      });
+
+      $('#salvar').addEventListener('click', async () => {
+        sujo = true;
+        pintarStatus('Salvando…');
+        await salvar();
+      });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (!sujo) return;
+        e.preventDefault();
+        e.returnValue = '';
+      });
+
+      (async () => {
+        try {
+          await carregar();
+        } catch {
+          pintarStatus('Sem conexão com o servidor. Tente recarregar.', 'erro');
+        }
+        let lembrado = '';
+        try {
+          lembrado = localStorage.getItem(CHAVE) ?? '';
+        } catch {
+          /* ok */
+        }
+        if (lembrado && [...sel.options].some((o) => o.value === lembrado)) {
+          sel.value = lembrado;
+          entrar(lembrado);
+        }
+      })();
+    </script>
+
+    <style is:global>
+      :root {
+        color-scheme: light dark;
+        --fundo: #faf7f2;
+        --cartao: #ffffff;
+        --tinta: #1c1917;
+        --suave: #6b625b;
+        --linha: #e7ded3;
+        --brasa: #e8590c;
+        --brasa-fundo: #fff1e6;
+        --fav: #e0a100;
+        --fav-fundo: #fff7d6;
+        --nao: #d6336c;
+        --nao-fundo: #ffe9ef;
+        --ok: #2f9e44;
+        --r: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fundo: #1c1917;
+          --cartao: #292524;
+          --tinta: #f5f0ea;
+          --suave: #b8ada3;
+          --linha: #3f3a36;
+          --brasa: #ff8a3d;
+          --brasa-fundo: #3a2516;
+          --fav: #ffcc33;
+          --fav-fundo: #3a3214;
+          --nao: #ff6b9a;
+          --nao-fundo: #3d1a26;
+          --ok: #69db7c;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+        background: var(--fundo);
+        color: var(--tinta);
+        font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      button, select, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      :focus-visible { outline: 3px solid var(--brasa); outline-offset: 2px; }
+      [hidden] { display: none !important; }
+
+      .topo, main { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+      .topo { padding-top: 1rem; }
+      h1 { margin: 0 0 0.8rem; font-size: 1.35rem; }
+      .quem { display: grid; gap: 0.3rem; font-weight: 700; }
+      .quem select {
+        width: 100%;
+        min-height: 3rem;
+        padding: 0 0.8rem;
+        border: 2px solid var(--brasa);
+        border-radius: var(--r);
+        background: var(--cartao);
+        font-size: 1.1rem;
+      }
+
+      .como { margin: 1rem 0; padding: 0.7rem 1rem; border-radius: var(--r); background: var(--brasa-fundo); }
+      .como summary { font-weight: 700; cursor: pointer; }
+      .como ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
+      .como li { margin: 0.25rem 0; }
+      .i-fav { color: var(--fav); }
+      .i-nao { color: var(--nao); }
+
+      /* a viagem: linha do tempo */
+      .viagem { position: sticky; top: 0; z-index: 10; margin: 0 -1rem; padding: 0.6rem 1rem; background: var(--fundo); border-bottom: 1px solid var(--linha); }
+      .viagem ol { display: flex; gap: 0; margin: 0; padding: 0.2rem 0 0.4rem; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
+      .viagem li { position: relative; flex: 1 0 5.2rem; scroll-snap-align: start; }
+      .viagem li + li::before { content: ''; position: absolute; top: 1.55rem; left: -50%; right: 50%; height: 3px; background: var(--linha); z-index: 0; }
+      .etapa {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        justify-items: center;
+        gap: 0.1rem;
+        width: 100%;
+        padding: 0.3rem 0.2rem;
+        border: 0;
+        background: none;
+      }
+      .etapa-dia {
+        display: grid;
+        place-items: center;
+        width: 2.6rem;
+        height: 2.6rem;
+        border: 3px solid var(--linha);
+        border-radius: 50%;
+        background: var(--cartao);
+        font-size: 0.8rem;
+        font-weight: 800;
+      }
+      .etapa-nome { font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+      .etapa-ok { display: none; color: var(--ok); font-weight: 900; }
+      .feita .etapa-ok { display: inline; }
+      .etapa.feita .etapa-ok { position: absolute; top: 0; right: calc(50% - 1.7rem); }
+      .etapa.feita .etapa-dia { border-color: var(--ok); }
+      .etapa.atual .etapa-dia { border-color: var(--brasa); background: var(--brasa); color: #fff; }
+      .etapa.atual .etapa-nome { color: var(--brasa); }
+      .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.4rem; }
+      .aba {
+        min-height: 2.75rem;
+        padding: 0.3rem 0.6rem;
+        border: 2px solid var(--linha);
+        border-radius: var(--r);
+        background: var(--cartao);
+        font-weight: 700;
+      }
+      .aba small { font-weight: 400; color: var(--suave); }
+      .aba.atual { border-color: var(--brasa); background: var(--brasa-fundo); }
+      .aba.feita .etapa-ok { display: inline; }
+
+      .tela-cab { margin: 1.2rem 0 0.6rem; }
+      .tela-cab h2 { margin: 0; font-size: 1.4rem; }
+      .vale { margin: 0.2rem 0 0; color: var(--brasa); font-weight: 600; font-size: 0.95rem; }
+      h2.grupo { margin: 1.6rem 0 0.4rem; font-size: 1.2rem; }
+
+      .cartao { margin: 0.8rem 0; padding: 0.9rem 1rem; border: 1px solid var(--linha); border-radius: var(--r); background: var(--cartao); }
+      .cartao h3, .cartao h4 { margin: 0; font-size: 1.1rem; }
+      .cartao h4 { font-size: 1rem; }
+      .lista-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 1rem; }
+      .contador { font-size: 0.9rem; color: var(--suave); white-space: nowrap; }
+      .contador.tem { color: var(--fav); font-weight: 700; }
+      .ajuda { margin: 0.3rem 0 0; color: var(--suave); font-size: 0.92rem; }
+      .desligada { opacity: 0.6; }
+      .aninhada { margin: 0.4rem 0 0.2rem; background: var(--fundo); }
+
+      .itens { margin: 0.6rem 0 0; padding: 0; list-style: none; }
+      .item { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; border-top: 1px solid var(--linha); }
+      .item:first-child { border-top: 0; }
+      .item-texto { flex: 1; display: grid; min-width: 0; }
+      .item-nome { font-weight: 600; }
+      .item-preco, .item-desc { font-size: 0.85rem; color: var(--suave); }
+      .item-botoes { display: flex; gap: 0.4rem; }
+      .b-fav, .b-nao {
+        width: 2.9rem;
+        height: 2.9rem;
+        border: 2px solid var(--linha);
+        border-radius: 50%;
+        background: var(--cartao);
+        color: var(--suave);
+        font-size: 1.25rem;
+        line-height: 1;
+      }
+      .b-fav[aria-pressed='true'] { border-color: var(--fav); background: var(--fav-fundo); color: var(--fav); }
+      .b-nao[aria-pressed='true'] { border-color: var(--nao); background: var(--nao-fundo); color: var(--nao); }
+      .e-nao .item-nome { text-decoration: line-through; color: var(--suave); }
+      .e-fav .item-nome::after { content: ' ★'; color: var(--fav); }
+      .detalhe { padding: 0 0 0.4rem 0.5rem; }
+      .b-detalhar { padding: 0.3rem 0; border: 0; background: none; color: var(--brasa); font-weight: 700; font-size: 0.92rem; }
+
+      .segmento { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.4rem; margin-top: 0.6rem; }
+      .segmento button {
+        min-height: 3rem;
+        padding: 0.4rem 0.5rem;
+        border: 2px solid var(--linha);
+        border-radius: var(--r);
+        background: var(--cartao);
+        font-weight: 600;
+        line-height: 1.2;
+      }
+      .segmento button[aria-pressed='true'] { border-color: var(--brasa); background: var(--brasa-fundo); color: var(--brasa); }
+      .votacao .segmento { grid-auto-flow: row; }
+      @media (min-width: 34rem) { .votacao .segmento { grid-auto-flow: column; } }
+
+      .interruptor { display: flex; align-items: center; gap: 0.7rem; width: 100%; min-height: 2.9rem; margin-top: 0.4rem; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; }
+      .chave { position: relative; flex: none; width: 3rem; height: 1.7rem; border-radius: 999px; background: var(--linha); transition: background 0.2s; }
+      .chave::after { content: ''; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+      .interruptor[aria-checked='true'] .chave { background: var(--nao); }
+      .interruptor[aria-checked='true'] .chave::after { transform: translateX(1.3rem); }
+
+      .restricoes label { display: block; margin-bottom: 0.4rem; }
+      .restricoes small { color: var(--suave); }
+      textarea { width: 100%; padding: 0.6rem; border: 1px solid var(--linha); border-radius: 10px; background: var(--fundo); resize: vertical; }
+
+      .rank { margin: 0.6rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+      .rank li { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.6rem; }
+      .rank-nome { font-weight: 600; }
+      .rank-pts { font-weight: 800; color: var(--brasa); font-variant-numeric: tabular-nums; }
+      .rank-barra { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--linha); position: relative; overflow: hidden; }
+      .rank-barra::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--brasa); border-radius: inherit; }
+      .rank-quem, .rank-nao { grid-column: 1 / -1; font-size: 0.85rem; color: var(--suave); }
+      .rank-nao { color: var(--nao); }
+      .simples { margin: 0.5rem 0 0; padding-left: 1.1rem; }
+      .quem-lista { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; font-size: 0.92rem; }
+      .quem-lista .sim::before { content: '✓ '; color: var(--ok); font-weight: 900; }
+      .quem-lista .nao { color: var(--suave); }
+      .quem-lista .nao::before { content: '○ '; }
+
+      .barra {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        padding: 0.6rem max(1rem, calc((100vw - 46rem) / 2 + 1rem)) calc(0.6rem + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--linha);
+        background: var(--cartao);
+      }
+      .status { font-size: 0.9rem; color: var(--suave); }
+      .status.ok { color: var(--ok); }
+      .status.erro { color: var(--nao); font-weight: 700; }
+      .btn-salvar { min-height: 2.9rem; padding: 0 1.4rem; border: 0; border-radius: var(--r); background: var(--brasa); color: #fff; font-weight: 800; }
+      .aviso {
+        position: fixed;
+        left: 50%;
+        bottom: calc(5rem + env(safe-area-inset-bottom));
+        z-index: 30;
+        transform: translateX(-50%);
+        max-width: calc(100vw - 2rem);
+        padding: 0.7rem 1rem;
+        border-radius: var(--r);
+        background: var(--tinta);
+        color: var(--fundo);
+        font-weight: 600;
+        box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+      }
+    </style>
+  </body>
+</html>
