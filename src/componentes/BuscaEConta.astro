@@ -1,15 +1,22 @@
 ---
-// Override do Search do Starlight: busca + botão da conta no celular.
-// No celular o Starlight esconde os ícones do topo dentro do menu; assim o Entrar fica sempre à vista.
-import Default from '@astrojs/starlight/components/Search.astro';
+// Override do Search do Starlight: a busca própria (Busca.astro) + Exercícios e conta no celular.
+// No celular o Starlight esconde os ícones do topo dentro do menu; assim eles ficam sempre à vista.
+import Busca from './Busca.astro';
 import BotaoConta from '../features/auth/componentes/BotaoConta.astro';
+import LinkExercicios from '../features/exercicios/componentes/LinkExercicios.astro';
 ---
 
 <div class="rb-busca-conta">
-  <Default />
+  <Busca />
+  <LinkExercicios compacto />
   <BotaoConta compacto />
 </div>
 
 <style>
-  .rb-busca-conta { display: flex; align-items: center; gap: 0.5rem; }
+  /* o Starlight põe a busca num <div> do topo; ele precisa crescer, senão o campo fica espremido (ex.: página inicial) */
+  :global(.header > div:has(> .rb-busca-conta)) { flex: 1; min-width: 0; }
+  .rb-busca-conta { flex: 1; width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; min-width: 0; }
+  @media (min-width: 50rem) {
+    .rb-busca-conta { justify-content: center; }
+  }
 </style>
