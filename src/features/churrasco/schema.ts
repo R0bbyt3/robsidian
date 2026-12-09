@@ -9,3 +9,10 @@ export const churrasco = sqliteTable('churrasco', {
   dados: text('dados').notNull(),
   atualizadoEm: integer('atualizado_em', { mode: 'timestamp_ms' }).notNull(),
 });
+
+// /lista: o que já foi comprado. Uma linha por item (id de lista.json). Sem login, igual ao resto da feature.
+export const churrascoLista = sqliteTable('churrasco_lista', {
+  id: text('id').primaryKey(),
+  comprado: integer('comprado', { mode: 'boolean' }).notNull(),
+  atualizadoEm: integer('atualizado_em', { mode: 'timestamp_ms' }).notNull(),
+});

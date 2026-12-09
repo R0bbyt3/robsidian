@@ -1,0 +1,223 @@
+---
+// ⚠️ PROVISÓRIO — NÃO SERÁ MANTIDO (ver src/features/churrasco/LEIA-ME.md).
+// /lista — lista de compras da viagem, com "comprado" sincronizado entre aparelhos (/api/churrasco-lista).
+// Os itens vêm de src/features/churrasco/lista.json: para mudar a lista, edite o JSON e faça deploy.
+// O "comprado" fica preso ao id do item: mantenha o id quando o item continua o mesmo (mesmo mudando qtd/preço).
+import dados from '../features/churrasco/lista.json';
+---
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compras da viagem</title>
+<meta name="claude:search" content="Lista de compras de uma viagem de 11 pessoas com churrasco, cafés da manhã e jantares simples, dentro de um orçamento de R$ 1.700. Cada item tem quantidade, preço, onde comprar e o motivo pelos votos do grupo, com caixas para marcar o que já foi comprado. Visual de brasa: fundo carvão e laranja.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style is:global>
+/* VOICE: lista de mercado de quem vai fazer o churrasco: direta, legível no corredor do supermercado
+   IDEA: a nota fiscal comprida do mercado, com o total que importa em cima
+   PICTURE: barra do orçamento em brasa (gasto x R$ 1.700) dividida pelas refeições
+   COLOUR and TYPE: carvão, brasa #ff5a1f e fumaça; Sofia Sans Condensed + Instrument Sans
+   LAYOUT: total e barra no topo, depois a lista por refeição com caixinhas, calorias e fontes no fim */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f3,#141110);--card:light-dark(#fff,#1f1a18);--ink:light-dark(#1d1916,#f3ede7);--mute:light-dark(#6d635c,#a99d94);--line:light-dark(#e6dcd3,#342c28);--brasa:#ff5a1f;--brasa2:light-dark(#c83c0c,#ff8a57);--ok:light-dark(#1f8a4c,#5fd48e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Sofia Sans Condensed",system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-pagefind-ignore="all">
+<script type="application/json" id="dados" set:html={JSON.stringify(dados)} />
+<style is:global>
+.topo{background:#17110e;color:#f6efe8;padding:28px 0 22px}
+.topo h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+.topo p{margin:6px 0 0;color:#cbbdb2}
+.tot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:18px}
+.tot .num{font-size:clamp(44px,9vw,72px);font-weight:800;color:var(--brasa);white-space:nowrap}
+.tot span{color:#cbbdb2;white-space:nowrap}
+.orc{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#2c231f;margin-top:14px}
+.orc i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:#e3d7cd}
+.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.dicas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:18px}
+.dicas div{background:#231b17;border-radius:10px;padding:10px 12px;font-size:14px;color:#e3d7cd}
+.dicas strong{color:#fff;display:block}
+.gdesc{margin:-4px 0 10px;color:var(--mute);font-size:15px}
+</style>
+<header class="topo"><div class="wrap">
+  <h1>Compras da viagem · 11 pessoas</h1>
+  <p>Lista sincronizada: o que um marca aparece pra todo mundo. Votos do grupo, preços de dezembro/2026 no Rio. Separado por tipo de compra. Marque o que já foi pro carrinho.</p>
+  <div class="tot"><span class="num" id="gasto">R$ 0</span><span id="detalhe"></span></div>
+  <div class="orc" id="orc" aria-hidden="true"></div>
+  <ul class="leg" id="leg"></ul>
+  <div class="dicas">
+    <div><strong>Onde comprar</strong>Grosso no Guanabara (ofertas até 11/12). Carvão e refri num atacarejo (Assaí Campo Grande, 7h–22h).</div>
+    <div><strong>Fora da lista</strong>Pão francês: na padaria, de manhã (~30 pães nos 2 dias, ≈ R$ 25). Bolo: Vó Alzira (Barra/Recreio).</div>
+    <div><strong>Bebida alcoólica</strong>42 latas de cerveja puro malte (até R$ 6 a lata) e 12 Smirnoff Ice. Só para maiores de 18.</div>
+    <div><strong>Alergias</strong>Coutinho: amendoim (ler “traços” na farofa, pão de alho e bolo). Julia: camarão.</div>
+  </div>
+</div></header>
+
+<style is:global>
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 0 4px}
+.ctl button{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--brasa);border-color:var(--brasa);color:#fff}
+.ctl button:focus-visible,.it input:focus-visible,summary:focus-visible{outline:3px solid var(--brasa2);outline-offset:2px}
+.sync{margin:0 0 4px;font-size:13px;color:var(--mute)}.sync[data-ok="0"]{color:#c2410c;font-weight:600}
+.prog{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
+.grp{margin-top:22px}
+.grp h2{font-size:24px;font-weight:800;display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--brasa);padding-bottom:6px}
+.grp h2 span{color:var(--brasa2);white-space:nowrap}
+.it{border-bottom:1px solid var(--line)}
+.it summary{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;cursor:pointer;list-style:none}
+.it summary::-webkit-details-marker{display:none}
+.it input{width:24px;height:24px;accent-color:var(--brasa);margin:0;cursor:pointer}
+.it .nm{font-weight:600}
+.it .q{display:block;color:var(--mute);font-size:14px}
+.it .vl{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.it.feito .nm,.it.feito .vl{text-decoration:line-through;color:var(--mute)}
+.mais{grid-column:2/-1;padding:0 0 12px 40px;font-size:14px;color:var(--mute);display:grid;gap:2px}
+.mais b{color:var(--ink);font-weight:600}
+.est{display:inline-block;font-size:12px;padding:0 6px;border-radius:5px;border:1px solid var(--line);margin-left:6px;vertical-align:1px}
+.esconder .it.feito{display:none}
+</style>
+<main class="wrap">
+<template id="rec-sab"><details class="rc">
+    <summary>📖 Receita: Sábado à noite · espaguete com a carne do churrasco</summary>
+    <p class="ing"><b>Usa:</b> 1 kg de espaguete, 3 sachês de molho de tomate, a carne que sobrar do churrasco, sal (ver se tem na casa).</p>
+    <ol>
+      <li>No fim do churrasco, guarde a carne que sobrar na geladeira (picanha, alcatra, fraldinha, frango).</li>
+      <li>Ponha bastante água pra ferver (2 panelas grandes, ~3 L cada) com 1 colher de sopa de sal em cada.</li>
+      <li>Água fervendo: espaguete dentro, mexa no começo pra não grudar e cozinhe pelo tempo do pacote (uns 8 a 10 min). Tem que ficar macio mas firme. Escorra.</li>
+      <li>Pique a carne em pedacinhos e esquente numa panela com os 3 sachês de molho de tomate, uns 5 min. Quem não quiser carne, separe um pouco de molho puro antes.</li>
+      <li>Macarrão numa travessa e o molho com carne ao lado: cada um monta o seu.</li>
+    </ol>
+    <p class="links"><b>Receitas de referência:</b>
+      <a href="https://www.tudogostoso.com.br/receita/95034-macarrao-ao-molho-de-tomate.html">Macarrão ao molho de tomate (TudoGostoso)</a></p>
+  </details></template>
+<template id="rec-dom"><details class="rc">
+    <summary>📖 Receita: Domingo no almoço · arroz, frango grelhado, batata e molho</summary>
+    <p class="ing"><b>Usa:</b> 1 pacote de arroz (1 kg), 2 kg de frango em bifes temperado, 2 pacotes de batata (4 kg), 2 sachês de molho de tomate, manteiga do café, sal.</p>
+    <ol>
+      <li><b>Na véspera:</b> passe os 2 pacotes de frango do congelador pra geladeira pra descongelar.</li>
+      <li><b>Arroz:</b> numa panela grande, derreta um pouco de manteiga, junte o arroz (1 kg ≈ 5 xícaras) e mexa 1 a 2 min. Ponha água quente na medida de <b>2 de água pra 1 de arroz</b> (≈ 10 xícaras) e sal. Quando a água baixar até a altura do arroz, tampe, fogo baixo, uns 15 min <b>sem mexer</b>. Desligue e deixe tampado 5 min.</li>
+      <li><b>Batata:</b> air fryer a 200 °C por uns 18 a 20 min, sacudindo na metade. São várias levas: comece antes do frango e guarde as prontas no forno desligado.</li>
+      <li><b>Frango:</b> já vem temperado, então é só grelhar. Frigideira bem quente com um pouco de manteiga, bifes sem encostar um no outro, uns 4 a 5 min de cada lado sem ficar mexendo, até dourar e não ter rosado no meio. Faça em levas.</li>
+      <li><b>Molho:</b> esquente os 2 sachês e sirva numa tigela à parte.</li>
+    </ol>
+    <p class="links"><b>Receitas de referência:</b>
+      <a href="https://www.tudogostoso.com.br/receita/770-arroz-branco.html">Arroz branco (TudoGostoso)</a> ·
+      <a href="https://www.tudogostoso.com.br/receita/173866-arroz-de-domingo.html">Arroz de domingo, 12 porções (TudoGostoso)</a> ·
+      <a href="https://www.receiteria.com.br/receita/file-de-frango-suculento-na-frigideira/">Filé de frango suculento na frigideira (Receiteria)</a> ·
+      <a href="https://www.receiteria.com.br/receita/file-de-frango-grelhado/">Filé de frango grelhado (Receiteria)</a></p>
+  </details></template>
+
+  <div class="ctl">
+    <button type="button" id="bEsc" aria-pressed="false">Esconder comprados</button>
+    <button type="button" id="bLimpar">Desmarcar tudo</button>
+    <span class="prog" id="prog"></span>
+  </div>
+  <p class="sync" id="sync" data-ok="1">Conectando…</p>
+  <div id="lista"></div>
+</main>
+
+<style is:global>
+.rc{border:1px solid var(--line);border-radius:10px;padding:0 14px;margin:10px 0;background:var(--card)}.rc summary{cursor:pointer;font-weight:700;padding:12px 0;font-size:17px}.rc[open] summary{border-bottom:1px solid var(--line);margin-bottom:6px}.rec .links{font-size:14px;color:var(--mute)}.rec .links a{color:var(--brasa2)}.gdesc a{color:var(--brasa2);white-space:nowrap}
+.rec h3{font-size:19px;margin:22px 0 6px}.rec ol{padding-left:22px;margin:6px 0}.rec li{margin:6px 0}.rec .ing{margin:4px 0;color:var(--mute)}
+.fim{margin-top:40px;padding-bottom:48px}
+.fim h2{font-size:26px;font-weight:800;margin:28px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fim ul{padding-left:18px}.fim li{margin:4px 0}
+.nota{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+<section class="wrap fim">
+  <h2>Calorias por pessoa</h2>
+  <table>
+    <thead><tr><th>Dia</th><th>Refeições</th><th class="n">kcal</th><th class="n">Alvo</th></tr></thead>
+    <tbody>
+      <tr><td>Sexta</td><td>Sem lanche comprado (cada um come antes de ir), só bebida</td><td class="n">≈ 90</td><td class="n">500</td></tr>
+      <tr><td>Sábado</td><td>Café, churrasco (660 g de carne crua/pessoa), macarrão com a carne que sobrar, bebida</td><td class="n">≈ 4.400</td><td class="n">3.500</td></tr>
+      <tr><td>Domingo</td><td>Café, arroz com frango grelhado e batata (4 kg), bebida</td><td class="n">≈ 1.800</td><td class="n">1.500</td></tr>
+    </tbody>
+  </table>
+  <p class="nota">Sábado e domingo passam do alvo pela carne e pela batata a mais (pedidos do grupo); sexta fica bem abaixo porque não tem lanche. Cerveja e ice não entram nessa conta.</p>
+  <h2>De onde vêm os preços</h2>
+  <ul>
+    <li><a href="https://www.supermercadosguanabara.com.br/produtos/42">Guanabara: açougue</a> · picanha Maturatta R$ 79,98/kg, coração da alcatra R$ 59,90/kg, asa R$ 12,98/kg</li>
+    <li><a href="https://www.supermercadosguanabara.com.br/produtos/62">Guanabara: frios</a> · presunto Perdigão R$ 25,98/kg (oferta)</li>
+    <li><a href="https://www.supermercadosguanabara.com.br/produtos/52">Guanabara: congelados</a> · batata 2 kg, pão de alho</li>
+    <li><a href="https://www.supermercadosguanabara.com.br/produtos/82">Guanabara: bebidas</a> · suco de uva Campo Largo</li>
+    <li><a href="https://www.paodeacucar.com/produto/59785/refrigerante-sem-acucar-coca-cola-zero-garrafa-2l">Pão de Açúcar: Coca Zero 2 L</a>, <a href="https://www.paodeacucar.com/produto/396846/cha-mate-natural-matte-leao-garrafa-1-5l">Matte Leão</a>, <a href="https://www.paodeacucar.com/produto/1632403/queijo-coalho-em-espeto-tradicional-quata-300g-7-unidades">queijo coalho</a></li>
+    <li><a href="https://www.paodeacucar.com/produto/1618597/file-de-peito-de-frango-em-bifes-congelado-temperado-sadia-marinados-1kg">Pão de Açúcar: frango em bifes temperado Sadia 1 kg</a> · R$ 35,90</li>
+    <li><a href="https://www.supermercadosguanabara.com.br/produtos/82">Guanabara: bebidas</a> · Smirnoff Ice 275 ml R$ 6,49, Brahma lata 350 ml R$ 3,99</li>
+    <li><a href="https://www.paodeacucar.com/produto/1619033/requeijao-cremoso-qualita-pote-400g">Pão de Açúcar: requeijão Qualitá pote 400 g</a> · R$ 19,90 (R$ 16,92 em promoção)</li>
+    <li><a href="https://www.paodeacucar.com/produto/38599/cafe-torrado-e-moido-a-vacuo-exportacao-cafe-do-ponto-pacote-500g">Pão de Açúcar: Café do Ponto Exportação 500 g</a> · R$ 39,99</li>
+    <li><a href="https://www.paodeacucar.com/produto/161431/filtro-de-papel-original-melitta-103-caixa-30-unidades">Pão de Açúcar: filtro Melitta 103 (30 un)</a> · R$ 5,99 (R$ 5,09 em promoção)</li>
+    <li><a href="https://www.paodeacucar.com/produto/176191/leite-longa-vida-integral-italac-1-litro">Pão de Açúcar: leite integral Italac 1 L</a> · R$ 6,49</li>
+    <li><a href="https://www.paodeacucar.com/produto/34937/queijo-minas-frescal-fazenda-bela-vista-500g">Pão de Açúcar: queijo minas frescal Fazenda Bela Vista ~500 g</a> · R$ 32,45</li>
+    <li><a href="https://www.paodeacucar.com/produto/1110431/manteiga-com-sal-so-minas-500g">Pão de Açúcar: manteiga com sal Sô Minas 500 g</a> · R$ 27,90</li>
+    <li><a href="https://www.tendaatacado.com.br/mussarela">Tenda Atacado: muçarela fatiada Italac/Apolo 200 g</a> · ~R$ 47/kg (referência de atacarejo)</li>
+    <li><a href="https://www.paodeacucar.com/produto/1615273/iogurte-integral-grego-morango-tradicional-batavo-bandeja-510g-6-unidades">Pão de Açúcar: iogurte grego Batavo morango + tradicional 510 g</a> · R$ 15,99 (referência pro pote de 500 g)</li>
+    <li><a href="https://www.paodeacucar.com/produto/49971/fraldinha-bovina-resfriada-pedaco-700g">Pão de Açúcar: fraldinha</a> · R$ 59,90/kg</li>
+    <li><a href="https://www.paodeacucar.com/produto/31633/carvao-vegetal-para-churrasco-qualita-pacote-5kg">Pão de Açúcar: carvão Qualitá 5 kg</a> · R$ 44,72</li>
+    <li><a href="https://www.paodeacucar.com/produto/7874/vinagrete-200g">Pão de Açúcar: vinagrete 200 g</a> · R$ 11,98</li>
+    <li><a href="https://www.paodeacucar.com/produto/1628798/sal-de-parrilla-argentino-original-br-spices-churrasco-frasco-1-1kg">Pão de Açúcar: sal de parrilla BR Spices 1,1 kg</a> · R$ 22,99</li>
+    <li><a href="https://www.paodeacucar.com/produto/30064/coracao-de-frango-congelado-sadia-1kg">Pão de Açúcar: coração de frango Sadia 1 kg</a> · R$ 53,90 (referência)</li>
+    <li>Cerveja puro malte: teto de R$ 6 a lata definido pelo grupo (sem preço pesquisado)</li>
+    <li><a href="https://www.prezunic.com.br/picanha">Prezunic: picanha</a> · R$ 99,98/kg (Guanabara sai mais barato)</li>
+  </ul>
+  <p class="nota">Itens marcados “estimado” usam preço médio de mercado. As marcações ficam salvas só neste aparelho.</p>
+</section>
+
+<script is:inline>
+{
+const D=JSON.parse(document.getElementById('dados').textContent);const I=D.itens.map(i=>({...i,t:Math.round(i.q*i.pu*100)/100}));
+const CORES={"Café da manhã":"#ffb48f","Churrasco":"#ff5a1f","Fubango 1 · jantar de sábado":"#c2410c","Fubango 2 · almoço de domingo":"#7c2d12","Bebidas normais":"#8b7d74","Bebidas alcoólicas":"#e8b931"};
+const DESC={"Fubango 1 · jantar de sábado": "Espaguete com molho de tomate e a carne que sobrar do churrasco, picada por cima.", "Fubango 2 · almoço de domingo": "Arroz branco, frango grelhado (já vem cortado e temperado), batata na air fryer e molho de tomate à parte."};
+const REC={"Fubango 1 · jantar de sábado":"rec-sab","Fubango 2 · almoço de domingo":"rec-dom"};
+const ORC=D.orcamento;
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const qtd=q=>q.toLocaleString('pt-BR',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let marcados={};
+try{marcados=JSON.parse(localStorage.getItem('lista-viagem')||'{}')}catch(e){}
+const salvar=()=>{try{localStorage.setItem('lista-viagem',JSON.stringify(marcados))}catch(e){}};
+// Sincronização: o servidor guarda quem está "comprado". Mudança local vale por 8 s antes de o servidor poder sobrescrever.
+const API='/api/churrasco-lista';const mexido={};
+const sync=(t,ok)=>{const el=document.getElementById('sync');if(el){el.textContent=t;el.dataset.ok=ok?'1':'0'}};
+async function puxar(){try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const agora=Date.now();const novo={};
+  for(const id of j.comprados)novo[id]=1;for(const id in mexido){if(agora-mexido[id]<8000){if(marcados[id])novo[id]=1;else delete novo[id]}else delete mexido[id]}
+  marcados=novo;salvar();pintar();sync('Sincronizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),true)}catch(e){sync('Sem conexão: marcações só neste aparelho por enquanto',false)}}
+async function enviar(corpo,metodo){try{const r=await fetch(API,{method:metodo,headers:{'content-type':'application/json'},body:JSON.stringify(corpo)});if(!r.ok)throw 0;sync('Salvo para todo mundo',true)}catch(e){sync('Não salvou no servidor: tente de novo',false)}}
+const grupos=Object.keys(CORES).filter(g=>I.some(i=>i.g===g));
+const total=I.reduce((s,i)=>s+i.t,0);
+document.getElementById('gasto').textContent=brl(total);
+document.getElementById('detalhe').textContent=`de ${brl(ORC)} · sobra ${brl(ORC-total)} · ${brl(total/D.pessoas)} por pessoa`;
+const somaG=g=>I.filter(i=>i.g===g).reduce((s,i)=>s+i.t,0);
+document.getElementById('orc').innerHTML=grupos.map(g=>`<i style="width:${somaG(g)/ORC*100}%;background:${CORES[g]}" title="${esc(g)}"></i>`).join('');
+document.getElementById('leg').innerHTML=grupos.map(g=>`<li><b style="background:${CORES[g]}"></b>${esc(g)} ${brl(somaG(g))}</li>`).join('');
+const lista=document.getElementById('lista');
+lista.innerHTML=grupos.map(g=>`<section class="grp"><h2>${esc(g)}<span>${brl(somaG(g))}</span></h2>${DESC[g]?`<p class="gdesc">${esc(DESC[g])}</p>`:''}${REC[g]?document.getElementById(REC[g]).innerHTML:''}${I.filter(i=>i.g===g).map(i=>`
+<details class="it" data-id="${esc(i.id)}"><summary><input type="checkbox" aria-label="Comprado: ${esc(i.n)}"><span><span class="nm">${esc(i.n)}</span><span class="q">${qtd(i.q)} ${esc(i.u)} × ${brl(i.pu)}</span></span><span class="vl">${brl(i.t)}</span></summary>
+<div class="mais"><span><b>Marca:</b> ${esc(i.marca)}</span><span><b>Onde / preço:</b> ${esc(i.onde)}${i.st==='estimado'?'<span class="est">estimado</span>':''}</span><span><b>Por quê:</b> ${esc(i.m)}</span></div></details>`).join('')}</section>`).join('');
+const pintar=()=>{let n=0;for(const d of lista.querySelectorAll('.it')){const ok=!!marcados[d.dataset.id];d.classList.toggle('feito',ok);d.querySelector('input').checked=ok;if(ok)n++}
+  const falta=I.filter(i=>!marcados[i.id]).reduce((s,i)=>s+i.t,0);
+  document.getElementById('prog').textContent=`${n} de ${I.length} no carrinho · faltam ${brl(falta)}`};
+lista.addEventListener('click',e=>{const cb=e.target.closest('input[type=checkbox]');if(!cb)return;e.stopPropagation();const id=cb.closest('.it').dataset.id;
+  if(cb.checked)marcados[id]=1;else delete marcados[id];mexido[id]=Date.now();salvar();pintar();enviar({id,comprado:cb.checked},'PUT')});
+const bEsc=document.getElementById('bEsc');
+bEsc.addEventListener('click',()=>{const on=bEsc.getAttribute('aria-pressed')!=='true';bEsc.setAttribute('aria-pressed',on);lista.classList.toggle('esconder',on)});
+const bL=document.getElementById('bLimpar');let armado=false;
+bL.addEventListener('click',()=>{if(!armado){armado=true;bL.textContent='Toque de novo para desmarcar';setTimeout(()=>{armado=false;bL.textContent='Desmarcar tudo'},3000);return}
+  marcados={};for(const k in mexido)delete mexido[k];salvar();pintar();armado=false;bL.textContent='Desmarcar tudo';enviar({},'DELETE')});
+pintar();puxar();setInterval(()=>{if(!document.hidden)puxar()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxar()});
+}
+</script>
+</body>
+</html>
