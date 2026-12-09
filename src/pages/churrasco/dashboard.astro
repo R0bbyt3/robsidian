@@ -113,8 +113,8 @@
           pilha(x.sim.length, x.nao.length, total),
           h(
             'span',
-            { class: 'legenda' },
-            h('span', { class: 'l-sim' }, `✓ ${x.sim.length} ${x.sim.length === 1 ? 'come' : 'comem'}`),
+            { class: 'legenda empilhada' },
+            h('span', { class: 'l-sim' }, `✓ ${x.sim.length} ${x.sim.length === 1 ? 'come' : 'comem'}${x.sim.length ? `: ${x.sim.join(', ')}` : ''}`),
             x.nao.length ? h('span', { class: 'l-nao' }, `✕ ${x.nao.length} não: ${x.nao.join(', ')}`) : null,
           ),
           x.favs.length ? h('span', { class: 'l-fav' }, `★ ${x.favs.join(', ')}`) : null,
@@ -323,6 +323,7 @@
       .p-nao { background: var(--nao); }
       .legenda { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.1rem 0.8rem; font-size: 0.84rem; }
       .l-sim { color: var(--ok); font-weight: 700; }
+      .legenda.empilhada { flex-direction: column; gap: 0.05rem; }
       .l-nao { grid-column: 1 / -1; color: var(--nao); font-size: 0.84rem; }
       .l-fav { grid-column: 1 / -1; color: var(--fav); font-size: 0.84rem; }
       .linha.rejeitado .nome { color: var(--nao); }
