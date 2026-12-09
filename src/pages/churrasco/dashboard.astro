@@ -41,8 +41,8 @@
       const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','));
 
       const GRUPOS: [string, string, string[]][] = [
-        ['cafe', '☕ Café e lanche', ['cafe', ...LISTAS.cafe.itens.map((x) => x.detalhe!)]],
-        ['churrasco', '🔥 Churrasco', ['carnes', 'acomp', 'sobremesas', 'bolo', 'sorvete']],
+        ['cafe', '☕ Café e lanche', ['cafe']],
+        ['churrasco', '🔥 Churrasco', ['carnes', 'acomp', 'sobremesas']],
         ['fubango', '🍝 Comida fubango', ['fubango']],
         ['bebidas', '🥤 Bebidas', ['sucos', 'refri', 'refri-zero', 'outras']],
       ];
@@ -65,53 +65,130 @@
         return b;
       }
 
-      function cartaoLista(l: Lista, todos: Todos) {
-        const st = new Map(l.itens.map((x) => [x.id, { p: 0, favs: [] as string[], nao: [] as string[], sim: [] as string[] }]));
+      type Est = { p: number; favs: string[]; nao: string[]; sim: string[] };
+      function estat(l: Lista, todos: Todos) {
+        const st = new Map<string, Est>(l.itens.map((x) => [x.id, { p: 0, favs: [], nao: [], sim: [] }]));
+        let responderam = 0;
         let votaram = 0;
         for (const [nome, { dados }] of Object.entries(todos)) {
           const e = dados.escolhas?.[l.id];
           if (!e) continue;
-          if (e.fav.length) votaram++;
-          for (const f of e.fav) {
+          responderam++;
+          if (e.fav?.length) votaram++;
+          for (const f of e.fav ?? []) {
             const r = st.get(f);
             if (r) {
               r.p += 1 / e.fav.length;
               r.favs.push(nome);
             }
           }
-          for (const n of e.nao) st.get(n)?.nao.push(nome);
+          for (const n of e.nao ?? []) st.get(n)?.nao.push(nome);
           for (const n of e.sim ?? []) st.get(n)?.sim.push(nome);
         }
+        const devemFav = Object.entries(todos)
+          .filter(([, { dados }]) => favoritosPendentes(dados).includes(l.id))
+          .map(([n]) => n);
         const linhas = l.itens.map((it) => ({ it, ...st.get(it.id)! })).sort((a, b) => b.p - a.p || b.sim.length - a.sim.length || a.nao.length - b.nao.length);
-                const responderam = Object.values(todos).filter(({ dados }) => dados.escolhas?.[l.id]).length;
-        const devemFav = Object.entries(todos).filter(([, { dados }]) => favoritosPendentes(dados).includes(l.id)).map(([n]) => n);
-        const comVoto = linhas.filter((x) => x.p > 0 || x.nao.length || x.sim.length);
-        const semNada = linhas.filter((x) => x.p === 0 && !x.nao.length && !x.sim.length);
+        return { linhas, responderam, votaram, devemFav };
+      }
 
-        const card = h('article', { class: 'cartao' }, h('header', {}, h('h3', {}, l.titulo), h('span', { class: 'meta' }, `${responderam} responderam · ${votaram} deram ★`)));
-        if (devemFav.length) card.append(h('p', { class: 'pendente' }, `◐ ainda não escolheram ★ aqui: ${devemFav.join(', ')}`));
-        if (!comVoto.length) {
-          card.append(h('p', { class: 'vazio' }, 'Ninguém marcou nada ainda.'));
+      /** Barra empilhada: verde = come, vermelho = não come, cinza = não respondeu (dentro de quem respondeu a lista). */
+      function pilha(sim: number, nao: number, total: number) {
+        const b = h('span', { class: 'pilha', role: 'img', 'aria-label': `${sim} comem, ${nao} não comem` });
+        const pct = (n: number) => `${total ? (100 * n) / total : 0}%`;
+        const s1 = h('span', { class: 'p-sim' });
+        s1.style.width = pct(sim);
+        const s2 = h('span', { class: 'p-nao' });
+        s2.style.width = pct(nao);
+        b.append(s1, s2);
+        return b;
+      }
+
+      function linhaItem(x: { it: { nome: string }; p: number; favs: string[]; nao: string[]; sim: string[] }, total: number, top: boolean) {
+        return h(
+          'li',
+          { class: `linha ${top ? 'top' : ''} ${total && x.nao.length * 2 >= total ? 'rejeitado' : ''}` },
+          h('span', { class: 'nome' }, x.it.nome),
+          h('span', { class: 'pts', title: 'Soma dos votos de favorito' }, x.p ? `★ ${num(x.p)}` : ''),
+          pilha(x.sim.length, x.nao.length, total),
+          h(
+            'span',
+            { class: 'legenda' },
+            h('span', { class: 'l-sim' }, `✓ ${x.sim.length} ${x.sim.length === 1 ? 'come' : 'comem'}`),
+            x.nao.length ? h('span', { class: 'l-nao' }, `✕ ${x.nao.length} não: ${x.nao.join(', ')}`) : null,
+          ),
+          x.favs.length ? h('span', { class: 'l-fav' }, `★ ${x.favs.join(', ')}`) : null,
+        );
+      }
+
+      function cabCartao(titulo: string, e: ReturnType<typeof estat>, tag = 'h3') {
+        return h('header', {}, h(tag, {}, titulo), h('span', { class: 'meta' }, `${e.responderam} responderam · ${e.votaram} deram ★`));
+      }
+
+      /** Lista normal; itens com subgrupo (bolo, sorvete) mostram o subgrupo logo embaixo. */
+      function cartaoLista(l: Lista, todos: Todos, aninhada = false, semTitulo = false): HTMLElement {
+        const e = estat(l, todos);
+        const card = h('article', { class: aninhada ? 'sub' : 'cartao' }, cabCartao(semTitulo ? 'Tipos:' : l.titulo, e, aninhada ? 'h4' : 'h3'));
+        if (e.devemFav.length) card.append(h('p', { class: 'pendente' }, `◐ ainda não escolheram ★: ${e.devemFav.join(', ')}`));
+        if (!e.responderam) {
+          card.append(h('p', { class: 'vazio' }, 'Ninguém respondeu ainda.'));
           return card;
         }
         const ol = h('ol', { class: 'rank' });
-        comVoto.forEach((x, i) => {
-          ol.append(
-            h(
-              'li',
-              { class: i === 0 && x.p > 0 ? 'top' : '' },
-              h('span', { class: 'nome' }, x.it.nome),
-              h('span', { class: 'pts', title: 'Soma dos votos de favorito' }, x.p ? `★ ${num(x.p)}` : ''),
-              h('span', { class: 'comem' }, `✓ ${x.sim.length} ${x.sim.length === 1 ? 'come' : 'comem'}${x.nao.length ? ` · ✕ ${x.nao.length} não` : ''}`),
-              barra(responderam ? x.sim.length / responderam : 0, 'come'),
-              x.favs.length ? h('span', { class: 'quem fav' }, `★ ${x.favs.join(', ')}`) : null,
-              x.nao.length ? h('span', { class: 'quem nao' }, `✕ não: ${x.nao.join(', ')}`) : null,
-            ),
-          );
+        e.linhas.forEach((x, i) => {
+          ol.append(linhaItem(x, e.responderam, i === 0 && x.p > 0));
+          const det = (l.itens.find((it) => it.id === x.it.id) as { detalhe?: string } | undefined)?.detalhe;
+          if (det) ol.append(h('li', { class: 'aninhado' }, cartaoLista(LISTAS[det], todos, true)));
         });
         card.append(ol);
-        if (semNada.length) card.append(h('p', { class: 'resto' }, `Sem votos: ${semNada.map((x) => x.it.nome).join(', ')}`));
         return card;
+      }
+
+      /** Café: um bloco por grupo (Pães, Frios…), com a linha do grupo em cima e os itens dele embaixo. */
+      function cartaoGrupos(l: Lista, todos: Todos) {
+        const e = estat(l, todos);
+        const card = h('article', { class: 'cartao largo' }, cabCartao(l.titulo, e));
+        const grade = h('div', { class: 'grade-sub' });
+        for (const x of e.linhas) {
+          const det = (l.itens.find((it) => it.id === x.it.id) as { detalhe?: string }).detalhe!;
+          const bloco = h('section', { class: 'bloco' }, h('ol', { class: 'rank grupo-linha' }, linhaItem(x, e.responderam, false)));
+          bloco.append(cartaoLista(LISTAS[det], todos, true, true));
+          grade.append(bloco);
+        }
+        card.append(grade);
+        return card;
+      }
+
+      /** O que mais gente marcou ✕, de todas as listas. */
+      function cartaoRejeitados(todos: Todos) {
+        const todasLinhas: { nome: string; onde: string; nao: string[]; total: number }[] = [];
+        for (const l of Object.values(LISTAS)) {
+          const e = estat(l, todos);
+          for (const x of e.linhas) if (x.nao.length) todasLinhas.push({ nome: x.it.nome, onde: l.titulo, nao: x.nao, total: e.responderam });
+        }
+        todasLinhas.sort((a, b) => b.nao.length / b.total - a.nao.length / a.total || b.nao.length - a.nao.length);
+        const top = todasLinhas.slice(0, 15);
+        return h(
+          'article',
+          { class: 'cartao' },
+          h('header', {}, h('h3', {}, '🚫 Mais rejeitados'), h('span', { class: 'meta' }, 'mais ✕ primeiro')),
+          top.length
+            ? h(
+                'ol',
+                { class: 'rank' },
+                ...top.map((x) =>
+                  h(
+                    'li',
+                    { class: 'linha' },
+                    h('span', { class: 'nome' }, x.nome, h('small', {}, ` · ${x.onde}`)),
+                    h('span', { class: 'pts nao' }, `${x.nao.length}/${x.total}`),
+                    pilha(0, x.nao.length, x.total),
+                    h('span', { class: 'l-nao' }, x.nao.join(', ')),
+                  ),
+                ),
+              )
+            : h('p', { class: 'vazio' }, 'Ninguém marcou ✕ ainda.'),
+        );
       }
 
       function desenhar(todos: Todos) {
@@ -123,12 +200,14 @@
         const agua = { muito: [] as string[], tomo: [] as string[], nao: [] as string[] };
         const semNormal: string[] = [];
         const semZero: string[] = [];
+        const semNenhum: string[] = [];
         const restr: [string, string][] = [];
         for (const [n, { dados }] of Object.entries(todos)) {
           if (dados.pizza) votos[dados.pizza].push(n);
           if (dados.aguaComGas) agua[dados.aguaComGas].push(n);
           if (dados.semRefriNormal) semNormal.push(n);
           if (dados.semRefriZero) semZero.push(n);
+          if (dados.semRefriNormal && dados.semRefriZero) semNenhum.push(n);
           if (dados.restricoes?.trim()) restr.push([n, dados.restricoes.trim()]);
         }
         const totalVotos = votos.fubango.length + votos.pizza.length + votos.tanto.length;
@@ -156,6 +235,7 @@
             h(
               'ol',
               { class: 'rank' },
+              linhaQtd('Não bebe refrigerante nenhum', semNenhum, responderam.length, 'nao'),
               linhaQtd('Não bebe refri normal', semNormal, responderam.length, 'nao'),
               linhaQtd('Não bebe refri zero', semZero, responderam.length, 'nao'),
               linhaQtd('Água com gás: gosta muito', agua.muito, responderam.length),
@@ -169,12 +249,20 @@
             h('header', {}, h('h3', {}, '⚠️ Restrições e alergias')),
             restr.length ? h('ul', { class: 'restr' }, ...restr.map(([n, t]) => h('li', {}, h('b', {}, n), ` ${t}`))) : h('p', { class: 'vazio' }, 'Ninguém informou.'),
           ),
+          cartaoRejeitados(todos),
         );
 
         // ---- grupos ----
         $('#pular').replaceChildren(...GRUPOS.map(([id, titulo]) => h('a', { href: `#g-${id}` }, titulo)));
         $('#grupos').replaceChildren(
-          ...GRUPOS.map(([id, titulo, listas]) => h('section', { class: 'grupo', id: `g-${id}` }, h('h2', {}, titulo), h('div', { class: 'grade' }, ...listas.map((l) => cartaoLista(LISTAS[l], todos))))),
+          ...GRUPOS.map(([id, titulo, listas]) =>
+            h(
+              'section',
+              { class: 'grupo', id: `g-${id}` },
+              h('h2', {}, titulo),
+              id === 'cafe' ? cartaoGrupos(LISTAS.cafe, todos) : h('div', { class: 'grade' }, ...listas.map((l) => cartaoLista(LISTAS[l], todos))),
+            ),
+          ),
         );
       }
 
@@ -222,6 +310,26 @@
       .btn { min-height: 2.75rem; padding: 0 1.2rem; border: 0; border-radius: var(--r); background: var(--brasa); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
       .btn:focus-visible, a:focus-visible { outline: 3px solid var(--brasa); outline-offset: 2px; }
 
+      .grade { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)) !important; }
+      .cartao.largo { grid-column: 1 / -1; }
+      .grade-sub { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0.8rem; margin-top: 0.8rem; align-items: start; }
+      .bloco { padding: 0.7rem 0.8rem; border: 1px solid var(--linha); border-radius: 12px; background: var(--fundo); }
+      .grupo-linha { margin: 0 !important; padding-bottom: 0.5rem; border-bottom: 2px solid var(--linha); }
+      .grupo-linha .nome { font-size: 1.05rem; }
+      .sub { margin-top: 0.4rem; }
+      .sub header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+      .sub h4 { margin: 0; font-size: 0.95rem; color: var(--brasa); }
+      .rank .aninhado { display: block; margin: 0.1rem 0 0.4rem 0.6rem; padding: 0.2rem 0 0.4rem 0.8rem; border-left: 3px solid var(--linha); }
+      .pilha { grid-column: 1 / -1; display: flex; height: 9px; border-radius: 999px; background: var(--linha); overflow: hidden; }
+      .p-sim { background: var(--ok); }
+      .p-nao { background: var(--nao); }
+      .legenda { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.1rem 0.8rem; font-size: 0.84rem; }
+      .l-sim { color: var(--ok); font-weight: 700; }
+      .l-nao { grid-column: 1 / -1; color: var(--nao); font-size: 0.84rem; }
+      .l-fav { grid-column: 1 / -1; color: var(--fav); font-size: 0.84rem; }
+      .linha.rejeitado .nome { color: var(--nao); }
+      .pts.nao { color: var(--nao); }
+      .nome small { font-weight: 400; color: var(--suave); }
       .resumo, .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.8rem; align-items: start; }
       .resumo { margin-top: 1rem; }
       .pular { position: sticky; top: 0; z-index: 5; display: flex; gap: 0.5rem; margin: 1.2rem -1rem 0; padding: 0.6rem 1rem; overflow-x: auto; background: var(--fundo); border-bottom: 1px solid var(--linha); }
