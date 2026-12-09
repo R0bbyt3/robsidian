@@ -43,7 +43,7 @@ import { PESSOAS } from '../../features/churrasco/opcoes';
     <div class="aviso" id="aviso" role="alert" hidden></div>
 
     <script>
-      import { ETAPAS, LISTAS, LISTAS_FAVORITOS, MAX_FAVORITOS, PESSOAS, type Dados, type Escolha, type Item } from '../../features/churrasco/opcoes';
+      import { ETAPAS, LISTAS, LISTAS_FAVORITOS, MAX_FAVORITOS, PESSOAS, terminou, type Dados, type Escolha, type Item } from '../../features/churrasco/opcoes';
 
       type Todos = Record<string, { dados: Dados; atualizadoEm: number }>;
       type Fase = 'cafe' | 'churrasco' | 'fubango' | 'bebidas' | 'favoritos' | 'fim';
@@ -235,7 +235,7 @@ import { PESSOAS } from '../../features/churrasco/opcoes';
         $('#fases').replaceChildren(
           ...FASES.map((f) => {
             const deFase = ps.map((p, i) => [p, i] as const).filter(([p]) => p.fase === f.id);
-            const completa = f.id === 'fim' ? !!d.fim : deFase.length > 0 && deFase.every(([p]) => feita(p));
+            const completa = f.id === 'fim' ? terminou(d) : deFase.length > 0 && deFase.every(([p]) => feita(p));
             return botao(`${f.nome}${completa && f.id !== faseAtual ? ' ✓' : ''}`, `fase ${f.id === faseAtual ? 'atual' : ''} ${completa ? 'completa' : ''}`, () => {
               if (f.id === 'fim') idx = ps.length;
               else if (deFase.length) idx = (deFase.find(([p]) => !feita(p)) ?? deFase[0])[1];
@@ -458,7 +458,12 @@ import { PESSOAS } from '../../features/churrasco/opcoes';
 
       /* ---------------- pessoa ---------------- */
       function marcarQuemRespondeu() {
-        for (const b of document.querySelectorAll<HTMLElement>('[data-nome]')) b.querySelector<HTMLElement>('[data-ok]')!.hidden = !todos[b.dataset.nome!]?.dados.fim;
+        for (const b of document.querySelectorAll<HTMLElement>('[data-nome]')) {
+          const t = todos[b.dataset.nome!];
+          const ok = b.querySelector<HTMLElement>('[data-ok]')!;
+          ok.hidden = !t?.dados.fim;
+          ok.textContent = t && terminou(t.dados) ? ' ✓' : ' · falta ★';
+        }
       }
 
       function entrar(nome: string) {

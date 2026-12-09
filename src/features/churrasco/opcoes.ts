@@ -230,6 +230,14 @@ export const LISTAS_FAVORITOS = [
   'carnes', 'acomp', 'sobremesas', 'bolo', 'sorvete', 'fubango', 'sucos', 'refri', 'refri-zero', 'outras',
 ];
 
+/** Listas de favoritos que a pessoa ainda deve (come 2+ itens e não passou pela tela). Não mexe nos dados. */
+export function favoritosPendentes(d: Pick<Dados, 'escolhas' | 'favFeito'>): string[] {
+  return LISTAS_FAVORITOS.filter((l) => (d.escolhas?.[l]?.sim?.length ?? 0) >= 2 && !d.favFeito?.includes(l));
+}
+
+/** Terminou de verdade: chegou ao fim e não deve nenhuma tela de favoritos (inclusive as criadas depois). */
+export const terminou = (d: Dados) => !!d.fim && favoritosPendentes(d).length === 0;
+
 /** Confere e limpa o que veio do navegador: só ids conhecidos; favoritos só entre o que come, no máximo 3. */
 export function limpar(bruto: unknown): Dados | null {
   if (!bruto || typeof bruto !== 'object') return null;

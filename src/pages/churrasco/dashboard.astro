@@ -28,7 +28,7 @@
     </main>
 
     <script>
-      import { LISTAS, PESSOAS, type Dados, type Lista } from '../../features/churrasco/opcoes';
+      import { LISTAS, PESSOAS, favoritosPendentes, terminou, type Dados, type Lista } from '../../features/churrasco/opcoes';
 
       type Todos = Record<string, { dados: Dados; atualizadoEm: number }>;
       const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
@@ -84,10 +84,12 @@
         }
         const linhas = l.itens.map((it) => ({ it, ...st.get(it.id)! })).sort((a, b) => b.p - a.p || b.sim.length - a.sim.length || a.nao.length - b.nao.length);
                 const responderam = Object.values(todos).filter(({ dados }) => dados.escolhas?.[l.id]).length;
+        const devemFav = Object.entries(todos).filter(([, { dados }]) => favoritosPendentes(dados).includes(l.id)).map(([n]) => n);
         const comVoto = linhas.filter((x) => x.p > 0 || x.nao.length || x.sim.length);
         const semNada = linhas.filter((x) => x.p === 0 && !x.nao.length && !x.sim.length);
 
         const card = h('article', { class: 'cartao' }, h('header', {}, h('h3', {}, l.titulo), h('span', { class: 'meta' }, `${responderam} responderam · ${votaram} deram ★`)));
+        if (devemFav.length) card.append(h('p', { class: 'pendente' }, `◐ ainda não escolheram ★ aqui: ${devemFav.join(', ')}`));
         if (!comVoto.length) {
           card.append(h('p', { class: 'vazio' }, 'Ninguém marcou nada ainda.'));
           return card;
@@ -137,9 +139,9 @@
           h(
             'article',
             { class: 'cartao' },
-            h('header', {}, h('h3', {}, 'Quem já terminou'), h('span', { class: 'meta grande' }, `${nomes.filter((n) => todos[n]?.dados.fim).length}/${nomes.length}`)),
-            h('ul', { class: 'pessoas' }, ...nomes.map((n) => (todos[n]?.dados.fim ? h('li', { class: 'sim' }, '✓ ', n) : todos[n] ? h('li', { class: 'meio' }, '◐ ', n) : h('li', { class: 'nao' }, '○ ', n)))),
-            h('p', { class: 'resto' }, '✓ terminou · ◐ começou · ○ ainda não abriu'),
+            h('header', {}, h('h3', {}, 'Quem já terminou'), h('span', { class: 'meta grande' }, `${nomes.filter((n) => todos[n] && terminou(todos[n].dados)).length}/${nomes.length}`)),
+            h('ul', { class: 'pessoas' }, ...nomes.map((n) => (todos[n] && terminou(todos[n].dados) ? h('li', { class: 'sim' }, '✓ ', n) : todos[n]?.dados.fim ? h('li', { class: 'meio' }, '◐ ', n, ' · falta ★') : todos[n] ? h('li', { class: 'meio' }, '◐ ', n) : h('li', { class: 'nao' }, '○ ', n)))),
+            h('p', { class: 'resto' }, '✓ terminou · ◐ começou ou falta escolher ★ · ○ ainda não abriu'),
           ),
           h(
             'article',
@@ -232,6 +234,7 @@
       .cartao h3 { margin: 0; font-size: 1.05rem; }
       .meta { color: var(--suave); font-size: 0.85rem; white-space: nowrap; }
       .meta.grande { color: var(--brasa); font-size: 1.3rem; font-weight: 800; }
+      .pendente { margin: 0.5rem 0 0; color: var(--brasa); font-size: 0.85rem; font-weight: 600; }
       .vazio, .resto { margin: 0.6rem 0 0; color: var(--suave); font-size: 0.88rem; }
 
       .rank { margin: 0.7rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
