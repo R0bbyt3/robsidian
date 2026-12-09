@@ -66,7 +66,7 @@
       }
 
       function cartaoLista(l: Lista, todos: Todos) {
-        const st = new Map(l.itens.map((x) => [x.id, { p: 0, favs: [] as string[], nao: [] as string[] }]));
+        const st = new Map(l.itens.map((x) => [x.id, { p: 0, favs: [] as string[], nao: [] as string[], sim: [] as string[] }]));
         let votaram = 0;
         for (const [nome, { dados }] of Object.entries(todos)) {
           const e = dados.escolhas?.[l.id];
@@ -80,13 +80,14 @@
             }
           }
           for (const n of e.nao) st.get(n)?.nao.push(nome);
+          for (const n of e.sim ?? []) st.get(n)?.sim.push(nome);
         }
-        const linhas = l.itens.map((it) => ({ it, ...st.get(it.id)! })).sort((a, b) => b.p - a.p || a.nao.length - b.nao.length);
-        const max = Math.max(1, ...linhas.map((x) => x.p));
-        const comVoto = linhas.filter((x) => x.p > 0 || x.nao.length);
-        const semNada = linhas.filter((x) => x.p === 0 && !x.nao.length);
+        const linhas = l.itens.map((it) => ({ it, ...st.get(it.id)! })).sort((a, b) => b.p - a.p || b.sim.length - a.sim.length || a.nao.length - b.nao.length);
+                const responderam = Object.values(todos).filter(({ dados }) => dados.escolhas?.[l.id]).length;
+        const comVoto = linhas.filter((x) => x.p > 0 || x.nao.length || x.sim.length);
+        const semNada = linhas.filter((x) => x.p === 0 && !x.nao.length && !x.sim.length);
 
-        const card = h('article', { class: 'cartao' }, h('header', {}, h('h3', {}, l.titulo), h('span', { class: 'meta' }, `${votaram} ${votaram === 1 ? 'pessoa votou' : 'pessoas votaram'}`)));
+        const card = h('article', { class: 'cartao' }, h('header', {}, h('h3', {}, l.titulo), h('span', { class: 'meta' }, `${responderam} responderam · ${votaram} deram ★`)));
         if (!comVoto.length) {
           card.append(h('p', { class: 'vazio' }, 'Ninguém marcou nada ainda.'));
           return card;
@@ -98,10 +99,11 @@
               'li',
               { class: i === 0 && x.p > 0 ? 'top' : '' },
               h('span', { class: 'nome' }, x.it.nome),
-              h('span', { class: 'pts', title: 'Soma dos votos' }, x.p ? num(x.p) : ''),
-              barra(x.p / max),
+              h('span', { class: 'pts', title: 'Soma dos votos de favorito' }, x.p ? `★ ${num(x.p)}` : ''),
+              h('span', { class: 'comem' }, `✓ ${x.sim.length} ${x.sim.length === 1 ? 'come' : 'comem'}${x.nao.length ? ` · ✕ ${x.nao.length} não` : ''}`),
+              barra(responderam ? x.sim.length / responderam : 0, 'come'),
               x.favs.length ? h('span', { class: 'quem fav' }, `★ ${x.favs.join(', ')}`) : null,
-              x.nao.length ? h('span', { class: 'quem nao' }, `✕ ${x.nao.join(', ')}`) : null,
+              x.nao.length ? h('span', { class: 'quem nao' }, `✕ não: ${x.nao.join(', ')}`) : null,
             ),
           );
         });
@@ -115,7 +117,7 @@
         const responderam = nomes.filter((n) => todos[n]);
 
         // ---- resumo ----
-        const votos = { fubango: [] as string[], pizza: [] as string[] };
+        const votos = { fubango: [] as string[], pizza: [] as string[], tanto: [] as string[] };
         const agua = { muito: [] as string[], tomo: [] as string[], nao: [] as string[] };
         const semNormal: string[] = [];
         const semZero: string[] = [];
@@ -123,11 +125,11 @@
         for (const [n, { dados }] of Object.entries(todos)) {
           if (dados.pizza) votos[dados.pizza].push(n);
           if (dados.aguaComGas) agua[dados.aguaComGas].push(n);
-          if (dados.semRefri || dados.semRefriNormal) semNormal.push(n);
-          if (dados.semRefri || dados.semRefriZero) semZero.push(n);
+          if (dados.semRefriNormal) semNormal.push(n);
+          if (dados.semRefriZero) semZero.push(n);
           if (dados.restricoes?.trim()) restr.push([n, dados.restricoes.trim()]);
         }
-        const totalVotos = votos.fubango.length + votos.pizza.length;
+        const totalVotos = votos.fubango.length + votos.pizza.length + votos.tanto.length;
         const linhaQtd = (rot: string, ns: string[], total: number, cls = '') =>
           h('li', {}, h('span', { class: 'nome' }, rot), h('span', { class: 'pts' }, String(ns.length)), barra(total ? ns.length / total : 0, cls), ns.length ? h('span', { class: 'quem' }, ns.join(', ')) : null);
 
@@ -135,14 +137,15 @@
           h(
             'article',
             { class: 'cartao' },
-            h('header', {}, h('h3', {}, 'Quem já respondeu'), h('span', { class: 'meta grande' }, `${responderam.length}/${nomes.length}`)),
-            h('ul', { class: 'pessoas' }, ...nomes.map((n) => h('li', { class: todos[n] ? 'sim' : 'nao' }, todos[n] ? '✓ ' : '○ ', n))),
+            h('header', {}, h('h3', {}, 'Quem já terminou'), h('span', { class: 'meta grande' }, `${nomes.filter((n) => todos[n]?.dados.fim).length}/${nomes.length}`)),
+            h('ul', { class: 'pessoas' }, ...nomes.map((n) => (todos[n]?.dados.fim ? h('li', { class: 'sim' }, '✓ ', n) : todos[n] ? h('li', { class: 'meio' }, '◐ ', n) : h('li', { class: 'nao' }, '○ ', n)))),
+            h('p', { class: 'resto' }, '✓ terminou · ◐ começou · ○ ainda não abriu'),
           ),
           h(
             'article',
             { class: 'cartao' },
             h('header', {}, h('h3', {}, 'Sábado à noite'), h('span', { class: 'meta' }, `${totalVotos} votos`)),
-            h('ol', { class: 'rank' }, linhaQtd('Churrasco + jantar fubango', votos.fubango, totalVotos), linhaQtd('Churrasco menor + pizza', votos.pizza, totalVotos, 'outra')),
+            h('ol', { class: 'rank' }, linhaQtd('Churrasco + jantar fubango', votos.fubango, totalVotos), linhaQtd('Churrasco menor + pizza', votos.pizza, totalVotos, 'outra'), linhaQtd('Tanto faz', votos.tanto, totalVotos, 'cinza')),
           ),
           h(
             'article',
@@ -240,6 +243,9 @@
       .barra::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: inherit; background: var(--brasa); }
       .barra.outra::after { background: var(--azul); }
       .barra.nao::after { background: var(--nao); }
+      .barra.come::after { background: var(--ok); }
+      .barra.cinza::after { background: var(--suave); }
+      .rank .comem { grid-column: 1 / -1; font-size: 0.84rem; font-weight: 600; }
       .quem { grid-column: 1 / -1; font-size: 0.84rem; color: var(--suave); }
       .quem.fav { color: var(--fav); }
       .quem.nao { color: var(--nao); }
@@ -248,6 +254,7 @@
       .pessoas li { padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.9rem; font-weight: 600; }
       .pessoas .sim { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
       .pessoas .nao { background: var(--linha); color: var(--suave); }
+      .pessoas .meio { background: color-mix(in srgb, var(--brasa) 16%, transparent); color: var(--brasa); }
       .restr { margin: 0.6rem 0 0; padding-left: 1.1rem; }
       .restr li { margin: 0.25rem 0; }
       main { padding-bottom: 3rem; }
