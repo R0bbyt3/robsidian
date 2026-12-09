@@ -261,7 +261,7 @@
               'section',
               { class: 'grupo', id: `g-${id}` },
               h('h2', {}, titulo),
-              id === 'cafe' ? cartaoGrupos(LISTAS.cafe, todos) : h('div', { class: 'grade' }, ...listas.map((l) => cartaoLista(LISTAS[l], todos))),
+              id === 'cafe' ? cartaoGrupos(LISTAS.cafe, todos) : h('div', { class: 'grade', style: `--n: ${listas.length}` }, ...listas.map((l) => cartaoLista(LISTAS[l], todos))),
             ),
           ),
         );
@@ -329,8 +329,12 @@
       .pts.nao { color: var(--nao); }
       .nome small { font-weight: 400; color: var(--suave); }
       /* colunas que se encaixam (sem buracos): 1 no celular, 2–3 no computador; cada cartão fica inteiro numa coluna */
-      .resumo, .grade, .grade-sub { columns: 3 22rem; column-gap: 0.9rem; }
-      .resumo > *, .grade > *, .grade-sub > * { break-inside: avoid; margin: 0 0 0.9rem; }
+      .resumo, .grade-sub { columns: 3 22rem; column-gap: 0.9rem; }
+      .resumo > *, .grade-sub > * { break-inside: avoid; margin: 0 0 0.9rem; }
+      /* seções com listas (churrasco, bebidas…): uma lista por coluna, lado a lado no computador */
+      .grade { display: grid; gap: 0.9rem; align-items: start; }
+      @media (min-width: 48rem) { .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (min-width: 64rem) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
       .grade-sub { margin-top: 0.9rem; }
       .resumo { margin-top: 1rem; }
       .pular { position: sticky; top: 0; z-index: 5; display: flex; gap: 0.5rem; margin: 1.2rem -1rem 0; padding: 0.6rem 1rem; overflow-x: auto; background: var(--fundo); border-bottom: 1px solid var(--linha); }
