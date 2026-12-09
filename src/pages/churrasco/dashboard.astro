@@ -311,9 +311,6 @@
       .btn { min-height: 2.75rem; padding: 0 1.2rem; border: 0; border-radius: var(--r); background: var(--brasa); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
       .btn:focus-visible, a:focus-visible { outline: 3px solid var(--brasa); outline-offset: 2px; }
 
-      .grade { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)) !important; }
-      .cartao.largo { grid-column: 1 / -1; }
-      .grade-sub { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0.8rem; margin-top: 0.8rem; align-items: start; }
       .bloco { padding: 0.7rem 0.8rem; border: 1px solid var(--linha); border-radius: 12px; background: var(--fundo); }
       .grupo-linha { margin: 0 !important; padding-bottom: 0.5rem; border-bottom: 2px solid var(--linha); }
       .grupo-linha .nome { font-size: 1.05rem; }
@@ -331,7 +328,10 @@
       .linha.rejeitado .nome { color: var(--nao); }
       .pts.nao { color: var(--nao); }
       .nome small { font-weight: 400; color: var(--suave); }
-      .resumo, .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.8rem; align-items: start; }
+      /* colunas que se encaixam (sem buracos): 1 no celular, 2–3 no computador; cada cartão fica inteiro numa coluna */
+      .resumo, .grade, .grade-sub { columns: 3 22rem; column-gap: 0.9rem; }
+      .resumo > *, .grade > *, .grade-sub > * { break-inside: avoid; margin: 0 0 0.9rem; }
+      .grade-sub { margin-top: 0.9rem; }
       .resumo { margin-top: 1rem; }
       .pular { position: sticky; top: 0; z-index: 5; display: flex; gap: 0.5rem; margin: 1.2rem -1rem 0; padding: 0.6rem 1rem; overflow-x: auto; background: var(--fundo); border-bottom: 1px solid var(--linha); }
       .pular a { flex: none; padding: 0.4rem 0.8rem; border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); color: var(--tinta); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
