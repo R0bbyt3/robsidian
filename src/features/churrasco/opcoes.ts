@@ -207,19 +207,27 @@ export const ETAPAS = [
 
 export const MAX_FAVORITOS = 3;
 
-export type Escolha = { fav: string[]; nao: string[] };
+/** sim = come/bebe · nao = não consome · fav = até 3 favoritos (sempre dentro de sim) */
+export type Escolha = { sim: string[]; nao: string[]; fav: string[] };
 export type Dados = {
   escolhas: Record<string, Escolha>;
-  /** "Não bebo refrigerante" e afins */
-  semRefri?: boolean;
+  /** perguntas de sim/não sobre refrigerante (undefined = ainda não respondeu) */
   semRefriNormal?: boolean;
   semRefriZero?: boolean;
   aguaComGas?: 'muito' | 'tomo' | 'nao';
-  pizza?: 'fubango' | 'pizza';
+  pizza?: 'fubango' | 'pizza' | 'tanto';
   restricoes?: string;
+  /** listas em que a pessoa já passou pela tela de favoritos */
+  favFeito?: string[];
+  restricoesVisto?: boolean;
+  /** chegou ao fim pelo menos uma vez */
+  fim?: boolean;
 };
 
-/** Confere e limpa o que veio do navegador: só ids conhecidos, no máximo 3 favoritos. */
+/** Listas que ganham tela de favoritos no fim (se a pessoa come pelo menos 2 itens). */
+export const LISTAS_FAVORITOS = ['cafe', 'carnes', 'acomp', 'sobremesas', 'bolo', 'sorvete', 'fubango', 'sucos', 'refri', 'refri-zero', 'outras'];
+
+/** Confere e limpa o que veio do navegador: só ids conhecidos; favoritos só entre o que come, no máximo 3. */
 export function limpar(bruto: unknown): Dados | null {
   if (!bruto || typeof bruto !== 'object') return null;
   const b = bruto as Record<string, unknown>;
@@ -230,18 +238,21 @@ export function limpar(bruto: unknown): Dados | null {
     if (!def || !v || typeof v !== 'object') continue;
     const ids = new Set(def.itens.map((x) => x.id));
     const arr = (x: unknown) => (Array.isArray(x) ? [...new Set(x.filter((y): y is string => typeof y === 'string' && ids.has(y)))] : []);
-    const fav = arr((v as Escolha).fav).slice(0, MAX_FAVORITOS);
-    const nao = arr((v as Escolha).nao).filter((x) => !fav.includes(x));
-    if (fav.length || nao.length) escolhas[lista] = { fav, nao };
+    const nao = arr((v as Escolha).nao);
+    const sim = arr((v as Escolha).sim).filter((x) => !nao.includes(x));
+    const fav = arr((v as Escolha).fav).filter((x) => sim.includes(x)).slice(0, MAX_FAVORITOS);
+    if (sim.length || nao.length) escolhas[lista] = { sim, nao, fav };
   }
-  const sim = (x: unknown) => x === true;
+  const bool = (x: unknown) => (typeof x === 'boolean' ? x : undefined);
   return {
     escolhas,
-    semRefri: sim(b.semRefri),
-    semRefriNormal: sim(b.semRefriNormal),
-    semRefriZero: sim(b.semRefriZero),
+    semRefriNormal: bool(b.semRefriNormal),
+    semRefriZero: bool(b.semRefriZero),
     aguaComGas: b.aguaComGas === 'muito' || b.aguaComGas === 'tomo' || b.aguaComGas === 'nao' ? b.aguaComGas : undefined,
-    pizza: b.pizza === 'fubango' || b.pizza === 'pizza' ? b.pizza : undefined,
+    pizza: b.pizza === 'fubango' || b.pizza === 'pizza' || b.pizza === 'tanto' ? b.pizza : undefined,
     restricoes: typeof b.restricoes === 'string' ? b.restricoes.slice(0, 500) : undefined,
+    favFeito: Array.isArray(b.favFeito) ? b.favFeito.filter((x): x is string => typeof x === 'string' && x in LISTAS) : [],
+    restricoesVisto: b.restricoesVisto === true,
+    fim: b.fim === true,
   };
 }

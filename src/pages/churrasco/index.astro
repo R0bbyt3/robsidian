@@ -1,9 +1,9 @@
 ---
 // ⚠️ PROVISÓRIO — NÃO SERÁ MANTIDO. Sai do site depois da viagem (como remover: src/features/churrasco/LEIA-ME.md).
-// /churrasco — escolhas de comida da viagem. Sem link em lugar nenhum do site, fora da busca e do Google.
+// /churrasco — escolhas de comida da viagem, uma pergunta por vez:
+//   1) quem é você → 2) "come / não come" item a item (com voltar e progresso) → 3) favoritos entre o que come → 4) resumo.
 // Desacoplada do robsidian de propósito: não usa Starlight nem os tokens do site, só a hospedagem e o banco.
-// Dados e listas: src/features/churrasco/opcoes.ts. Rotas: /api/churrasco.
-import { ETAPAS, PESSOAS } from '../../features/churrasco/opcoes';
+import { PESSOAS } from '../../features/churrasco/opcoes';
 ---
 
 <!doctype html>
@@ -16,94 +16,132 @@ import { ETAPAS, PESSOAS } from '../../features/churrasco/opcoes';
     <title>Viagem · o que vamos comer</title>
   </head>
   <body data-pagefind-ignore="all">
-    <header class="topo">
-      <div class="topo-linha">
-        <h1>🔥 Viagem · o que vamos comer</h1>
+    <!-- 1. quem é você -->
+    <section id="quem" class="pagina">
+      <h1>🔥 Viagem · o que vamos comer</h1>
+      <p class="lead">Uma pergunta por vez: você só diz se come ou não. No fim, escolhe seus favoritos. Leva uns 5 minutos.</p>
+      <h2>Quem é você?</h2>
+      <div class="nomes" id="nomes">
+        {PESSOAS.map((p) => <button type="button" class="nome" data-nome={p}>{p}<span class="nome-ok" data-ok hidden> ✓</span></button>)}
       </div>
-      <label class="quem">
-        <span>Quem é você?</span>
-        <select id="pessoa">
-          <option value="">Escolha seu nome…</option>
-          {PESSOAS.map((p) => <option value={p}>{p}</option>)}
-        </select>
-      </label>
-    </header>
+      <p class="rodape"><a href="/churrasco/dashboard/">📊 Ver resultados do grupo</a></p>
+    </section>
 
-    <main id="app" hidden>
-      <details class="como" open>
-        <summary>Como marcar</summary>
-        <ul>
-          <li><b class="i-fav">★</b> <b>Favorito:</b> até 3 por lista. <b>Não precisa marcar 3.</b></li>
-          <li>Você tem <b>1 voto por lista</b>, dividido entre seus favoritos: 1 favorito = voto inteiro · 2 = ½ cada · 3 = ⅓ cada. Quanto menos favoritos, mais peso cada um tem.</li>
-          <li><b class="i-nao">✕</b> <b>Não consumo:</b> quantos quiser.</li>
-          <li>Sem marcar nada = "como de boa".</li>
-          <li>Salva sozinho a cada toque.</li>
-        </ul>
-      </details>
-
-      <nav class="viagem" aria-label="Etapas da viagem">
-        <ol>
-          {
-            ETAPAS.map((e) => (
-              <li>
-                <button type="button" class="etapa" data-etapa={e.id} data-secao={e.secao}>
-                  <span class="etapa-dia">{e.dia}</span>
-                  <span class="etapa-nome">{e.nome}</span>
-                  <span class="etapa-ok" aria-hidden="true">✓</span>
-                </button>
-              </li>
-            ))
-          }
-        </ol>
-        <div class="extras">
-          <button type="button" class="aba" data-secao="bebidas">🥤 Bebidas <small>(viagem toda)</small> <span class="etapa-ok" aria-hidden="true">✓</span></button>
-          <a class="aba" href="/churrasco/dashboard/">📊 Ver resultados</a>
+    <!-- 2–4. perguntas, favoritos e resumo -->
+    <section id="fluxo" class="pagina" hidden>
+      <header class="cab">
+        <div class="cab-linha">
+          <button type="button" class="link" id="trocar">← <span id="quem-nome"></span></button>
+          <span class="salvo" id="status" aria-live="polite"></span>
         </div>
-      </nav>
-
-      <section class="tela" id="tela" aria-live="polite"></section>
-
-      <section class="cartao restricoes">
-        <label for="restricoes"><b>Alguma restrição ou alergia?</b> <small>(vegetariano, alergia a algo…)</small></label>
-        <textarea id="restricoes" rows="2" maxlength="500" placeholder="Opcional"></textarea>
-      </section>
-    </main>
-
-    <footer class="barra" id="barra" hidden>
-      <span id="status" class="status">—</span>
-      <button type="button" id="salvar" class="btn-salvar">Salvar</button>
-    </footer>
+        <div class="progresso" aria-hidden="true"><span id="barra"></span></div>
+        <nav class="fases" id="fases" aria-label="Partes"></nav>
+      </header>
+      <div id="tela" class="tela"></div>
+    </section>
 
     <div class="aviso" id="aviso" role="alert" hidden></div>
 
     <script>
-      import { ETAPAS, LISTAS, MAX_FAVORITOS, SECOES, type Dados, type Escolha, type Lista } from '../../features/churrasco/opcoes';
+      import { ETAPAS, LISTAS, LISTAS_FAVORITOS, MAX_FAVORITOS, PESSOAS, type Dados, type Escolha, type Item } from '../../features/churrasco/opcoes';
 
       type Todos = Record<string, { dados: Dados; atualizadoEm: number }>;
+      type Fase = 'cafe' | 'churrasco' | 'fubango' | 'bebidas' | 'favoritos' | 'fim';
+      type Pergunta =
+        | { tipo: 'item'; fase: Fase; lista: string; item: Item; contexto: string; verbo: 'come' | 'bebe' }
+        | { tipo: 'refri'; fase: Fase; chave: 'semRefriNormal' | 'semRefriZero'; texto: string }
+        | { tipo: 'agua'; fase: Fase }
+        | { tipo: 'pizza'; fase: Fase }
+        | { tipo: 'fav'; fase: Fase; lista: string }
+        | { tipo: 'restricoes'; fase: Fase };
+
+      const FASES: { id: Fase; nome: string }[] = [
+        { id: 'cafe', nome: '☕ Café' },
+        { id: 'churrasco', nome: '🔥 Churrasco' },
+        { id: 'fubango', nome: '🍝 Fubango' },
+        { id: 'bebidas', nome: '🥤 Bebidas' },
+        { id: 'favoritos', nome: '★ Favoritos' },
+        { id: 'fim', nome: '✔ Fim' },
+      ];
+      const valePara = (secao: string) =>
+        ETAPAS.filter((e) => e.secao === secao)
+          .map((e) => `${e.dia} ${e.nome.toLowerCase()}`)
+          .join(' · ');
+      const CONTEXTO: Record<string, string> = {
+        cafe: `☕ Café da manhã e lanche · vale para ${valePara('cafe')}`,
+        carnes: '🔥 Churrasco · carnes',
+        acomp: '🔥 Churrasco · acompanhamentos',
+        sobremesas: '🔥 Churrasco · sobremesas',
+        bolo: '🔥 Sobremesa · bolo',
+        sorvete: '🔥 Sobremesa · sorvete de pote',
+        fubango: `🍝 Comida fubango · vale para ${valePara('fubango')}`,
+        sucos: '🥤 Sucos de caixa',
+        refri: '🥤 Refrigerante normal',
+        'refri-zero': '🥤 Refrigerante zero',
+        outras: '🥤 Outras bebidas',
+      };
+      for (const g of LISTAS.cafe.itens) if (g.detalhe) CONTEXTO[g.detalhe] = `☕ Café e lanche · ${g.nome.toLowerCase()}`;
+
       const CHAVE = 'churrasco-pessoa';
       const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
-      const sel = $<HTMLSelectElement>('#pessoa');
-      const app = $('#app');
       const tela = $('#tela');
-      const barra = $('#barra');
-      const status = $('#status');
-      const restricoes = $<HTMLTextAreaElement>('#restricoes');
 
       let todos: Todos = {};
       let pessoa = '';
       let d: Dados = { escolhas: {} };
-      let secao = 'cafe';
+      let idx = 0;
       let sujo = false;
       let timer = 0;
       let salvando: Promise<void> | null = null;
-      const abertos = new Map<string, boolean>(); // detalhes abertos/fechados à mão (padrão: aberto se for favorito)
 
-      /* ---------- dados ---------- */
-      const vazio = (): Dados => ({ escolhas: {} });
-      const esc = (lista: string): Escolha => (d.escolhas[lista] ??= { fav: [], nao: [] });
-      /** a lista e as listas de detalhe dela (bolo, sorvete, grupos do café) */
-      const comDetalhes = (listas: readonly string[]) => listas.flatMap((l) => [l, ...LISTAS[l].itens.flatMap((x) => (x.detalhe ? [x.detalhe] : []))]);
-      const temAlgo = (listas: readonly string[], dd: Dados = d) => comDetalhes(listas).some((l) => !!dd.escolhas?.[l] && (dd.escolhas[l].fav.length > 0 || dd.escolhas[l].nao.length > 0));
+      /* ---------------- dados ---------------- */
+      const esc = (lista: string): Escolha => (d.escolhas[lista] ??= { sim: [], nao: [], fav: [] });
+      const come = (lista: string, item: string) => !!d.escolhas[lista]?.sim.includes(item);
+      const respondido = (lista: string, item: string) => come(lista, item) || !!d.escolhas[lista]?.nao.includes(item);
+
+      /** A lista de perguntas depende das respostas (ex.: só pergunta tipos de bolo para quem come bolo). */
+      function perguntas(): Pergunta[] {
+        const ps: Pergunta[] = [];
+        const bloco = (fase: Fase, lista: string, verbo: 'come' | 'bebe' = 'come') => {
+          for (const item of LISTAS[lista].itens) {
+            ps.push({ tipo: 'item', fase, lista, item, contexto: CONTEXTO[lista], verbo });
+            if (item.detalhe && come(lista, item.id)) bloco(fase, item.detalhe, verbo);
+          }
+        };
+        bloco('cafe', 'cafe');
+        bloco('churrasco', 'carnes');
+        bloco('churrasco', 'acomp');
+        bloco('churrasco', 'sobremesas');
+        ps.push({ tipo: 'pizza', fase: 'fubango' });
+        bloco('fubango', 'fubango');
+        bloco('bebidas', 'sucos', 'bebe');
+        ps.push({ tipo: 'refri', fase: 'bebidas', chave: 'semRefriNormal', texto: 'Você bebe refrigerante normal (com açúcar)?' });
+        if (d.semRefriNormal === false) bloco('bebidas', 'refri', 'bebe');
+        ps.push({ tipo: 'refri', fase: 'bebidas', chave: 'semRefriZero', texto: 'Você bebe refrigerante zero?' });
+        if (d.semRefriZero === false) bloco('bebidas', 'refri-zero', 'bebe');
+        ps.push({ tipo: 'agua', fase: 'bebidas' });
+        bloco('bebidas', 'outras', 'bebe');
+        for (const l of LISTAS_FAVORITOS) if ((d.escolhas[l]?.sim.length ?? 0) >= 2) ps.push({ tipo: 'fav', fase: 'favoritos', lista: l });
+        ps.push({ tipo: 'restricoes', fase: 'favoritos' });
+        return ps;
+      }
+
+      function feita(p: Pergunta) {
+        switch (p.tipo) {
+          case 'item':
+            return respondido(p.lista, p.item.id);
+          case 'refri':
+            return typeof d[p.chave] === 'boolean';
+          case 'agua':
+            return !!d.aguaComGas;
+          case 'pizza':
+            return !!d.pizza;
+          case 'fav':
+            return !!d.favFeito?.includes(p.lista);
+          case 'restricoes':
+            return !!d.restricoesVisto;
+        }
+      }
 
       async function carregar() {
         const r = await fetch('/api/churrasco', { cache: 'no-store' });
@@ -113,10 +151,9 @@ import { ETAPAS, PESSOAS } from '../../features/churrasco/opcoes';
 
       function mudou() {
         sujo = true;
-        pintarStatus('Salvando…');
+        pintarStatus('salvando…');
         clearTimeout(timer);
-        timer = window.setTimeout(salvar, 700);
-        pintarEtapas();
+        timer = window.setTimeout(salvar, 500);
       }
 
       async function salvar() {
@@ -125,26 +162,31 @@ import { ETAPAS, PESSOAS } from '../../features/churrasco/opcoes';
         if (salvando) await salvando;
         if (!sujo) return;
         sujo = false;
-        const enviado = JSON.stringify({ pessoa, dados: d });
-        salvando = fetch('/api/churrasco', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: enviado })
+        salvando = fetch('/api/churrasco', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pessoa, dados: d }) })
           .then(async (r) => {
             if (!r.ok) throw new Error(String(r.status));
             const { atualizadoEm } = await r.json();
             todos[pessoa] = { dados: structuredClone(d), atualizadoEm };
-            if (!sujo) pintarStatus(`Salvo ✓ ${new Date(atualizadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`, 'ok');
+            if (!sujo) pintarStatus('salvo ✓', 'ok');
           })
           .catch(() => {
             sujo = true;
-            pintarStatus('Não salvou. Sem internet? Toque em Salvar.', 'erro');
+            pintarStatus('não salvou · toque para tentar', 'erro');
           })
           .finally(() => (salvando = null));
         await salvando;
       }
 
       function pintarStatus(t: string, tipo = '') {
-        status.textContent = t;
-        status.className = `status ${tipo}`;
+        const s = $('#status');
+        s.textContent = t;
+        s.className = `salvo ${tipo}`;
       }
+      $('#status').addEventListener('click', () => {
+        if (!sujo) return;
+        pintarStatus('salvando…');
+        salvar();
+      });
 
       let avisoTimer = 0;
       function avisar(t: string) {
@@ -155,224 +197,314 @@ import { ETAPAS, PESSOAS } from '../../features/churrasco/opcoes';
         avisoTimer = window.setTimeout(() => (a.hidden = true), 2600);
       }
 
-      /* ---------- marcar ---------- */
-      function marcar(lista: string, item: string, tipo: 'fav' | 'nao') {
+      /* ---------------- respostas ---------------- */
+      function responderItem(lista: string, item: Item, sim: boolean) {
         const e = esc(lista);
-        const outro = tipo === 'fav' ? 'nao' : 'fav';
-        if (e[tipo].includes(item)) e[tipo] = e[tipo].filter((x) => x !== item);
-        else {
-          if (tipo === 'fav' && e.fav.length >= MAX_FAVORITOS) return avisar(`Já tem ${MAX_FAVORITOS} favoritos aqui. Tire um antes.`);
-          e[tipo].push(item);
-          e[outro] = e[outro].filter((x) => x !== item);
-        }
+        e.sim = e.sim.filter((x) => x !== item.id);
+        e.nao = e.nao.filter((x) => x !== item.id);
+        e.fav = e.fav.filter((x) => x !== item.id || sim);
+        (sim ? e.sim : e.nao).push(item.id);
+        if (!sim && item.detalhe) delete d.escolhas[item.detalhe]; // não come bolo → esquece os tipos de bolo
+        avancar();
+      }
+
+      function avancar() {
         mudou();
+        idx++;
         desenhar();
       }
 
-      /* ---------- desenhar ---------- */
-      const h = (tag: string, attrs: Record<string, string | boolean | undefined> = {}, ...filhos: (Node | string | null | undefined | false)[]) => {
+      /* ---------------- desenho ---------------- */
+      const h = (tag: string, attrs: Record<string, string | undefined> = {}, ...filhos: (Node | string | null | false | undefined)[]) => {
         const el = document.createElement(tag);
-        for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== false) el.setAttribute(k, v === true ? '' : v);
+        for (const [k, v] of Object.entries(attrs)) if (v !== undefined) el.setAttribute(k, v);
         for (const f of filhos) if (f) el.append(f);
         return el;
       };
-      const peso = (n: number) => (n === 1 ? 'vale 1 voto' : n === 2 ? 'cada um vale ½' : n === 3 ? 'cada um vale ⅓' : '');
+      const botao = (rotulo: string | Node, cls: string, aoClicar: () => void, extra: Record<string, string> = {}) => {
+        const b = h('button', { type: 'button', class: cls, ...extra }, rotulo);
+        b.addEventListener('click', aoClicar);
+        return b;
+      };
+      const pesoTexto = (n: number) => (n === 0 ? 'Nenhum marcado (tudo bem).' : n === 1 ? '1 favorito: vale o voto inteiro.' : n === 2 ? '2 favoritos: cada um vale ½ voto.' : '3 favoritos: cada um vale ⅓ de voto.');
 
-      function cartaoLista(l: Lista, opts: { desligada?: string; aninhada?: boolean } = {}) {
-        const e = d.escolhas[l.id] ?? { fav: [], nao: [] };
-        const cab = h(
-          'div',
-          { class: 'lista-cab' },
-          h(opts.aninhada ? 'h4' : 'h3', {}, l.titulo),
-          h('span', { class: `contador ${e.fav.length ? 'tem' : ''}` }, `★ ${e.fav.length}/${MAX_FAVORITOS}${e.fav.length ? ' · ' + peso(e.fav.length) : ''}`),
-        );
-        const card = h('div', { class: `cartao lista ${opts.aninhada ? 'aninhada' : ''} ${opts.desligada ? 'desligada' : ''}` }, cab);
-        if (l.ajuda) card.append(h('p', { class: 'ajuda' }, l.ajuda));
-        if (opts.desligada) {
-          card.append(h('p', { class: 'ajuda' }, opts.desligada));
-          return card;
-        }
-        const ul = h('ul', { class: 'itens' });
-        for (const it of l.itens) {
-          const fav = e.fav.includes(it.id);
-          const nao = e.nao.includes(it.id);
-          const li = h('li', { class: `item ${fav ? 'e-fav' : ''} ${nao ? 'e-nao' : ''}` });
-          const texto = h('div', { class: 'item-texto' }, h('span', { class: 'item-nome' }, it.nome));
-          if (it.preco) texto.append(h('span', { class: 'item-preco' }, it.preco));
-          if (it.descricao) texto.append(h('span', { class: 'item-desc' }, it.descricao));
-          const bFav = h('button', { type: 'button', class: 'b-fav', 'aria-pressed': String(fav), 'aria-label': `Favorito: ${it.nome}` }, '★');
-          const bNao = h('button', { type: 'button', class: 'b-nao', 'aria-pressed': String(nao), 'aria-label': `Não consumo: ${it.nome}` }, '✕');
-          bFav.addEventListener('click', () => marcar(l.id, it.id, 'fav'));
-          bNao.addEventListener('click', () => marcar(l.id, it.id, 'nao'));
-          li.append(texto, h('div', { class: 'item-botoes' }, bFav, bNao));
-          ul.append(li);
-          const sub = it.detalhe ? LISTAS[it.detalhe] : undefined;
-          if (sub && !nao) {
-            const chave = `${l.id}/${it.id}`;
-            const aberto = abertos.get(chave) ?? fav;
-            const subEsc = d.escolhas[sub.id];
-            const marcados = subEsc ? subEsc.fav.length + subEsc.nao.length : 0;
-            const bAbrir = h('button', { type: 'button', class: 'b-detalhar', 'aria-expanded': String(aberto) }, `${aberto ? '▾' : '▸'} Detalhar ${it.nome.toLowerCase()}${marcados ? ` (${marcados} marcados)` : ''}`);
-            bAbrir.addEventListener('click', () => {
-              abertos.set(chave, !aberto);
+      function topo(ps: Pergunta[]) {
+        const feitas = ps.filter(feita).length;
+        $('#barra').style.width = `${Math.round((100 * feitas) / Math.max(1, ps.length))}%`;
+        const faseAtual: Fase = idx >= ps.length ? 'fim' : ps[idx].fase;
+        $('#fases').replaceChildren(
+          ...FASES.map((f) => {
+            const deFase = ps.map((p, i) => [p, i] as const).filter(([p]) => p.fase === f.id);
+            const completa = f.id === 'fim' ? !!d.fim : deFase.length > 0 && deFase.every(([p]) => feita(p));
+            return botao(`${f.nome}${completa && f.id !== faseAtual ? ' ✓' : ''}`, `fase ${f.id === faseAtual ? 'atual' : ''} ${completa ? 'completa' : ''}`, () => {
+              if (f.id === 'fim') idx = ps.length;
+              else if (deFase.length) idx = (deFase.find(([p]) => !feita(p)) ?? deFase[0])[1];
               desenhar();
             });
-            const liSub = h('li', { class: 'detalhe' }, bAbrir);
-            if (aberto) liSub.append(cartaoLista(sub, { aninhada: true }));
-            ul.append(liSub);
-          }
-        }
-        card.append(ul);
+          }),
+        );
+        $('#fases').querySelector<HTMLElement>('.atual')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+        return { feitas, total: ps.length };
+      }
+
+      function rodapeNav(ps: Pergunta[], pular?: string) {
+        const nav = h('div', { class: 'nav' });
+        nav.append(
+          botao('← Voltar', 'link', () => {
+            if (idx > 0) idx--;
+            desenhar();
+          }, idx === 0 ? { disabled: '' } : {}),
+        );
+        if (pular) nav.append(botao(pular, 'link', () => { idx++; desenhar(); }));
+        nav.append(h('span', { class: 'conta' }, `${Math.min(idx + 1, ps.length)} de ${ps.length}`));
+        return nav;
+      }
+
+      function telaItem(p: Extract<Pergunta, { tipo: 'item' }>, ps: Pergunta[]) {
+        const marcadoSim = come(p.lista, p.item.id);
+        const marcadoNao = !!d.escolhas[p.lista]?.nao.includes(p.item.id);
+        const sim = p.verbo === 'bebe' ? 'Bebo' : 'Como';
+        const nao = p.verbo === 'bebe' ? 'Não bebo' : 'Não como';
+        const grupo = p.lista === 'cafe' || p.lista === 'sobremesas';
+        return h(
+          'div',
+          { class: 'cartao pergunta' },
+          h('p', { class: 'contexto' }, p.contexto),
+          h('p', { class: 'q' }, p.verbo === 'bebe' ? 'Você bebe…' : 'Você come…'),
+          h('p', { class: 'item' }, p.item.nome),
+          p.item.descricao ? h('p', { class: 'desc' }, p.item.descricao) : null,
+          p.item.preco ? h('p', { class: 'desc' }, p.item.preco) : null,
+          grupo && p.item.detalhe ? h('p', { class: 'desc' }, 'Se sim, depois pergunto os tipos.') : null,
+          h(
+            'div',
+            { class: 'escolha' },
+            botao(h('span', {}, '✓ ', sim), `grande sim ${marcadoSim ? 'marcado' : ''}`, () => responderItem(p.lista, p.item, true), { 'aria-pressed': String(marcadoSim) }),
+            botao(h('span', {}, '✕ ', nao), `grande nao ${marcadoNao ? 'marcado' : ''}`, () => responderItem(p.lista, p.item, false), { 'aria-pressed': String(marcadoNao) }),
+          ),
+          rodapeNav(ps),
+        );
+      }
+
+      function telaOpcoes(contexto: string, pergunta: string, atual: string | undefined, opcoes: [string, string, string?][], aoEscolher: (v: string) => void, ps: Pergunta[]) {
+        return h(
+          'div',
+          { class: 'cartao pergunta' },
+          h('p', { class: 'contexto' }, contexto),
+          h('p', { class: 'item menor' }, pergunta),
+          h('div', { class: 'escolha coluna' }, ...opcoes.map(([v, rot, cls]) => botao(rot, `grande ${cls ?? ''} ${atual === v ? 'marcado' : ''}`, () => aoEscolher(v), { 'aria-pressed': String(atual === v) }))),
+          rodapeNav(ps),
+        );
+      }
+
+      function telaFav(lista: string, ps: Pergunta[]) {
+        const e = esc(lista);
+        const itens = LISTAS[lista].itens.filter((x) => e.sim.includes(x.id));
+        const contador = h('p', { class: 'peso' }, pesoTexto(e.fav.length));
+        const grade = h('div', { class: 'chips' });
+        const pintar = () => {
+          contador.textContent = pesoTexto(e.fav.length);
+          for (const b of grade.querySelectorAll<HTMLElement>('[data-id]')) b.setAttribute('aria-pressed', String(e.fav.includes(b.dataset.id!)));
+          continuar.textContent = e.fav.length ? 'Continuar →' : 'Sem favorito, continuar →';
+        };
+        for (const it of itens)
+          grade.append(
+            botao(it.nome, 'chip', () => {
+              if (e.fav.includes(it.id)) e.fav = e.fav.filter((x) => x !== it.id);
+              else if (e.fav.length >= MAX_FAVORITOS) return avisar('Já tem 3. Tire um antes.');
+              else e.fav.push(it.id);
+              mudou();
+              pintar();
+            }, { 'data-id': it.id }),
+          );
+        const continuar = botao('', 'grande sim largo', () => {
+          d.favFeito = [...new Set([...(d.favFeito ?? []), lista])];
+          avancar();
+        });
+        const card = h(
+          'div',
+          { class: 'cartao pergunta' },
+          h('p', { class: 'contexto' }, `★ Favoritos · ${CONTEXTO[lista] ?? LISTAS[lista].titulo}`),
+          h('p', { class: 'item menor' }, 'Desses que você disse que come, quais são os favoritos?'),
+          h('p', { class: 'desc' }, 'Até 3. Não precisa marcar 3: quanto menos marcar, mais peso cada um tem.'),
+          grade,
+          contador,
+          continuar,
+          rodapeNav(ps),
+        );
+        pintar();
         return card;
       }
 
-      function cabecalho(id: string, titulo: string) {
-        const vale = ETAPAS.filter((e) => e.secao === id);
-        const frag = h('div', { class: 'tela-cab' }, h('h2', {}, titulo));
-        if (vale.length > 1) frag.append(h('p', { class: 'vale' }, `Mesmas escolhas para: ${vale.map((e) => `${e.dia} ${e.nome.toLowerCase()}`).join(' · ')}`));
-        else if (id === 'bebidas') frag.append(h('p', { class: 'vale' }, 'Vale para a viagem toda.'));
-        return frag;
-      }
-
-      function segmento(nome: string, valor: string | undefined, opcoes: [string, string][], aoMudar: (v: string | undefined) => void) {
-        const g = h('div', { class: 'segmento', role: 'group', 'aria-label': nome });
-        for (const [v, rot] of opcoes) {
-          const b = h('button', { type: 'button', 'aria-pressed': String(valor === v) }, rot);
-          b.addEventListener('click', () => aoMudar(valor === v ? undefined : v));
-          g.append(b);
-        }
-        return g;
-      }
-
-      function interruptor(rotulo: string, ligado: boolean, aoMudar: (v: boolean) => void) {
-        const b = h('button', { type: 'button', class: 'interruptor', role: 'switch', 'aria-checked': String(ligado) }, h('span', { class: 'chave', 'aria-hidden': 'true' }), rotulo);
-        b.addEventListener('click', () => aoMudar(!ligado));
-        return b;
-      }
-
-      function telaBebidas() {
-        const frag = document.createDocumentFragment();
-        frag.append(cabecalho('bebidas', 'Bebidas'));
-        frag.append(cartaoLista(LISTAS.sucos));
-        const refri = h('div', { class: 'cartao' }, h('h3', {}, 'Refrigerante'));
-        refri.append(
-          interruptor('Não bebo refrigerante', !!d.semRefri, (v) => {
-            d.semRefri = v;
-            mudou();
-            desenhar();
+      function telaRestricoes(ps: Pergunta[]) {
+        const t = h('textarea', { rows: '3', maxlength: '500', placeholder: 'Ex.: sou vegetariano, alergia a amendoim… (opcional)' }) as HTMLTextAreaElement;
+        t.value = d.restricoes ?? '';
+        t.addEventListener('input', () => {
+          d.restricoes = t.value;
+          mudou();
+        });
+        return h(
+          'div',
+          { class: 'cartao pergunta' },
+          h('p', { class: 'contexto' }, 'Última pergunta'),
+          h('p', { class: 'item menor' }, 'Alguma restrição ou alergia?'),
+          t,
+          botao('Terminar →', 'grande sim largo', () => {
+            d.restricoesVisto = true;
+            d.fim = true;
+            avancar();
           }),
+          rodapeNav(ps),
         );
-        if (!d.semRefri)
-          refri.append(
-            interruptor('Não bebo refrigerante normal', !!d.semRefriNormal, (v) => {
-              d.semRefriNormal = v;
-              mudou();
-              desenhar();
-            }),
-            interruptor('Não bebo refrigerante zero', !!d.semRefriZero, (v) => {
-              d.semRefriZero = v;
-              mudou();
+      }
+
+      function telaFim(ps: Pergunta[]) {
+        const faltam = ps.filter((p) => !feita(p)).length;
+        const card = h('div', { class: 'cartao fim' }, h('p', { class: 'item' }, faltam ? `Quase lá, ${pessoa}!` : `Pronto, ${pessoa}! 🎉`));
+        if (faltam) {
+          card.append(
+            h('p', { class: 'desc' }, `Faltam ${faltam} ${faltam === 1 ? 'pergunta' : 'perguntas'}.`),
+            botao('Continuar de onde parei →', 'grande sim largo', () => {
+              idx = ps.findIndex((p) => !feita(p));
               desenhar();
             }),
           );
-        frag.append(refri);
-        frag.append(cartaoLista(LISTAS.refri, { desligada: d.semRefri || d.semRefriNormal ? 'Você marcou que não bebe refrigerante normal.' : undefined }));
-        frag.append(cartaoLista(LISTAS['refri-zero'], { desligada: d.semRefri || d.semRefriZero ? 'Você marcou que não bebe refrigerante zero.' : undefined }));
-        const agua = h('div', { class: 'cartao' }, h('h3', {}, 'Água com gás'));
-        agua.append(
-          segmento('Água com gás', d.aguaComGas, [['muito', 'Gosto muito'], ['tomo', 'Tomo'], ['nao', 'Não tomo']], (v) => {
-            d.aguaComGas = v as Dados['aguaComGas'];
-            mudou();
-            desenhar();
-          }),
-        );
-        frag.append(agua, cartaoLista(LISTAS.outras));
-        return frag;
-      }
-
-      function telaFubango() {
-        const frag = document.createDocumentFragment();
-        frag.append(cabecalho('fubango', 'Comida fubango'));
-        const voto = h('div', { class: 'cartao votacao' }, h('h3', {}, 'Sábado à noite: pizza ou fubango?'), h('p', { class: 'ajuda' }, 'Por enquanto está combinado jantar fubango. Se muita gente preferir, dá para dividir o dinheiro com pizza.'));
-        voto.append(
-          segmento('Voto da pizza', d.pizza, [['fubango', 'Focar no churrasco + jantar fubango'], ['pizza', 'Churrasco menor + pizza']], (v) => {
-            d.pizza = v as Dados['pizza'];
-            mudou();
-            desenhar();
-          }),
-        );
-        frag.append(voto, cartaoLista(LISTAS.fubango));
-        return frag;
-      }
-
-      /* ---------- navegação ---------- */
-      function pintarEtapas() {
-        for (const b of document.querySelectorAll<HTMLElement>('[data-secao]')) {
-          const s = SECOES.find((x) => x.id === b.dataset.secao);
-          b.classList.toggle('atual', b.dataset.secao === secao);
-          b.classList.toggle('feita', !!s && s.listas.length > 0 && temAlgo(s.listas));
-          if (b.dataset.secao === secao) b.setAttribute('aria-current', 'step');
-          else b.removeAttribute('aria-current');
+        } else card.append(h('p', { class: 'desc' }, 'Suas respostas estão salvas. Dá para voltar e mudar quando quiser.'));
+        const nomes = (lista: string, ids: string[]) => ids.map((i) => LISTAS[lista].itens.find((x) => x.id === i)?.nome ?? i).join(', ');
+        const lista = h('div', { class: 'resumo' });
+        for (const l of Object.keys(LISTAS)) {
+          const e = d.escolhas[l];
+          if (!e || (!e.sim.length && !e.nao.length)) continue;
+          lista.append(
+            h(
+              'div',
+              { class: 'res-lista' },
+              h('h3', {}, CONTEXTO[l] ?? LISTAS[l].titulo),
+              e.fav.length ? h('p', { class: 'r-fav' }, `★ ${nomes(l, e.fav)}`) : null,
+              e.sim.filter((x) => !e.fav.includes(x)).length ? h('p', { class: 'r-sim' }, `✓ ${nomes(l, e.sim.filter((x) => !e.fav.includes(x)))}`) : null,
+              e.nao.length ? h('p', { class: 'r-nao' }, `✕ ${nomes(l, e.nao)}`) : null,
+            ),
+          );
         }
+        const extras: string[] = [];
+        if (d.pizza) extras.push(`Sábado à noite: ${{ fubango: 'churrasco + jantar fubango', pizza: 'churrasco menor + pizza', tanto: 'tanto faz' }[d.pizza]}`);
+        if (typeof d.semRefriNormal === 'boolean') extras.push(d.semRefriNormal ? 'Não bebe refri normal' : 'Bebe refri normal');
+        if (typeof d.semRefriZero === 'boolean') extras.push(d.semRefriZero ? 'Não bebe refri zero' : 'Bebe refri zero');
+        if (d.aguaComGas) extras.push(`Água com gás: ${{ muito: 'gosta muito', tomo: 'toma', nao: 'não toma' }[d.aguaComGas]}`);
+        if (d.restricoes?.trim()) extras.push(`Restrições: ${d.restricoes.trim()}`);
+        if (extras.length) lista.append(h('div', { class: 'res-lista' }, h('h3', {}, 'Outras respostas'), ...extras.map((x) => h('p', {}, x))));
+        card.append(
+          lista,
+          h(
+            'div',
+            { class: 'acoes' },
+            botao('↺ Revisar do começo', 'grande', () => {
+              idx = 0;
+              desenhar();
+            }),
+            h('a', { class: 'grande', href: '/churrasco/dashboard/' }, '📊 Ver resultados do grupo'),
+          ),
+        );
+        return card;
       }
 
       function desenhar() {
-        const y = window.scrollY;
-        tela.replaceChildren();
-        if (secao === 'bebidas') tela.append(telaBebidas());
-        else if (secao === 'fubango') tela.append(telaFubango());
-        else {
-          const s = SECOES.find((x) => x.id === secao)!;
-          tela.append(cabecalho(s.id, s.titulo));
-          for (const l of s.listas) tela.append(cartaoLista(LISTAS[l]));
+        const ps = perguntas();
+        idx = Math.max(0, Math.min(idx, ps.length));
+        topo(ps);
+        const p = ps[idx];
+        let conteudo: HTMLElement;
+        if (!p) conteudo = telaFim(ps);
+        else if (p.tipo === 'item') conteudo = telaItem(p, ps);
+        else if (p.tipo === 'fav') conteudo = telaFav(p.lista, ps);
+        else if (p.tipo === 'restricoes') conteudo = telaRestricoes(ps);
+        else if (p.tipo === 'refri')
+          conteudo = telaOpcoes('🥤 Refrigerante', p.texto, d[p.chave] === undefined ? undefined : d[p.chave] ? 'nao' : 'sim', [['sim', '✓ Bebo', 'sim'], ['nao', '✕ Não bebo', 'nao']], (v) => {
+            d[p.chave] = v === 'nao';
+            avancar();
+          }, ps);
+        else if (p.tipo === 'agua')
+          conteudo = telaOpcoes('🥤 Água com gás', 'E água com gás?', d.aguaComGas, [['muito', '😍 Gosto muito', 'sim'], ['tomo', '🙂 Tomo', ''], ['nao', '✕ Não tomo', 'nao']], (v) => {
+            d.aguaComGas = v as Dados['aguaComGas'];
+            avancar();
+          }, ps);
+        else
+          conteudo = telaOpcoes(
+            `🍕 Sábado à noite (${valePara('fubango').split(' · ')[0]})`,
+            'Por enquanto o combinado é jantar fubango. Você prefere…',
+            d.pizza,
+            [['fubango', '🔥 Caprichar no churrasco + jantar fubango', ''], ['pizza', '🍕 Churrasco menor + pizza', ''], ['tanto', '🤷 Tanto faz', '']],
+            (v) => {
+              d.pizza = v as Dados['pizza'];
+              avancar();
+            },
+            ps,
+          );
+        tela.replaceChildren(conteudo);
+        window.scrollTo({ top: 0 });
+        tela.querySelector<HTMLElement>('.grande:not(.marcado), .chip, textarea')?.focus({ preventScroll: true });
+      }
+
+      /* atalhos no computador: S / ← sim, N / → não, Backspace volta */
+      document.addEventListener('keydown', (ev) => {
+        if ($('#fluxo').hidden || (ev.target as HTMLElement).closest('textarea')) return;
+        const p = perguntas()[idx];
+        if (p?.tipo === 'item' && (ev.key === 's' || ev.key === 'S' || ev.key === '1')) responderItem(p.lista, p.item, true);
+        else if (p?.tipo === 'item' && (ev.key === 'n' || ev.key === 'N' || ev.key === '2')) responderItem(p.lista, p.item, false);
+        else if (ev.key === 'Backspace' && idx > 0) {
+          idx--;
+          desenhar();
         }
-        pintarEtapas();
-        window.scrollTo(0, y);
+      });
+
+      /* ---------------- pessoa ---------------- */
+      function marcarQuemRespondeu() {
+        for (const b of document.querySelectorAll<HTMLElement>('[data-nome]')) b.querySelector<HTMLElement>('[data-ok]')!.hidden = !todos[b.dataset.nome!]?.dados.fim;
       }
 
-      function irPara(s: string) {
-        secao = s;
-        desenhar();
-        $('.viagem').scrollIntoView({ block: 'start', behavior: 'smooth' });
-      }
-
-      for (const b of document.querySelectorAll<HTMLElement>('button[data-secao]')) b.addEventListener('click', () => irPara(b.dataset.secao!));
-
-      /* ---------- pessoa ---------- */
       function entrar(nome: string) {
         pessoa = nome;
-        d = structuredClone(todos[nome]?.dados ?? vazio());
+        d = structuredClone(todos[nome]?.dados ?? { escolhas: {} });
         d.escolhas ??= {};
-        restricoes.value = d.restricoes ?? '';
+        for (const e of Object.values(d.escolhas)) {
+          e.sim ??= [];
+          e.nao ??= [];
+          e.fav ??= [];
+        }
         try {
           localStorage.setItem(CHAVE, nome);
         } catch {
           /* sem armazenamento: só não lembra o nome */
         }
-        app.hidden = barra.hidden = !nome;
-        pintarStatus(todos[nome] ? 'Suas escolhas foram carregadas ✓' : 'Nada marcado ainda', 'ok');
-        if (nome) desenhar();
+        $('#quem-nome').textContent = nome;
+        $('#quem').hidden = true;
+        $('#fluxo').hidden = false;
+        const ps = perguntas();
+        const primeira = ps.findIndex((p) => !feita(p));
+        idx = primeira < 0 ? ps.length : primeira;
+        pintarStatus(todos[nome] ? 'respostas carregadas ✓' : '', 'ok');
+        desenhar();
       }
 
-      sel.addEventListener('change', async () => {
-        if (sujo && !confirm('Tem coisa que ainda não foi salva. Trocar de pessoa mesmo assim?')) {
-          sel.value = pessoa;
-          return;
+      async function sair() {
+        if (sujo) {
+          pintarStatus('salvando…');
+          await salvar();
+          if (sujo && !confirm('Não consegui salvar a última resposta. Sair mesmo assim?')) return;
         }
+        pessoa = '';
         sujo = false;
-        entrar(sel.value);
-      });
+        try {
+          localStorage.removeItem(CHAVE);
+        } catch {
+          /* ok */
+        }
+        $('#fluxo').hidden = true;
+        $('#quem').hidden = false;
+        marcarQuemRespondeu();
+      }
 
-      restricoes.addEventListener('input', () => {
-        d.restricoes = restricoes.value;
-        mudou();
-      });
-
-      $('#salvar').addEventListener('click', async () => {
-        sujo = true;
-        pintarStatus('Salvando…');
-        await salvar();
-      });
+      for (const b of document.querySelectorAll<HTMLElement>('[data-nome]')) b.addEventListener('click', () => entrar(b.dataset.nome!));
+      $('#trocar').addEventListener('click', sair);
 
       window.addEventListener('beforeunload', (e) => {
         if (!sujo) return;
@@ -384,18 +516,16 @@ import { ETAPAS, PESSOAS } from '../../features/churrasco/opcoes';
         try {
           await carregar();
         } catch {
-          pintarStatus('Sem conexão com o servidor. Tente recarregar.', 'erro');
+          avisar('Sem conexão com o servidor. Tente recarregar.');
         }
+        marcarQuemRespondeu();
         let lembrado = '';
         try {
           lembrado = localStorage.getItem(CHAVE) ?? '';
         } catch {
           /* ok */
         }
-        if (lembrado && [...sel.options].some((o) => o.value === lembrado)) {
-          sel.value = lembrado;
-          entrar(lembrado);
-        }
+        if ((PESSOAS as readonly string[]).includes(lembrado)) entrar(lembrado);
       })();
     </script>
 
@@ -409,12 +539,13 @@ import { ETAPAS, PESSOAS } from '../../features/churrasco/opcoes';
         --linha: #e7ded3;
         --brasa: #e8590c;
         --brasa-fundo: #fff1e6;
-        --fav: #e0a100;
-        --fav-fundo: #fff7d6;
+        --sim: #2f9e44;
+        --sim-fundo: #ebfbee;
         --nao: #d6336c;
         --nao-fundo: #ffe9ef;
-        --ok: #2f9e44;
-        --r: 14px;
+        --fav: #b98500;
+        --fav-fundo: #fff7d6;
+        --r: 16px;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -425,191 +556,101 @@ import { ETAPAS, PESSOAS } from '../../features/churrasco/opcoes';
           --linha: #3f3a36;
           --brasa: #ff8a3d;
           --brasa-fundo: #3a2516;
-          --fav: #ffcc33;
-          --fav-fundo: #3a3214;
+          --sim: #69db7c;
+          --sim-fundo: #1c3324;
           --nao: #ff6b9a;
           --nao-fundo: #3d1a26;
-          --ok: #69db7c;
+          --fav: #ffcc33;
+          --fav-fundo: #3a3214;
         }
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
-      body {
-        margin: 0;
-        padding-bottom: calc(5rem + env(safe-area-inset-bottom));
-        background: var(--fundo);
-        color: var(--tinta);
-        font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      }
-      button, select, textarea { font: inherit; color: inherit; }
+      body { margin: 0; background: var(--fundo); color: var(--tinta); font: 17px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      button, textarea { font: inherit; color: inherit; }
       button { cursor: pointer; }
+      button:disabled { opacity: 0.35; cursor: default; }
       :focus-visible { outline: 3px solid var(--brasa); outline-offset: 2px; }
       [hidden] { display: none !important; }
+      a { color: var(--brasa); }
 
-      .topo, main { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
-      .topo { padding-top: 1rem; }
-      h1 { margin: 0 0 0.8rem; font-size: 1.35rem; }
-      .quem { display: grid; gap: 0.3rem; font-weight: 700; }
-      .quem select {
-        width: 100%;
-        min-height: 3rem;
-        padding: 0 0.8rem;
-        border: 2px solid var(--brasa);
-        border-radius: var(--r);
-        background: var(--cartao);
-        font-size: 1.1rem;
-      }
+      .pagina { max-width: 34rem; margin: 0 auto; padding: 1rem 1rem calc(2rem + env(safe-area-inset-bottom)); }
+      h1 { margin: 0.5rem 0 0.4rem; font-size: 1.5rem; }
+      h2 { margin: 1.4rem 0 0.6rem; font-size: 1.2rem; }
+      .lead { margin: 0; color: var(--suave); }
+      .nomes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.6rem; }
+      .nome { min-height: 3.6rem; border: 2px solid var(--linha); border-radius: var(--r); background: var(--cartao); font-size: 1.1rem; font-weight: 700; }
+      .nome:hover { border-color: var(--brasa); }
+      .nome-ok { color: var(--sim); }
+      .rodape { margin-top: 1.6rem; text-align: center; }
 
-      .como { margin: 1rem 0; padding: 0.7rem 1rem; border-radius: var(--r); background: var(--brasa-fundo); }
-      .como summary { font-weight: 700; cursor: pointer; }
-      .como ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
-      .como li { margin: 0.25rem 0; }
-      .i-fav { color: var(--fav); }
-      .i-nao { color: var(--nao); }
+      .cab { position: sticky; top: 0; z-index: 5; margin: -1rem -1rem 0; padding: 0.7rem 1rem 0.6rem; background: var(--fundo); border-bottom: 1px solid var(--linha); }
+      .cab-linha { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+      .link { padding: 0.4rem 0; border: 0; background: none; color: var(--brasa); font-weight: 700; }
+      .salvo { font-size: 0.85rem; color: var(--suave); cursor: default; }
+      .salvo.ok { color: var(--sim); }
+      .salvo.erro { color: var(--nao); font-weight: 700; cursor: pointer; text-decoration: underline; }
+      .progresso { height: 8px; margin: 0.5rem 0; border-radius: 999px; background: var(--linha); overflow: hidden; }
+      .progresso span { display: block; height: 100%; width: 0; background: var(--brasa); border-radius: inherit; transition: width 0.3s; }
+      .fases { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; }
+      .fase { flex: none; padding: 0.3rem 0.7rem; border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); font-size: 0.85rem; font-weight: 600; color: var(--suave); }
+      .fase.completa { color: var(--sim); border-color: color-mix(in srgb, var(--sim) 45%, var(--linha)); }
+      .fase.atual { border-color: var(--brasa); background: var(--brasa); color: #fff; }
 
-      /* a viagem: linha do tempo */
-      .viagem { position: sticky; top: 0; z-index: 10; margin: 0 -1rem; padding: 0.6rem 1rem; background: var(--fundo); border-bottom: 1px solid var(--linha); }
-      .viagem ol { display: flex; gap: 0; margin: 0; padding: 0.2rem 0 0.4rem; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
-      .viagem li { position: relative; flex: 1 0 5.2rem; scroll-snap-align: start; }
-      .viagem li + li::before { content: ''; position: absolute; top: 1.55rem; left: -50%; right: 50%; height: 3px; background: var(--linha); z-index: 0; }
-      .etapa {
-        position: relative;
-        z-index: 1;
-        display: grid;
-        justify-items: center;
-        gap: 0.1rem;
-        width: 100%;
-        padding: 0.3rem 0.2rem;
-        border: 0;
-        background: none;
-      }
-      .etapa-dia {
+      .tela { margin-top: 1.2rem; }
+      .cartao { padding: 1.3rem 1.1rem; border: 1px solid var(--linha); border-radius: var(--r); background: var(--cartao); }
+      .contexto { margin: 0; color: var(--brasa); font-size: 0.88rem; font-weight: 700; }
+      .q { margin: 1.2rem 0 0; color: var(--suave); font-size: 1.05rem; }
+      .item { margin: 0.1rem 0 0; font-size: 1.9rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+      .item.menor { margin-top: 0.8rem; font-size: 1.35rem; }
+      .desc { margin: 0.4rem 0 0; color: var(--suave); }
+      .escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 1.6rem; }
+      .escolha.coluna { grid-template-columns: 1fr; }
+      .grande {
         display: grid;
         place-items: center;
-        width: 2.6rem;
-        height: 2.6rem;
-        border: 3px solid var(--linha);
-        border-radius: 50%;
+        min-height: 4.2rem;
+        padding: 0.6rem 0.8rem;
+        border: 2px solid var(--linha);
+        border-radius: var(--r);
         background: var(--cartao);
-        font-size: 0.8rem;
+        font-size: 1.15rem;
         font-weight: 800;
+        text-align: center;
+        text-decoration: none;
+        color: var(--tinta);
       }
-      .etapa-nome { font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
-      .etapa-ok { display: none; color: var(--ok); font-weight: 900; }
-      .feita .etapa-ok { display: inline; }
-      .etapa.feita .etapa-ok { position: absolute; top: 0; right: calc(50% - 1.7rem); }
-      .etapa.feita .etapa-dia { border-color: var(--ok); }
-      .etapa.atual .etapa-dia { border-color: var(--brasa); background: var(--brasa); color: #fff; }
-      .etapa.atual .etapa-nome { color: var(--brasa); }
-      .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.4rem; }
-      a.aba { display: grid; place-items: center; text-decoration: none; color: inherit; }
-      .aba {
-        min-height: 2.75rem;
-        padding: 0.3rem 0.6rem;
-        border: 2px solid var(--linha);
-        border-radius: var(--r);
-        background: var(--cartao);
-        font-weight: 700;
+      .grande.sim { border-color: var(--sim); color: var(--sim); }
+      .grande.nao { border-color: var(--nao); color: var(--nao); }
+      .grande.sim.marcado, .grande.sim:active { background: var(--sim); color: #fff; }
+      .grande.nao.marcado, .grande.nao:active { background: var(--nao); color: #fff; }
+      .grande.marcado:not(.sim):not(.nao) { border-color: var(--brasa); background: var(--brasa-fundo); }
+      .grande.largo { width: 100%; margin-top: 1.2rem; }
+      .grande.sim.largo { background: var(--sim); color: #fff; }
+      @media (hover: hover) {
+        .grande.sim:hover { background: var(--sim-fundo); }
+        .grande.nao:hover { background: var(--nao-fundo); }
+        .grande.sim.marcado:hover, .grande.sim.largo:hover { background: var(--sim); }
+        .grande.nao.marcado:hover { background: var(--nao); }
       }
-      .aba small { font-weight: 400; color: var(--suave); }
-      .aba.atual { border-color: var(--brasa); background: var(--brasa-fundo); }
-      .aba.feita .etapa-ok { display: inline; }
+      .nav { display: flex; align-items: center; gap: 1rem; margin-top: 1.3rem; }
+      .conta { margin-left: auto; color: var(--suave); font-size: 0.85rem; }
 
-      .tela-cab { margin: 1.2rem 0 0.6rem; }
-      .tela-cab h2 { margin: 0; font-size: 1.4rem; }
-      .vale { margin: 0.2rem 0 0; color: var(--brasa); font-weight: 600; font-size: 0.95rem; }
+      .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+      .chip { min-height: 3rem; padding: 0.4rem 1rem; border: 2px solid var(--linha); border-radius: 999px; background: var(--cartao); font-weight: 700; }
+      .chip[aria-pressed='true'] { border-color: var(--fav); background: var(--fav-fundo); color: var(--fav); }
+      .chip[aria-pressed='true']::before { content: '★ '; }
+      .peso { margin: 0.8rem 0 0; color: var(--fav); font-weight: 700; }
+      textarea { width: 100%; margin-top: 1rem; padding: 0.7rem; border: 2px solid var(--linha); border-radius: 12px; background: var(--fundo); resize: vertical; }
 
-      .cartao { margin: 0.8rem 0; padding: 0.9rem 1rem; border: 1px solid var(--linha); border-radius: var(--r); background: var(--cartao); }
-      .cartao h3, .cartao h4 { margin: 0; font-size: 1.1rem; }
-      .cartao h4 { font-size: 1rem; }
-      .lista-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 1rem; }
-      .contador { font-size: 0.9rem; color: var(--suave); white-space: nowrap; }
-      .contador.tem { color: var(--fav); font-weight: 700; }
-      .ajuda { margin: 0.3rem 0 0; color: var(--suave); font-size: 0.92rem; }
-      .desligada { opacity: 0.6; }
-      .aninhada { margin: 0.4rem 0 0.2rem; background: var(--fundo); }
+      .fim .resumo { display: grid; gap: 0.9rem; margin-top: 1.3rem; }
+      .res-lista h3 { margin: 0; font-size: 0.92rem; color: var(--brasa); }
+      .res-lista p { margin: 0.2rem 0 0; font-size: 0.95rem; }
+      .r-fav { color: var(--fav); font-weight: 700; }
+      .r-nao { color: var(--nao); }
+      .acoes { display: grid; gap: 0.6rem; margin-top: 1.4rem; }
 
-      .itens { margin: 0.6rem 0 0; padding: 0; list-style: none; }
-      .item { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; border-top: 1px solid var(--linha); }
-      .item:first-child { border-top: 0; }
-      .item-texto { flex: 1; display: grid; min-width: 0; }
-      .item-nome { font-weight: 600; }
-      .item-preco, .item-desc { font-size: 0.85rem; color: var(--suave); }
-      .item-botoes { display: flex; gap: 0.4rem; }
-      .b-fav, .b-nao {
-        width: 2.9rem;
-        height: 2.9rem;
-        border: 2px solid var(--linha);
-        border-radius: 50%;
-        background: var(--cartao);
-        color: var(--suave);
-        font-size: 1.25rem;
-        line-height: 1;
-      }
-      .b-fav[aria-pressed='true'] { border-color: var(--fav); background: var(--fav-fundo); color: var(--fav); }
-      .b-nao[aria-pressed='true'] { border-color: var(--nao); background: var(--nao-fundo); color: var(--nao); }
-      .e-nao .item-nome { text-decoration: line-through; color: var(--suave); }
-      .e-fav .item-nome::after { content: ' ★'; color: var(--fav); }
-      .detalhe { padding: 0 0 0.4rem 0.5rem; }
-      .b-detalhar { padding: 0.3rem 0; border: 0; background: none; color: var(--brasa); font-weight: 700; font-size: 0.92rem; }
-
-      .segmento { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.4rem; margin-top: 0.6rem; }
-      .segmento button {
-        min-height: 3rem;
-        padding: 0.4rem 0.5rem;
-        border: 2px solid var(--linha);
-        border-radius: var(--r);
-        background: var(--cartao);
-        font-weight: 600;
-        line-height: 1.2;
-      }
-      .segmento button[aria-pressed='true'] { border-color: var(--brasa); background: var(--brasa-fundo); color: var(--brasa); }
-      .votacao .segmento { grid-auto-flow: row; }
-      @media (min-width: 34rem) { .votacao .segmento { grid-auto-flow: column; } }
-
-      .interruptor { display: flex; align-items: center; gap: 0.7rem; width: 100%; min-height: 2.9rem; margin-top: 0.4rem; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; }
-      .chave { position: relative; flex: none; width: 3rem; height: 1.7rem; border-radius: 999px; background: var(--linha); transition: background 0.2s; }
-      .chave::after { content: ''; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: #fff; transition: transform 0.2s; }
-      .interruptor[aria-checked='true'] .chave { background: var(--nao); }
-      .interruptor[aria-checked='true'] .chave::after { transform: translateX(1.3rem); }
-
-      .restricoes label { display: block; margin-bottom: 0.4rem; }
-      .restricoes small { color: var(--suave); }
-      textarea { width: 100%; padding: 0.6rem; border: 1px solid var(--linha); border-radius: 10px; background: var(--fundo); resize: vertical; }
-
-
-      .barra {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 20;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.8rem;
-        padding: 0.6rem max(1rem, calc((100vw - 46rem) / 2 + 1rem)) calc(0.6rem + env(safe-area-inset-bottom));
-        border-top: 1px solid var(--linha);
-        background: var(--cartao);
-      }
-      .status { font-size: 0.9rem; color: var(--suave); }
-      .status.ok { color: var(--ok); }
-      .status.erro { color: var(--nao); font-weight: 700; }
-      .btn-salvar { min-height: 2.9rem; padding: 0 1.4rem; border: 0; border-radius: var(--r); background: var(--brasa); color: #fff; font-weight: 800; }
-      .aviso {
-        position: fixed;
-        left: 50%;
-        bottom: calc(5rem + env(safe-area-inset-bottom));
-        z-index: 30;
-        transform: translateX(-50%);
-        max-width: calc(100vw - 2rem);
-        padding: 0.7rem 1rem;
-        border-radius: var(--r);
-        background: var(--tinta);
-        color: var(--fundo);
-        font-weight: 600;
-        box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
-      }
+      .aviso { position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom)); z-index: 30; transform: translateX(-50%); max-width: calc(100vw - 2rem); padding: 0.7rem 1rem; border-radius: var(--r); background: var(--tinta); color: var(--fundo); font-weight: 600; box-shadow: 0 6px 20px rgb(0 0 0 / 0.25); }
     </style>
   </body>
 </html>
