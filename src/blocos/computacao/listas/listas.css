@@ -455,12 +455,6 @@
   padding: 18px 0;
   border-top: 1px solid var(--rb-linha);
 }
-.rb-listas #bottom button {
-  padding: 8px 0;
-  border: 0;
-  background: none;
-  color: var(--rb-verde);
-}
 .rb-listas section,
 .rb-listas article,
 .rb-listas .mini,
@@ -1853,6 +1847,9 @@
   text-align: center;
   margin: 8px auto;
   max-width: 42ch;
+}
+.rb-listas .quiz [data-codigo] + .choices {
+  margin-top: 1rem;
 }
 .rb-listas .quiz .choices {
   display: grid;
@@ -3650,6 +3647,9 @@
 .rb-listas .intro #syntax { font-size:clamp(var(--rb-fs-sm),1.25cqw,var(--rb-fs-base)); }
 .rb-listas #work .editor { font-size:var(--aula-codigo); }
 .rb-listas #bottom, .rb-listas #drillHome { max-width:76rem; margin-inline:auto; }
+@container aula (max-width: 22rem) {
+  .rb-listas #bottom .rb-botao { width: 100%; }
+}
 .rb-listas .page.quiz .quizFigure { align-self:center; }
 @container aula (max-width: 56rem) {
   .rb-listas .intro #introTitle, .rb-listas .intro #opening { text-align:left; text-wrap:pretty; margin-inline:0; }
