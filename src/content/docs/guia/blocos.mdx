@@ -373,9 +373,12 @@ Laboratórios interativos de uma montagem ficam em `src/blocos/circuitos/` e sã
 ```mdx
 import AulaInterativa from '@/blocos/AulaInterativa.astro';
 import ExercicioCodigo from '@/blocos/ExercicioCodigo.astro';
+import ListasEncadeadas from '@/blocos/computacao/listas/ListasEncadeadas.astro';
 
-<AulaInterativa titulo="Percurso" src="/aulas/listas/">
-  <ExercicioCodigo id="materia-tema-1" titulo="Ler o segundo valor" />
+<AulaInterativa titulo="Listas encadeadas">
+  <ExercicioCodigo id="estruturas-de-dados-listas-1" titulo="Ler o segundo valor" />
+  {/* Demais exercícios na ordem da aula */}
+  <ListasEncadeadas />
 </AulaInterativa>
 ```
 

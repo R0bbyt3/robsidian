@@ -12,8 +12,9 @@ tableOfContents: false
 
 import AulaInterativa from '@/blocos/AulaInterativa.astro';
 import ExercicioCodigo from '@/blocos/ExercicioCodigo.astro';
+import ListasEncadeadas from '@/blocos/computacao/listas/ListasEncadeadas.astro';
 
-<AulaInterativa titulo="Listas encadeadas" src="/aulas/listas/">
+<AulaInterativa titulo="Listas encadeadas">
   <ExercicioCodigo id="estruturas-de-dados-listas-1" titulo="Ler o segundo valor" />
   <ExercicioCodigo id="estruturas-de-dados-listas-2" titulo="Avançar um nó" />
   <ExercicioCodigo id="estruturas-de-dados-listas-3" titulo="Inserir no início" />
@@ -27,4 +28,5 @@ import ExercicioCodigo from '@/blocos/ExercicioCodigo.astro';
   <ExercicioCodigo id="estruturas-de-dados-listas-11" titulo="Ligar o novo nó entre 20 e 30" />
   <ExercicioCodigo id="estruturas-de-dados-listas-12" titulo="Reconhecer a ligação que remove um nó" />
   <ExercicioCodigo id="estruturas-de-dados-listas-13" titulo="Escolher os nós em ordem crescente" />
+  <ListasEncadeadas />
 </AulaInterativa>
