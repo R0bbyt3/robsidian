@@ -1,0 +1,72 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import BarraDaNota from '../features/progresso/componentes/BarraDaNota.astro';
+
+const entry = Astro.locals.starlightRoute.entry;
+const isNote = entry.data.template !== 'splash' && entry.id.split('/').length >= 3;
+---
+{isNote ? (
+  <div class="rb-note-heading">
+    <Default />
+    <BarraDaNota nota={entry.id} />
+    <button type="button" data-expand-note aria-label="Tela cheia" title="Tela cheia" hidden>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6" />
+      </svg>
+    </button>
+  </div>
+) : <Default />}
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-expand-note]');
+  const main = toggle?.closest('main');
+  if (toggle && main) {
+    toggle.hidden = false;
+    function update() {
+      if (!main || !toggle) return;
+      const full = document.fullscreenElement === main || main.classList.contains('rb-focus');
+      toggle.title = full ? 'Sair da tela cheia' : 'Tela cheia';
+      toggle.setAttribute('aria-label', toggle.title);
+      toggle.setAttribute('aria-pressed', String(full));
+    }
+    toggle.onclick = async () => {
+      if (document.fullscreenElement === main) await document.exitFullscreen();
+      else if (main.classList.contains('rb-focus')) main.classList.remove('rb-focus');
+      else if (document.fullscreenEnabled) await main.requestFullscreen().catch(() => main.classList.add('rb-focus'));
+      else main.classList.add('rb-focus');
+      update();
+    };
+    document.addEventListener('fullscreenchange', update);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && main.classList.contains('rb-focus')) {
+        main.classList.remove('rb-focus');
+        update();
+      }
+    });
+  }
+</script>
+<style is:global>
+  .content-panel:has(.rb-note-heading) { padding-block: .85rem; }
+  .rb-note-heading { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; }
+  .rb-note-heading #_top { margin:0 auto 0 0; font:700 var(--rb-fs-lg)/1.3 var(--rb-fonte); }
+  .rb-note-heading .rb-barra { margin:0; padding:0; border:0; }
+  .rb-note-heading [data-expand-note] {
+    display:grid; place-items:center; width:2.1rem; height:2.1rem; cursor:pointer;
+    background:none; border:1px solid var(--rb-linha); color:var(--rb-suave); border-radius:var(--rb-r-sm);
+  }
+  .rb-note-heading [data-expand-note]:hover { color:var(--rb-foco); border-color:currentColor; }
+  .rb-note-heading [hidden] { display:none; }
+  main:is(:fullscreen,.rb-focus) { overflow:auto; background:var(--rb-pagina); padding:0; width:100%; }
+  main.rb-focus { position:fixed; inset:0; z-index:9999; }
+  body:has(main.rb-focus) { overflow:hidden; }
+  main:is(:fullscreen,.rb-focus) .sl-container { margin-inline:auto; }
+  main:is(:fullscreen,.rb-focus) .content-panel:has(.rb-note-heading) {
+    position:sticky; top:0; background:var(--rb-pagina); z-index:20;
+  }
+  @media(max-width: 48rem) {
+    .rb-note-heading .rb-barra { order:3; width:100%; gap:.25rem; }
+    .rb-note-heading .rb-barra button { font-size:var(--rb-fs-xs); padding:.25rem .5rem; }
+    .rb-note-heading #_top { font-size:var(--rb-fs-md); }
+  }
+  @media print { .rb-note-heading [data-expand-note] { display:none; } }
+</style>

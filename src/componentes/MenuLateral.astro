@@ -72,6 +72,7 @@ if (area && partes.length >= 2) {
           <span>{i.titulo}</span>
           {i.extra && <span class="rb-qtd">{i.extra}</span>}
         </a>
+        {i.atual && <ul data-rb-capitulos hidden aria-label="Capítulos da aula"></ul>}
       </li>
     ))}
   </ul>
@@ -92,6 +93,10 @@ if (area && partes.length >= 2) {
 </script>
 
 <style>
+  [data-rb-capitulos] { margin: .35rem 0 .55rem .75rem; border-left: 1px solid var(--rb-linha); padding-left: .45rem; }
+  [data-rb-capitulos] :global(a) { display: block; padding: .28rem .5rem; font-size: var(--rb-fs-sm); color: var(--rb-suave); text-decoration: none; }
+  [data-rb-capitulos] :global(a:hover), [data-rb-capitulos] :global(a[aria-current]) { color: var(--rb-foco); }
+  [data-rb-capitulos] :global(a[aria-current]) { font-weight: 700; }
   .rb-menu { display: grid; gap: 0.5rem; }
   .rb-topo {
     display: flex;

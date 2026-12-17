@@ -3346,47 +3346,12 @@
   font-size: var(--rb-fs-sm);
   padding: 0.5rem 0.7rem;
 }
-.rb-listas .lesson-tools {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
-  padding-block: 0.4rem 1rem;
-  border-bottom: 1px solid var(--rb-linha);
-}
-.rb-listas .lesson-tools label {
-  font: var(--rb-fs-sm) var(--rb-fonte);
-  color: var(--rb-suave);
-}
-.rb-listas .lesson-tools select {
-  font-weight: 700;
-  min-height: 2.75rem;
-  max-width: 100%;
-  cursor: pointer;
-}
-.rb-listas .lesson-tools .rb-botoes {
-  display: flex;
-  gap: 0;
-  margin: 0 0 0 auto;
-}
-.rb-listas .lesson-tools .rb-botoes button {
-  width: auto;
-}
-.rb-listas .lesson-tools .rb-botoes button:first-child {
-  border-radius: var(--rb-r-sm) 0 0 var(--rb-r-sm);
-}
-.rb-listas .lesson-tools .rb-botoes button:last-child {
-  border-radius: 0 var(--rb-r-sm) var(--rb-r-sm) 0;
-}
-.rb-listas #expandLesson {
-  padding: 0.65rem;
-}
 .rb-listas .page,
 .rb-listas .page.wide,
 .rb-listas .page.quiz,
 .rb-listas #work,
 .rb-listas #playground {
-  margin: 1.35rem 0 0;
+  margin: 0;
   min-height: 0;
   max-width: none;
   padding: 0;
@@ -3507,7 +3472,7 @@
   padding-top: 1rem;
   border-top: 1px solid var(--rb-linha);
 }
-.rb-listas .page:not(#playground) .rb-botao:not([data-section]):not([data-answer]):not(.forte),
+.rb-listas .page:not(#playground) .rb-botao:not([data-lang]):not([data-section]):not([data-answer]):not(.forte),
 .rb-listas #bottom .rb-botao,
 .rb-listas #drill .quiet {
   background: var(--rb-superficie);
@@ -3580,24 +3545,6 @@
   color: var(--rb-vermelho);
 }
 @container aula (max-width: 650px) {
-  .rb-listas .lesson-tools {
-    gap: 0.4rem;
-  }
-  .rb-listas .lesson-tools label {
-    display: none;
-  }
-  .rb-listas .lesson-tools select {
-    flex: 1;
-    min-width: 0;
-    width: 8rem;
-    padding: 0.3rem;
-  }
-  .rb-listas .lesson-tools .rb-botao {
-    padding: 0.45rem;
-  }
-  .rb-listas #expandLesson {
-    display: none;
-  }
   .rb-listas #typeView,
   .rb-listas #walk {
     min-height: 10rem;
@@ -3614,13 +3561,9 @@
   }
 }
 @media print {
-  .rb-listas :is(.lesson-tools, nav, button) {
+  .rb-listas :is(.rb-lang, nav, button) {
     display: none;
   }
-}
-.rb-listas #expandLesson svg {
-  position: static;
-  display: block;
 }
 .rb-listas #drill .rb-botao.forte,
 .rb-listas .page .rb-botao.forte {
@@ -3704,5 +3647,52 @@
   }
   .rb-listas #board {
     max-height: none;
+  }
+}
+
+.rb-listas .rb-lang {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 0.35rem auto;
+}
+.rb-listas .row > .rb-lang {
+  margin-bottom: 0;
+}
+.rb-listas :is(.page, #drill) .rb-lang button.rb-botao[data-lang] {
+  width: auto;
+  min-height: 1.8rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: var(--rb-r-sm);
+  background: transparent;
+  color: var(--rb-suave);
+  font: var(--rb-fs-xs) var(--rb-fonte);
+}
+.rb-listas :is(.page, #drill) .rb-lang button.rb-botao[data-lang][aria-pressed='true'] {
+  background: var(--rb-foco);
+  color: var(--rb-pagina);
+  font-weight: 700;
+}
+.rb-listas .code-block pre {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+}
+.rb-listas #introCode {
+  margin-top: 0.4rem;
+}
+.rb-listas #searchCode {
+  padding: 0;
+  margin: 0;
+}
+.rb-listas .dark .rb-lang button.rb-botao {
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .rb-listas :is(.page, #drill) .rb-lang button.rb-botao[data-lang] {
+    min-height: 2.25rem;
   }
 }
