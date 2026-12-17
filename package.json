@@ -15,7 +15,9 @@
     "astro": "astro",
     "db:nova": "wrangler d1 migrations create robsidian",
     "db:migrate:local": "wrangler d1 migrations apply robsidian --local",
-    "db:migrate:remoto": "wrangler d1 migrations apply robsidian --remote"
+    "db:migrate:remoto": "wrangler d1 migrations apply robsidian --remote",
+    "predev": "node scripts/runtimes.mjs",
+    "prebuild": "node scripts/runtimes.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.0",
@@ -27,7 +29,9 @@
     "katex": "^0.16.21",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
-    "sharp": "^0.33.5"
+    "sharp": "^0.33.5",
+    "@live-codes/clang-wasm": "0.3.0",
+    "pyodide": "0.27.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",

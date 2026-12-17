@@ -5,7 +5,7 @@ import { todasAsNotas, urlDa } from './notas';
 
 export type ExercicioDoSite = { id: string; titulo: string; fonte?: string; nota: string; tituloNota: string; url: string; area: string; materia: string };
 
-const TAG = /<Exercicio\b([^>]*)>/g;
+const TAG = /<Exercicio(?:Codigo)?\b([^>]*)>/g;
 const ATRIBUTO = /(\w+)="([^"]*)"/g;
 
 export async function exerciciosDoSite(): Promise<ExercicioDoSite[]> {

@@ -1,0 +1,98 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Listas encadeadas · Python e C</title>
+
+<link rel="stylesheet" href="./aula.css"><body><main><header><small id="stepName">LISTAS ENCADEADAS</small><nav><select id="chapters" aria-label="Ir para outra etapa"></select><select id="language" aria-label="Linguagem do código"><option>Python</option><option>C</option></select></nav></header>
+
+<div class="page"><h1 id="introTitle">O que é um nó?</h1>
+<p id="opening" aria-live="polite"></p>
+<div class="split">
+<div id="typeView"><div id="blueprint"><h3>Node</h3>
+<div id="fieldList"><div id="valueField"><b>value</b><span>valor guardado</span></div>
+<div id="nextField"><b>next</b><span>ligação com outro nó</span></div></div>
+<span id="modelHint">Definição do tipo · nenhum nó criado</span></div></div>
+<div id="walk">
+<div class="piece" id="firstNode"><em id="firstLabel"></em><b>10</b><small></small></div>
+<span id="connection">→</span>
+<div class="piece" id="secondNode"><em id="secondLabel"></em><b>20</b><small></small></div>
+<span id="lastLink">→</span><div id="stopMark"></div>
+</div>
+<div class="dark"><div class="row"><small class="lang">Python</small><span id="walkCount"></span></div>
+<div id="introCode"></div><p id="syntax"></p></div>
+</div>
+<nav id="actions"><button class="quiet" id="again">← Voltar</button><button class="primary" id="follow"></button></nav>
+
+</div>
+<div class="page quiz" hidden><div class="kicker">Pergunta 1 de 4　·　Nó ou valor</div>
+<h2 id="title0">O que <code>head.next</code> devolve?</h2>
+<div class="quizGrid"><div class="quizFigure"><div class="pointerRow" id="valueView"></div><p class="instruction">Siga a seta que sai de <code>next</code> no nó 10.</p></div>
+<div><div class="choices" role="group" aria-labelledby="title0"><button data-answer="0" data-letter="A" aria-pressed="false">O número 10</button><button data-answer="1" data-letter="B" aria-pressed="false">O número 20</button><button data-answer="2" data-letter="C" aria-pressed="false">Uma referência ao nó que guarda 20</button></div><output aria-live="polite"></output></div></div></div>
+<div class="page quiz" hidden><div class="kicker">Pergunta 2 de 4　·　Referências</div>
+<h2 id="title1">Depois que <code>prev</code> avança, quanto vale <code>head.value</code>?</h2>
+<div class="quizGrid"><div class="quizFigure"><div class="pointerRow" id="prevView"></div><p class="instruction">Os dois começam no 10. Imagine executar <code>prev = prev.next</code> uma vez.</p></div>
+<div><pre class="dark" id="prevCode"></pre><div class="choices" role="group" aria-labelledby="title1"><button data-answer="0" data-letter="A" aria-pressed="false">10</button><button data-answer="1" data-letter="B" aria-pressed="false">20</button><button data-answer="2" data-letter="C" aria-pressed="false">30</button></div><output aria-live="polite"></output><button id="stepPrev" class="quiet" hidden>Repetir o exercício</button></div></div></div>
+<div class="page quiz" id="insertion" hidden>
+<nav id="positions" aria-label="Posição da inserção"><button data-section="0">Início</button><button data-section="1">Fim</button><button data-section="2">Meio</button><button data-section="3">Praticar</button></nav>
+<div id="insertStep" class="kicker"></div><h2 id="insertTitle"></h2>
+<div class="quizGrid"><div class="quizFigure"><div id="diagram">
+<svg aria-hidden="true"><defs><marker id="tip" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4 Z" fill="#007569"/></marker></defs><g fill="none" stroke="#007569" stroke-width="3.5" marker-end="url(#tip)"><path id="pathA"/><path id="pathB"/></g></svg>
+<div class="part" id="fromNode"><b>10</b><small>next</small></div>
+<div class="part" id="addedNode"><b>20</b><small>next</small></div>
+<div class="part" id="toNode"><b>30</b><small>next</small></div>
+</div></div>
+<div><p id="insertText" aria-live="polite"></p><div class="dark"><div id="insertCode"></div></div>
+<p id="insertCaption"></p>
+<div class="choices" id="insertChoices"><button data-letter="A"></button><button data-letter="B"></button></div>
+<p id="insertReply" role="status"></p><nav><button id="insertBack" class="quiet">Voltar</button><button class="primary" id="insertNext"></button></nav>
+</div></div></div>
+<div class="page quiz" hidden><div class="kicker">Pergunta 4 de 4　·　Remoção</div>
+<h2 id="title3">Qual linha tira o 20 da lista e mantém o 30?</h2>
+<div class="quizGrid"><div class="quizFigure"><div class="pointerRow" id="removeView"></div><p class="instruction"><code>prev</code> aponta para 10. Guardamos o nó 20 em <code>removed</code>.</p></div>
+<div><p id="removeExplain"></p><button id="teachRemoval" class="primary">Ver a primeira linha</button><pre class="dark" id="removalLine"></pre><div id="removeAnswers" class="choices" role="group" aria-labelledby="title3"><button data-answer="0" data-letter="A" aria-pressed="false"><code>prev = removed.next</code></button><button data-answer="1" data-letter="B" aria-pressed="false"><code>prev.next = removed.next</code></button><button data-answer="2" data-letter="C" aria-pressed="false"><code>prev.next = None</code></button></div><output aria-live="polite"></output><button class="quiet" id="removeDemo" hidden>Restaurar a lista</button></div></div></div>
+<div class="page quiz" hidden>
+<div id="searchCount" class="kicker"></div><h2 id="searchTitle">Como encontrar o 30?</h2>
+<div class="quizGrid"><div class="pointerRow" id="searchView"></div>
+<div><p id="searchExplain" aria-live="polite"></p><div class="dark" id="searchCode"></div>
+<nav class="lessonActions"><button id="searchBack" class="quiet">← Voltar</button><button id="searchNext" class="primary">Começar</button></nav>
+</div></div></div><div class="page wide" id="work" hidden><small id="workCount"></small><h2 id="workTitle"></h2><div id="workGrid"><div id="workPrompt"><div id="goalSlot"></div><div id="workView"></div></div><div id="workSlot"></div></div><nav id="workNav"><button class="quiet" id="backTask"></button><button class="primary" id="aheadTask"></button></nav></div><div class="page wide" hidden><div id="merge"><div class="row"><h2>Junte as listas em ordem crescente</h2><small id="progress"></small></div>
+<div class="mergeLayout"><div><p id="mergeGoal">Cada lista já está ordenada. Por isso, o menor valor disponível só pode ser o primeiro de A ou o primeiro de B.</p>
+<h3 id="mergeAsk"></h3><nav id="mergePicks"><button id="pickA"></button><button id="pickB"></button></nav>
+<div id="why" role="status"></div>
+<div class="dark" id="mergePanel"><div id="mergeCode"></div></div>
+<nav><button id="undoMerge">← Voltar</button><button id="resetMerge">Reiniciar</button></nav></div>
+<div id="rows"></div></div></div></div>
+<div class="page" hidden><h2>Quanto trabalho dá?</h2>
+<p>O custo mede como o trabalho cresce com o tamanho da lista. Aqui, <b>n</b> é o número de nós.</p>
+<h3>O(1) · Mudar o início</h3><p>Para remover o primeiro nó, avance <code>head</code> uma vez. Tanto faz se há 4 ou 400 nós.</p>
+<h3>O(n) · Encontrar o fim</h3><p>Partindo de <code>head</code>, siga cada seta até o último nó.</p>
+<div id="costPath"></div><label>Tamanho da lista <input type="range" id="sizeDemo" value="4" min="1" max="8"></label>
+<p>Com <code>tail</code> já apontando para o último nó, inserir no fim custa <b>O(1)</b>. No meio, se você já conhece o nó anterior, trocar as ligações também custa <b>O(1)</b>.</p></div>
+<div class="page wide" id="playground" hidden>
+<div class="row"><h2>Laboratório livre</h2><div id="lc">LeetCode <a target="_blank" rel="noopener" href="https://leetcode.com/problems/remove-linked-list-elements/" title="203 · Remove Linked List Elements">Remover nós</a> <a target="_blank" rel="noopener" href="https://leetcode.com/problems/merge-two-sorted-lists/" title="21 · Merge Two Sorted Lists">Intercalar</a> <a target="_blank" rel="noopener" href="https://leetcode.com/problems/reverse-linked-list/" title="206 · Reverse Linked List">Inverter</a> <a target="_blank" rel="noopener" href="https://leetcode.com/problems/design-linked-list/" title="707 · Design Linked List">Criar lista</a></div></div>
+<nav id="labTop"><button class="primary" id="labList">+ Lista</button><button id="labRef">+ Ponteiro</button><button id="labUndo">↶ Desfazer</button><button id="labReset">Reiniciar</button></nav>
+<div id="labArea"><div id="refBar"></div><div id="board"></div></div>
+<div id="labMsg" role="status"></div>
+<nav id="labActions" hidden><button id="labRename"></button><button id="labDetach">Soltar</button><button id="labDelete">Excluir</button><button id="labCancel">Cancelar</button></nav>
+<small>✎ edita a lista · + cria um nó · A cor e o símbolo preservam a origem do nó.</small></div>
+<div class="page" hidden><h2>Para consultar</h2><select id="topics" aria-label="Material de consulta"><option>Estrutura de Node</option><option>Como ler os ponteiros e as cores?</option><option>Por que usar um nó auxiliar e uma cauda?</option><option>Quando o custo muda?</option><option>Com quatro nós, por que inserir em 4 funciona e remover em 4 falha?</option><option>Meu progresso</option><option>Lista dupla, circular ou list do Python?</option><option>Como percorrer todos os nós?</option><option>Implementação completa em Python</option><option>Vídeo de apoio · adicionar ou assistir</option><option>Implementação em C</option><option>Inserção no início e no fim</option><option>Leituras e aulas</option><option>Praticar em Python ou C</option><option>De onde vêm list e node?</option><option>Como ler a animação</option><option>Simulador livre</option><option>Custos das operações</option><option>Intercalação · código completo</option></select><div class="topic" hidden><div id="nodeRef"><pre id="defineNode"></pre></div></div><div class="topic" hidden><div id="guide"><p>Arraste o nome ou a seta de um ponteiro até o nó. A[1] indica o segundo nó de A. Ao mover um nó, os ponteiros continuam ligados a ele.</p><p>O primeiro nó é o início da lista. Cada + permite criar um nó ou mover o nó selecionado. Ao editar a lista, os nós são reaproveitados por posição.</p><p><code>dummy</code> é um nó temporário. Ele dá a <code>tail</code> um lugar para começar antes da primeira escolha. O resultado começa em <code>dummy.next</code>. O valor do auxiliar nunca entra na comparação.</p>
+<p><code>tail</code> aponta para o último nó já escolhido. Primeiro ligamos esse nó ao escolhido, depois avançamos a lista de origem e por fim movemos a cauda. <code>tail.next = None</code> separa o trecho pronto do restante. A função reaproveita os nós e modifica as ligações originais.</p>
+<p>Quando uma lista termina, a outra já está ordenada. Uma atribuição liga todo o restante. No pior caso percorremos O(n + m) nós, com O(1) de espaço auxiliar. A visualização guarda o histórico para permitir voltar.</p></div></div><div class="topic" hidden><div><p>Se você já tem o antecessor, as trocas de referências custam <b>O(1)</b>. Buscar um valor custa O(n) no pior caso, assim como acessar o último índice. A lista ocupa O(n) de memória. Os métodos abaixo usam O(1) de espaço auxiliar, sem contar os quadros da animação.</p>
+<h3>Guardar o último nó ajuda?</h3><p>Com <code>tail</code>, inserir no fim custa O(1). Basta ligar o antigo último ao novo e atualizar tail. Na primeira inserção, head e tail recebem o mesmo nó. Ao remover o único nó, ambos voltam a None. Para remover o último de uma lista simples com vários nós, ainda é preciso encontrar o penúltimo, O(n).</p></div></div><div class="topic" hidden><div><p>Há cinco espaços possíveis para encaixar um novo nó e só quatro nós para remover. O índice 4 fica depois do último. Tente as duas operações no simulador.</p></div></div><div class="topic" hidden><div id="record">
+<p id="sessionProgress"></p><p id="resume"></p>
+<small id="syncStatus"></small>
+</div></div><div class="topic" hidden><div><p>Na <b>duplamente encadeada</b>, cada nó também guarda <code>prev</code>. Com tail, dá para remover o último em O(1), ao custo de uma referência extra por nó e mais conexões para manter. Na <b>circular</b>, o último aponta para o primeiro. Pare ao voltar ao início para evitar um laço infinito.</p><p>No CPython, <code>list</code> é um vetor dinâmico de referências. Acesso por índice custa O(1), append custa O(1) amortizado e inserir no início exige deslocar elementos, O(n). Para uma pilha, use append e pop no fim. Para uma fila, <code>collections.deque</code> oferece append e popleft eficientes.</p></div></div><div class="topic" hidden><div class="pyOnly"><pre>current = linked.head
+while current is not None:
+    print(current.value)
+    current = current.next</pre><p>Na busca, o mesmo percurso pode parar cedo ao encontrar o valor. A simulação devolve o primeiro índice encontrado ou None.</p></div></div><div class="topic" hidden><div class="pyOnly"><p>Os atalhos de início e fim preenchem o índice usando o tamanho conhecido pelo simulador. A classe guarda só head. A animação simula cada método e agrupa a construção do nó em uma etapa.</p><pre class="dark" id="full"></pre></div></div><div class="topic" hidden><div id="video">
+<p>Escolha um vídeo do dispositivo ou cole um link do YouTube. O vídeo fica aberto só nesta sessão.</p>
+<form id="videoForm"><input type="url" id="url" required placeholder="https://youtu.be/…" aria-label="Link do YouTube"><button class="primary">Incorporar</button></form>
+<nav><input id="file" type="file" accept="video/*" aria-label="Vídeo local"><button id="closeVideo">Fechar vídeo</button><a id="watch" hidden target="_blank" rel="noopener noreferrer">Abrir no YouTube ↗</a></nav>
+<p id="videoNote" role="status"></p><div id="player"></div></div></div><div class="topic" hidden><div class="cOnly"><p>A função insert recebe um ponteiro para um nó reservado pelo chamador. Ele precisa continuar válido enquanto estiver na lista. remove_at devolve o nó removido. Nenhuma das funções libera a memória.</p><pre id="fullC"></pre></div></div><div class="topic" hidden><div><p>No início, ligue o novo nó ao primeiro e atualize head. No fim, ligue o antigo último ao novo nó. Se a lista estiver vazia, o novo nó passa a ser o primeiro.</p></div></div><div class="topic" hidden><div><a href="https://cs50.harvard.edu/x/2025/notes/5/#linked-lists">CS50 · listas encadeadas e memória</a><footer>Leituras usadas · <a href="https://runestone.academy/ns/books/published/pythonds3/BasicDS/ImplementinganUnorderedListLinkedLists.html">Runestone — nós e referências</a> · <a href="https://opendatastructures.org/ods-python/3_1_SLList_Singly_Linked_Li.html">Open Data Structures — lista simples</a> · <a href="https://opendatastructures.org/ods-python/3_2_DLList_Doubly_Linked_Li.html">Lista dupla</a> · <a href="https://docs.python.org/pt-br/3/tutorial/datastructures.html">Python — pilhas e filas</a></footer></div></div><div class="topic" hidden><div id="runner"><button id="toPractice">Ir aos exercícios de código →</button></div></div><div class="topic" hidden><div class="cOnly"><p>list guarda o início da lista. Em C, &amp;list é o endereço dessa estrutura. Antes de inserir, reservamos um nó com <code>Node node;</code> e passamos seu endereço à função. Cada inserção precisa de um nó próprio.</p></div></div><div class="topic" hidden><div><p><small>Os índices começam em 0. O dourado indica um nó fora da cadeia. “Usar resultado” adota a lista final para a próxima operação.</small></p><p><button class="primary" id="copy">Levar esta lista para os exercícios</button></p></div></div><div class="topic" hidden><div id="advanced"><div id="simular"><h2>Simulador livre</h2><div class="row"><strong id="call"></strong><button class="quiet" id="tune">Editar lista ou operação</button></div><div id="settings" hidden><section><form id="edit" style="margin:0"><label style="flex:1;min-width:180px">Valores separados por vírgula<input style="width:100%" id="values" value="10, 20, 30, 40" placeholder="Em branco = lista vazia"></label><button>Montar lista</button><button type="button" id="reset">Restaurar exemplo</button></form></section>
+<form id="config"><label>Operação<select id="op"><option>Inserir</option><option>Remover</option><option>Buscar valor</option></select></label><label id="placeLabel">Posição<select id="place"><option>Início</option><option selected>Por índice</option><option>Fim</option></select></label><label id="idxLabel">Índice<input type="number" id="idx" value="2" required></label><label id="valLabel">Valor<input type="number" min="-999" max="999" id="val" value="25" required></label><button class="primary">Preparar operação</button></form><nav class="examples"><strong>Experimente</strong><button data-demo="0">Inserir na vazia</button><button data-demo="1">Remover o último</button><button data-demo="2">Buscar repetido</button><button data-demo="3">Remover o único nó</button></nav></div><div id="error" role="alert"></div><div class="split"><div><div id="scroll"><div id="stage"><svg height="247"><defs><marker id="arrow" markerWidth="5" markerHeight="5" viewBox="0 0 7 7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#087569"/></marker></defs><g></g></svg></div></div></div><div class="dark"><div class="row"><small class="lang">Python</small><span class="tag">LinkedList</span></div><div id="code"></div></div></div><div id="liveLine"></div><div id="note" aria-live="polite"></div><div class="row"><span id="count"></span><small id="stats"></small><select aria-label="Velocidade" id="speed"><option value="2600">0,5×</option><option value="1300" selected>1×</option><option value="650">2×</option></select></div><input type="range" id="seek" min="0" aria-label="Passo"><nav><button id="back">← Voltar</button><button id="play">▶ Reproduzir</button><button id="next">Avançar →</button><button id="apply">Usar resultado</button></nav>
+</div></div>
+</div><div class="topic" hidden><div><p>Com <em>n</em> nós, você pode inserir nos índices 0 até n e remover de 0 até n − 1. Para um índice positivo <em>i</em>, pare no antecessor, em <em>i − 1</em>. O início é especial porque quem aponta para o primeiro nó é a própria lista.</p>
+<table><thead><tr><th>Posição</th><th>Inserção</th><th>Remoção</th><th>Custo¹</th></tr></thead><tbody>
+<tr><td>Início</td><td>Novo aponta para head e vira head</td><td>Head passa ao próximo</td><td>O(1)</td></tr>
+<tr><td>Meio</td><td>Encaixe após o antecessor</td><td>Antecessor pula o alvo</td><td>O(i)</td></tr>
+<tr><td>Fim</td><td>Último aponta para o novo</td><td>Penúltimo aponta para None</td><td>O(n)</td></tr></tbody></table>
+<p><small>¹ Lista simples com apenas head. O(1) é custo constante. O(n) cresce linearmente no pior caso.</small></p></div></div><div class="topic" hidden><pre class="dark" id="allMerge"></pre></div></div><small id="guidedStatus" role="status"></small><div id="drillHome"></div><div id="drill" hidden><small>AGORA ESCREVA UMA LINHA</small>
+<p id="lineGoal"></p><form id="lineForm"><div class="editor"><pre id="contextCode"></pre><div id="entry"><b id="prefixCode"></b><input autocomplete="off" autocapitalize="off" spellcheck="false" id="lineInput" aria-label="Complete a linha" maxlength="120"><b id="suffixCode"></b></div></div>
+<nav><button id="submitLine" class="primary">Conferir</button><button id="lineSolution" class="quiet" type="button" hidden>Ver solução</button></nav></form><p id="lineFeedback" role="status"></p><span id="modeLabel"></span></div><nav class="row" id="bottom"><button id="prior">← Anterior</button><button id="forward"></button></nav></main><script type="module" src="./aula.js"></script></body></html>

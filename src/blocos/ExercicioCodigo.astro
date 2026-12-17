@@ -1,0 +1,5 @@
+---
+interface Props { id: string; titulo: string }
+const { id, titulo } = Astro.props;
+---
+<span hidden data-code-id={id} data-title={titulo}></span>

@@ -1,0 +1,101 @@
+---
+interface Props { titulo: string; src: string }
+const { titulo, src } = Astro.props;
+---
+<rb-lesson class="not-content">
+  <slot />
+  <iframe title={titulo} src={src} allowfullscreen></iframe>
+  <button type="button" data-expand>Ampliar aula</button>
+</rb-lesson>
+<style>
+  :global(body:has(rb-lesson)) { --sl-content-width: 92rem; }
+  rb-lesson { display: block; background: var(--rb-pagina); }
+  iframe { display: block; width: 100%; height: 80dvh; border: 0; }
+  button { color: var(--rb-foco); background: none; border: none; cursor: pointer; font: inherit; }
+  rb-lesson:fullscreen iframe { height: calc(100dvh - 3rem); }
+  @media print { iframe, button { display: none; } rb-lesson::after { content: 'Abra a versão online para executar os exercícios.'; } }
+</style>
+<script>
+  import { api, usuarioAtual } from '../features/auth/cliente';
+
+  type RecordState = { feito: boolean; respostas: { texto: string; criadoEm: number }[] };
+  type LessonWindow = Window & {
+    connectLesson?: (options: {
+      ids: string[];
+      items: Record<string, RecordState>;
+      status: string;
+      save: (index: number, text: string) => Promise<string>;
+    }) => void;
+    openExercise?: (index: number) => void;
+  };
+
+  class InteractiveLesson extends HTMLElement {
+    connectedCallback() {
+      const frame = this.querySelector('iframe')!;
+      const expand = this.querySelector('button')!;
+      const ids = Array.from(this.querySelectorAll<HTMLElement>('[data-code-id]'), el => el.dataset.codeId!);
+      const content = () => frame.contentWindow as LessonWindow;
+      const theme = () => {
+        const root = content()?.document.documentElement;
+        if (!root) return;
+        root.dataset.theme = document.documentElement.dataset.theme ?? 'dark';
+        const css = getComputedStyle(this);
+        for (const key of Array.from(css)) {
+          if (key.startsWith('--rb-')) root.style.setProperty(key, css.getPropertyValue(key));
+        }
+      };
+      const open = () => {
+        const index = ids.findIndex(id => location.hash === '#ex-' + id);
+        if (index >= 0) {
+          content()?.openExercise?.(index);
+          frame.scrollIntoView({ block: 'center' });
+        }
+      };
+      const init = async () => {
+        if (!content()?.connectLesson) return;
+        theme();
+        open();
+        const user = await usuarioAtual().catch(() => null);
+        let items: Record<string, RecordState> = {};
+        let status = 'Entre na conta para salvar as respostas.';
+        if (user) {
+          try {
+            const data = await api<{ itens: typeof items }>('api/exercicios?ids=' + ids.join(','));
+            items = data.itens;
+            status = 'Respostas corretas ficam salvas na sua conta.';
+          } catch { status = 'Não foi possível carregar o progresso.'; }
+        }
+        content()?.connectLesson?.({
+          ids, items, status,
+          async save(index, text) {
+            if (!user) return status;
+            const id = ids[index];
+            if (!id) throw new Error('Exercício inválido');
+            if (!items[id]?.feito || !items[id].respostas.some(r => r.texto === text)) {
+              await api('api/exercicios/respostas', 'POST', { exercicio: id, texto: text });
+              const entry = items[id] ??= { feito: false, respostas: [] };
+              entry.feito = true;
+              entry.respostas.unshift({ texto: text, criadoEm: Date.now() });
+            }
+            return 'Resposta salva.';
+          },
+        });
+      };
+      frame.addEventListener('load', init);
+      if (frame.contentDocument?.readyState === 'complete') void init();
+      const observer = new MutationObserver(theme);
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      window.addEventListener('hashchange', open);
+      expand.hidden = !document.fullscreenEnabled;
+      expand.onclick = () => document.fullscreenElement ? document.exitFullscreen() : this.requestFullscreen();
+      this.onfullscreenchange = () => { expand.textContent = document.fullscreenElement ? 'Reduzir aula' : 'Ampliar aula'; };
+      this.cleanup = () => {
+        observer.disconnect();
+        window.removeEventListener('hashchange', open);
+      };
+    }
+    cleanup = () => {};
+    disconnectedCallback() { this.cleanup(); }
+  }
+  customElements.define('rb-lesson', InteractiveLesson);
+</script>
