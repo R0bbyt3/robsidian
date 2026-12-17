@@ -4,16 +4,9 @@ import { tests } from './casos.js';
 
 export function mountLists(root) {
   const area = root.closest('.rb-aula');
-  const expand = root.querySelector('#expandLesson');
-  expand.hidden = !document.fullscreenEnabled;
-  expand.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : area.requestFullscreen());
-  area.onfullscreenchange = () => {
-    expand.title = document.fullscreenElement ? 'Reduzir aula' : 'Ampliar aula';
-    expand.setAttribute('aria-label', expand.title);
-    drawSmall();
-  };
+  const main = root.closest('main');
   const reveal = () => {
-    if (document.fullscreenElement) area.scrollTop = 0;
+    if (document.fullscreenElement === main || main.classList.contains('rb-focus')) main.scrollTop = 0;
     else if (area.getBoundingClientRect().top < 48) area.scrollIntoView({ block: 'start' });
   };
   const markerStyles = {
@@ -1218,6 +1211,8 @@ print(linked.remove_at(2))  # 25`;
     const next = taskIndex + step;
     if (next < 0 || next >= taskKeys.length) return goPage(step < 0 ? 5 : 7);
     taskIndex = next;
+    const id = area.querySelectorAll('[data-code-id]')[next]?.dataset.codeId;
+    if (id) history.pushState(null, '', '#ex-' + id);
     practiceNow();
     reveal();
   }
@@ -1257,13 +1252,13 @@ print(linked.remove_at(2))  # 25`;
       const page = guidedPages[index - taskKeys.length];
       if (!page) return;
       if (page === 4) removeStep = 3;
-      goPage(page);
+      goPage(page, false);
       if (page === 3) setSection(3);
       return;
     }
     if (!taskKeys[index]) return;
     taskIndex = index;
-    goPage(6);
+    goPage(6, false);
   };
   const connectLesson = (options) => {
     account = options;
@@ -1383,7 +1378,7 @@ print(linked.remove_at(2))  # 25`;
     const n = k === 0 ? 0 : k === 1 ? 1 : k === 2 ? test.at(-1) + 1 : lines.length;
     $('searchTitle').textContent = k === 7 ? 'Encontramos o 30' : 'Como encontrar o 30?';
     $('searchExplain').textContent = notes[k];
-    $('searchCode').hidden = k === 0;
+    $('searchCode').parentElement.hidden = k === 0;
     $('searchCount').textContent = k === 0 ? 'Objetivo' : k === 7 ? 'Resultado' : 'Passo ' + k + ' de 6';
     $('searchNext').textContent = [
       'Começar',
@@ -1445,8 +1440,45 @@ print(linked.remove_at(2))  # 25`;
   const pages = Array.from(root.querySelectorAll('.page'));
   let pageIndex = 0,
     walkIndex = -3;
-  titles.forEach((t, i) => $('chapters').add(new Option(i + 1 + ' · ' + t, i)));
-  function goPage(i) {
+  const slugs = [
+    'introducao',
+    'no-ou-valor',
+    'referencias',
+    'insercao',
+    'remocao',
+    'busca',
+    'exercicios',
+    'intercalacao',
+    'complexidade',
+    'laboratorio',
+    'consulta',
+  ];
+  const menu = document.querySelector('[data-rb-capitulos]');
+  const chapterLinks = titles.map((title, index) => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = '#' + slugs[index];
+    link.textContent = title;
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      document.querySelector('starlight-menu-button button[aria-expanded="true"]')?.click();
+      goPage(index);
+    });
+    item.append(link);
+    menu?.append(item);
+    return link;
+  });
+  if (menu) menu.hidden = false;
+
+  function goPage(i, navigate = true) {
+    if (navigate && location.hash !== '#' + slugs[i]) {
+      history.pushState(null, '', '#' + slugs[i]);
+    }
+    chapterLinks.forEach((link, index) => {
+      if (i === index) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
     cancelAnimationFrame(linkFrame);
     previousPhase = -1;
     stop();
@@ -1471,10 +1503,9 @@ print(linked.remove_at(2))  # 25`;
     }
 
     pages.forEach((p, j) => (p.hidden = i !== j));
-    $('chapters').selectedIndex = i;
     $('prior').hidden = i === 0;
     $('bottom').hidden = i === 0 || i === 6;
-    $('forward').textContent = i >= 9 ? 'Voltar ao início' : 'A seguir · ' + titles[i + 1] + ' →';
+    $('forward').textContent = i === 10 ? 'Voltar ao início' : 'A seguir · ' + titles[i + 1] + ' →';
 
     if (i === 9) lab.render();
     if (i === 5) searchDemo(searchStep);
@@ -1485,11 +1516,10 @@ print(linked.remove_at(2))  # 25`;
     drawSmall();
     updateQuiz();
     practiceNow();
-    reveal();
+    if (navigate) reveal();
   }
-  $('chapters').onchange = (e) => goPage(e.target.selectedIndex);
   $('prior').onclick = () => goPage(pageIndex - 1);
-  $('forward').onclick = () => goPage(pageIndex >= 9 ? 0 : pageIndex + 1);
+  $('forward').onclick = () => goPage(pageIndex === 10 ? 0 : pageIndex + 1);
   $('follow').onclick = () => (walkIndex === 7 ? goPage(1) : walk(walkIndex + 1));
   $('again').onclick = () => walk(Math.max(-3, walkIndex - 1));
   walk(-3);
@@ -1948,7 +1978,7 @@ print(linked.remove_at(2))  # 25`;
       $('teachRemoval').hidden = removeStep === 3;
       $('teachRemoval').textContent = ['Guardar o 20', 'Refazer a ligação', 'Praticar'][removeStep] || '';
       $('removeAnswers').hidden = removeStep !== 3;
-      $('removalLine').hidden = !removeStep;
+      $('removalLine').parentElement.hidden = !removeStep;
       if (removeStep === 2)
         $('removalLine').textContent += inC ? '\nprev->next = removed->next;' : '\nprev.next = removed.next';
       $('removeDemo').hidden = !removed;
@@ -1988,7 +2018,7 @@ print(linked.remove_at(2))  # 25`;
   root
     .querySelectorAll('[data-demo]')
     .forEach((b) => b.addEventListener('click', () => toggleSettings(false)));
-  $('toPractice').onclick = () => goPage(6);
+  $('toPractice').onclick = () => goPage(6, false);
   function translate(t) {
     if (!inC) return t;
     return t
@@ -2053,7 +2083,14 @@ print(linked.remove_at(2))  # 25`;
     });
     diagramObserver.observe($('diagram'));
   }
-  goPage(0);
+  function openChapter() {
+    if (location.hash.startsWith('#ex-')) return;
+    const index = slugs.indexOf(location.hash.slice(1));
+    goPage(Math.max(0, index), false);
+  }
+  window.addEventListener('hashchange', openChapter);
+  if (location.hash.startsWith('#ex-')) goPage(0, false);
+  else openChapter();
   (() => {
     const tip = document.createElement('div');
     tip.id = 'nodeTip';
