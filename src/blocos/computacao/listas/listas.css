@@ -3472,7 +3472,7 @@
   padding-top: 1rem;
   border-top: 1px solid var(--rb-linha);
 }
-.rb-listas .page:not(#playground) .rb-botao:not([data-section]):not([data-answer]):not(.forte),
+.rb-listas .page:not(#playground) .rb-botao:not([data-lang]):not([data-section]):not([data-answer]):not(.forte),
 .rb-listas #bottom .rb-botao,
 .rb-listas #drill .quiet {
   background: var(--rb-superficie);
@@ -3671,8 +3671,8 @@
   font: var(--rb-fs-xs) var(--rb-fonte);
 }
 .rb-listas :is(.page, #drill) .rb-lang button.rb-botao[data-lang][aria-pressed='true'] {
-  background: var(--highlight);
-  color: var(--rb-foco);
+  background: var(--rb-foco);
+  color: var(--rb-pagina);
   font-weight: 700;
 }
 .rb-listas .code-block pre {
@@ -3695,8 +3695,4 @@
   .rb-listas :is(.page, #drill) .rb-lang button.rb-botao[data-lang] {
     min-height: 2.25rem;
   }
-}
-.rb-listas :is(.page, #drill) .rb-lang button.rb-botao[data-lang][aria-pressed='true'] {
-  background: var(--rb-foco);
-  color: var(--rb-pagina);
 }
