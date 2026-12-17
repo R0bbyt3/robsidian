@@ -366,6 +366,19 @@ Componente com os pinos dos dois lados e a lista do que cada um faz. A cor do pi
 
 Laboratórios interativos de uma montagem ficam em `src/blocos/circuitos/` e são divididos em `parte`s, para o texto da nota ficar entre eles (exemplo: `LabMotorDePasso`, usado em [[motor-de-passo]]). Os desenhos (fonte, caixa, fio, corrente andando, bobina, resistor) vêm de `src/blocos/circuitos/desenho.ts`: uma montagem nova reaproveita essas peças em vez de desenhar do zero.
 
+## Aula interativa com código
+
+[Aula de listas encadeadas](/computacao/estruturas-de-dados/listas-encadeadas/) usa `AulaInterativa` com uma sequência de exercícios. Cada ID segue as mesmas regras de `Exercicio`. A página recebe as respostas do usuário e executa Python ou C sob demanda.
+
+```mdx
+import AulaInterativa from '@/blocos/AulaInterativa.astro';
+import ExercicioCodigo from '@/blocos/ExercicioCodigo.astro';
+
+<AulaInterativa titulo="Percurso" src="/aulas/listas/">
+  <ExercicioCodigo id="materia-tema-1" titulo="Ler o segundo valor" />
+</AulaInterativa>
+```
+
 ## Próximos blocos
 
 Por área, quando precisar: `fisica/CorpoLivre`, `matematica/PlanoComplexo`, `computacao/Passo a passo de código`. Genéricos: `<Simulador>` com sliders e `<Tabela>` com busca. Ver [ARQUITETURA.md](https://github.com/R0bbyt3/robsidian/blob/main/ARQUITETURA.md) §5.
