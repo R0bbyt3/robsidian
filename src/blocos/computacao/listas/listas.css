@@ -1,0 +1,3708 @@
+.rb-listas * {
+  box-sizing: border-box;
+}
+.rb-listas form,
+.rb-listas nav,
+.rb-listas .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rb-listas .row {
+  justify-content: space-between;
+}
+.rb-listas small,
+.rb-listas label,
+.rb-listas .tag {
+  font: bold 12px/1.6 var(--rb-fonte-mono);
+  letter-spacing: 0.05em;
+}
+.rb-listas small,
+.rb-listas a {
+  color: var(--rb-verde);
+}
+.rb-listas p {
+  margin: 8px 0 18px;
+}
+.rb-listas input,
+.rb-listas select {
+  font: 600 14px var(--rb-fonte);
+  padding: 10px;
+  border: 1px solid var(--rb-linha);
+  background: var(--rb-superficie);
+  color: inherit;
+  border-radius: 8px;
+  max-width: 100%;
+}
+.rb-listas select,
+.rb-listas summary {
+  cursor: pointer;
+}
+.rb-listas button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.rb-listas input[type='number'] {
+  width: 82px;
+}
+.rb-listas form {
+  align-items: end;
+  margin: 16px 0;
+}
+.rb-listas label > * {
+  display: block;
+}
+.rb-listas section,
+.rb-listas article {
+  border: 1px solid var(--rb-linha);
+  background: var(--rb-superficie);
+  border-radius: 16px;
+  padding: 18px;
+}
+.rb-listas .lab {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--rb-superficie);
+  border: 1px solid var(--rb-linha);
+}
+.rb-listas .left {
+  min-width: 0;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+}
+.rb-listas .dark {
+  background: var(--rb-verde);
+  color: var(--soft-verde);
+  padding: 18px;
+  min-width: 0;
+}
+.rb-listas .dark small {
+  color: var(--soft-verde);
+}
+.rb-listas pre,
+.rb-listas #code {
+  overflow: auto;
+  font: 14px/1.75 var(--rb-fonte-mono);
+  tab-size: 4;
+}
+.rb-listas #code {
+  margin-top: 14px;
+  white-space: pre;
+}
+.rb-listas #code div {
+  width: max-content;
+  min-width: 100%;
+  padding-right: 8px;
+}
+.rb-listas i {
+  display: inline-block;
+  width: 32px;
+  color: var(--rb-suave);
+  font-style: normal;
+  text-align: center;
+}
+.rb-listas .active {
+  background: var(--soft-laranja);
+  color: var(--rb-tinta);
+  border-radius: 5px;
+}
+.rb-listas .active i {
+  color: var(--rb-laranja);
+}
+.rb-listas #scroll {
+  overflow: auto;
+  background: radial-gradient(var(--rb-linha) 1px, transparent 1px) 0 0/16px 16px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.rb-listas #stage {
+  position: relative;
+  height: 247px;
+}
+.rb-listas svg {
+  position: absolute;
+  inset: 0;
+}
+.rb-listas .node {
+  position: absolute;
+  width: 82px;
+  height: 50px;
+  border: 2px solid var(--rb-verde);
+  background: var(--soft-verde);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  font: bold 17px var(--rb-fonte-mono);
+  transition:
+    left 0.38s,
+    top 0.38s,
+    opacity 0.38s;
+}
+.rb-listas .node b {
+  border-left: 1px solid var(--rb-suave);
+  padding: 9px 5px;
+  font-size: 13px;
+}
+.rb-listas .node em,
+.rb-listas .node span {
+  position: absolute;
+  white-space: nowrap;
+  font: bold 12px var(--rb-fonte-mono);
+}
+.rb-listas .node em {
+  top: -23px;
+  color: var(--rb-verde);
+}
+.rb-listas .node span {
+  top: 55px;
+  color: var(--rb-suave);
+}
+.rb-listas .loose {
+  background: var(--soft-laranja);
+  border-color: var(--rb-laranja);
+}
+.rb-listas .end {
+  border: 1px dashed var(--rb-suave);
+  background: var(--rb-superficie);
+  color: var(--rb-suave);
+}
+.rb-listas #note {
+  background: var(--rb-linha);
+  padding: 13px;
+  border-radius: 10px;
+  min-height: 86px;
+  margin: 8px 0 14px;
+}
+.rb-listas #seek {
+  width: 100%;
+  accent-color: var(--rb-verde);
+  padding: 0;
+}
+.rb-listas nav {
+  margin-top: auto;
+}
+.rb-listas article {
+  margin-top: 20px;
+  padding: clamp(16px, 4cqw, 42px);
+}
+.rb-listas h2 {
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.rb-listas h3 {
+  margin: 25px 0 6px;
+}
+.rb-listas code {
+  background: var(--soft-verde);
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.rb-listas table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+}
+.rb-listas td,
+.rb-listas th {
+  text-align: left;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--rb-linha);
+}
+.rb-listas summary {
+  font-weight: 650;
+  padding: 10px 0;
+}
+.rb-listas details {
+  border-top: 1px solid var(--rb-linha);
+}
+.rb-listas #error {
+  color: var(--rb-vermelho);
+}
+.rb-listas .examples button {
+  background: var(--rb-linha);
+  border: 0;
+}
+.rb-listas footer {
+  padding: 26px 0;
+  font-size: 14px;
+}
+@container aula (max-width:850px) {
+  .rb-listas .lab {
+    grid-template-columns: 100%;
+  }
+  .rb-listas .left,
+  .rb-listas .dark {
+    padding: 12px;
+  }
+  .rb-listas #code {
+    font-size: 13px;
+  }
+  .rb-listas td,
+  .rb-listas th {
+    padding: 6px 3px;
+    font-size: 13px;
+  }
+}
+.rb-listas iframe {
+  width: 100%;
+  height: 660px;
+  border: 0;
+  display: block;
+}
+.rb-listas #verdict {
+  font-weight: 650;
+}
+.rb-listas #guide {
+  margin: 0;
+  padding: 8px 0;
+}
+.rb-listas .try {
+  margin: 0 0 18px;
+}
+.rb-listas html {
+  scroll-padding-top: 10px;
+}
+.rb-listas [hidden] {
+  display: none !important;
+}
+.rb-listas #video,
+.rb-listas #merge {
+  margin: 22px 0;
+  scroll-margin-top: 10px;
+}
+.rb-listas #video {
+  background: var(--rb-superficie);
+  border: 1px solid var(--rb-linha);
+  border-radius: 12px;
+  padding: 4px 16px;
+}
+.rb-listas #video input {
+  min-width: 0;
+}
+.rb-listas #url {
+  flex: 1;
+  min-width: 160px;
+}
+.rb-listas #player > * {
+  width: 100%;
+  aspect-ratio: 16/9;
+  height: auto;
+  max-height: 60vh;
+  background: var(--rb-verde);
+  border-radius: 12px;
+}
+.rb-listas .mini {
+  padding: 14px;
+  background: var(--rb-linha);
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.rb-listas .mini p {
+  margin: 4px 0 10px;
+}
+.rb-listas .mini output {
+  display: block;
+  margin-top: 8px;
+}
+.rb-listas .mini button[aria-pressed='true'] {
+  background: var(--rb-verde);
+  color: var(--rb-superficie);
+}
+.rb-listas #merge .lab {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.rb-listas #merge .left {
+  gap: 10px;
+}
+.rb-listas #mergeCode {
+  font: 13px/1.65 var(--rb-fonte-mono);
+  white-space: pre;
+  overflow: auto;
+  margin-top: 12px;
+}
+.rb-listas #mergeCode div {
+  min-width: 100%;
+  width: max-content;
+  padding-right: 6px;
+}
+.rb-listas #rows {
+  padding: 10px;
+  background: radial-gradient(var(--rb-linha) 1px, transparent 1px) 0 0/16px 16px;
+}
+.rb-listas .chain {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  height: 56px;
+  font: 13px var(--rb-fonte-mono);
+}
+.rb-listas .chip {
+  border: 2px solid var(--rb-verde);
+  background: var(--soft-verde);
+  color: var(--rb-verde);
+  min-width: 37px;
+  text-align: center;
+  padding: 7px;
+  border-radius: 10px;
+  font: bold 16px var(--rb-fonte-mono);
+}
+.rb-listas .chip.gold {
+  background: var(--soft-laranja);
+  border-color: var(--rb-laranja);
+  color: var(--rb-laranja);
+}
+.rb-listas #why {
+  background: var(--rb-linha);
+  padding: 12px;
+  border-radius: 10px;
+  min-height: 82px;
+  font-size: 15px;
+}
+.rb-listas #merge nav {
+  gap: 6px;
+}
+.rb-listas #merge nav button {
+  padding: 9px;
+  font-size: 13px;
+}
+@container aula (max-width:850px) {
+  .rb-listas #merge .lab {
+    grid-template-columns: 100%;
+  }
+  .rb-listas #mergeCode {
+    font-size: 12px;
+  }
+}
+.rb-listas .page {
+  max-width: 760px;
+  margin: clamp(32px, 7vh, 76px) auto 0;
+  min-height: 340px;
+}
+.rb-listas .page.wide {
+  max-width: 980px;
+  margin-top: 32px;
+}
+.rb-listas h2 {
+  font-size: clamp(31px, 4.2cqw, 48px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.14;
+  margin: 10px 0 24px;
+}
+.rb-listas h3 {
+  font-size: 24px;
+}
+.rb-listas p {
+  max-width: 66ch;
+  margin: 12px 0 20px;
+}
+.rb-listas small {
+  font: 600 12px var(--rb-fonte-mono);
+  letter-spacing: 0.08em;
+}
+.rb-listas .walk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 2cqw, 20px);
+  padding: 60px 0 54px;
+}
+.rb-listas .walk b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 10cqw, 86px);
+  aspect-ratio: 1;
+  border: 1px solid var(--rb-suave);
+  color: var(--rb-suave);
+  border-radius: 50%;
+  font: 500 clamp(17px, 3cqw, 26px) var(--rb-fonte-mono);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.rb-listas .walk .lit {
+  background: var(--rb-verde);
+  color: var(--rb-superficie);
+  border-color: var(--rb-verde);
+}
+.rb-listas .walk .lit:before {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  color: var(--rb-verde);
+  font: 600 13px var(--rb-fonte-mono);
+  white-space: nowrap;
+}
+.rb-listas .walk span {
+  color: var(--rb-suave);
+  font-size: 24px;
+}
+.rb-listas .walk b:last-child {
+  border: none;
+  font-size: 17px;
+}
+.rb-listas #opening {
+  font-size: 19px;
+  max-width: 48ch;
+  min-height: 3.5em;
+}
+.rb-listas #bottom {
+  max-width: 760px;
+  margin: 44px auto 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--rb-linha);
+}
+.rb-listas #bottom button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--rb-verde);
+}
+.rb-listas section,
+.rb-listas article,
+.rb-listas .mini,
+.rb-listas #merge,
+.rb-listas #video,
+.rb-listas .lab,
+.rb-listas #merge .lab,
+.rb-listas .left,
+.rb-listas #note,
+.rb-listas #scroll,
+.rb-listas #rows,
+.rb-listas #why {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.rb-listas .lab,
+.rb-listas #merge .lab {
+  display: block;
+  overflow: visible;
+}
+.rb-listas .mini {
+  margin: 34px 0 14px;
+}
+.rb-listas .mini button {
+  background: transparent;
+  border-color: var(--rb-suave);
+}
+.rb-listas .mini p {
+  margin: 10px 0 16px;
+}
+.rb-listas details {
+  border-top: 1px solid var(--rb-linha);
+  margin: 12px 0;
+}
+.rb-listas summary {
+  font-size: 15px;
+  color: var(--rb-verde);
+  font-weight: 550;
+}
+.rb-listas #scroll {
+  margin: 8px 0 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.rb-listas #stage {
+  margin: auto;
+}
+.rb-listas #note,
+.rb-listas #why {
+  min-height: 3.7em;
+  font-size: 18px;
+  max-width: 64ch;
+}
+.rb-listas #liveLine {
+  font: 16px/1.6 var(--rb-fonte-mono);
+  color: var(--rb-verde);
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.rb-listas #stats {
+  font-size: 12px;
+  color: var(--rb-suave);
+}
+.rb-listas #count {
+  font-size: 14px;
+}
+.rb-listas #speed {
+  border: 0;
+  background: none;
+}
+.rb-listas #seek {
+  margin: 8px 0 14px;
+}
+.rb-listas #play,
+.rb-listas #back,
+.rb-listas #apply,
+.rb-listas #copy,
+.rb-listas #undoMerge,
+.rb-listas #resetMerge {
+  background: transparent;
+  color: var(--rb-verde);
+  border: none;
+  padding: 8px;
+}
+.rb-listas #next {
+  background: var(--rb-verde);
+  color: var(--rb-superficie);
+  padding: 11px 18px;
+}
+.rb-listas #tasks {
+  margin-bottom: 12px;
+}
+.rb-listas #tasks button {
+  border: none;
+  background: none;
+  color: var(--rb-verde);
+}
+.rb-listas #rows {
+  margin: 20px 0;
+}
+.rb-listas #merge .chain {
+  margin-bottom: 10px;
+}
+.rb-listas .dark {
+  border-radius: 10px;
+}
+.rb-listas #config {
+  margin-top: 20px;
+}
+.rb-listas #video {
+  margin: 20px auto;
+}
+.rb-listas #diagram {
+  padding: 24px 0;
+  color: var(--rb-verde);
+  font: 500 clamp(15px, 3cqw, 22px) / 2.2 var(--rb-fonte-mono);
+}
+@container aula (max-width:650px) {
+  .rb-listas .page {
+    margin-top: 32px;
+  }
+  .rb-listas #bottom {
+    margin-top: 26px;
+  }
+  .rb-listas .walk {
+    gap: 5px;
+  }
+  .rb-listas .walk span {
+    font-size: 17px;
+  }
+  .rb-listas .walk b:last-child {
+    font-size: 14px;
+  }
+  .rb-listas .walk .lit:before {
+    font-size: 11px;
+  }
+  .rb-listas #opening {
+    min-height: 5em;
+  }
+  .rb-listas .page.wide {
+    margin-top: 22px;
+  }
+  .rb-listas #note {
+    font-size: 16px;
+  }
+  .rb-listas .node {
+    font-size: 15px;
+  }
+}
+.rb-listas .walk b.firstNode:after {
+  content: 'head';
+  position: absolute;
+  bottom: calc(100% + 10px);
+  color: var(--rb-verde);
+  font: 600 12px var(--rb-fonte-mono);
+}
+.rb-listas #prompt {
+  min-height: 3em;
+}
+.rb-listas #bottom {
+  justify-content: space-between;
+}
+.rb-listas #runner label {
+  display: block;
+  margin: 12px 0;
+}
+.rb-listas #snippet,
+.rb-listas textarea {
+  font: 15px/1.6 var(--rb-fonte-mono);
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.rb-listas textarea {
+  padding: 12px;
+  border: 1px solid var(--rb-linha);
+  background: var(--rb-superficie);
+  border-radius: 8px;
+  color: inherit;
+}
+.rb-listas #runner small,
+.rb-listas #record small {
+  font: 14px/1.5 var(--rb-fonte);
+  letter-spacing: 0;
+  color: var(--rb-suave);
+}
+.rb-listas #record p {
+  margin-bottom: 12px;
+}
+.rb-listas #runner pre {
+  margin: 0;
+}
+.rb-listas #exercise {
+  color: var(--rb-verde);
+  background: transparent;
+  border: none;
+}
+.rb-listas .page,
+.rb-listas .page.wide,
+.rb-listas #bottom {
+  max-width: 1260px;
+  width: 100%;
+  margin: clamp(20px, 4vh, 55px) auto 0;
+}
+.rb-listas .page.wide,
+.rb-listas .page:first-of-type {
+  max-width: none;
+}
+.rb-listas .page p {
+  max-width: 72ch;
+}
+.rb-listas #introTitle {
+  font-size: clamp(32px, 3.3cqw, 56px);
+  margin: 0 0 14px;
+}
+.rb-listas #opening {
+  max-width: 69ch;
+  min-height: 3.2em;
+  font-size: clamp(18px, 1.45cqw, 23px);
+  line-height: 1.45;
+}
+.rb-listas .split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  gap: clamp(20px, 3cqw, 52px);
+  align-items: center;
+}
+.rb-listas .split > * {
+  min-width: 0;
+}
+.rb-listas #walk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(250px, 38vh, 460px);
+  gap: clamp(10px, 2cqw, 30px);
+}
+.rb-listas .piece {
+  flex: none;
+  width: clamp(110px, 10cqw, 160px);
+  text-align: center;
+  position: relative;
+  border: 2px solid var(--rb-suave);
+  background: var(--rb-superficie);
+  border-radius: 17px;
+  transition: background 0.25s;
+}
+.rb-listas .piece.lit {
+  border-color: var(--rb-verde);
+  background: var(--soft-verde);
+}
+.rb-listas .piece b {
+  display: block;
+  font: 600 clamp(32px, 3cqw, 48px) / 2 var(--rb-fonte-mono);
+  color: var(--rb-verde);
+}
+.rb-listas .piece small {
+  display: block;
+  letter-spacing: 0;
+  padding: 12px 2px;
+  border-top: 1px solid var(--rb-suave);
+  color: var(--rb-verde);
+}
+.rb-listas .piece em,
+.rb-listas #stopMark:before {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -38px;
+  white-space: nowrap;
+  color: var(--rb-verde);
+  font: 600 15px var(--rb-fonte-mono);
+}
+.rb-listas #connection {
+  font-size: clamp(28px, 4cqw, 55px);
+  color: var(--rb-verde);
+  line-height: 1;
+}
+.rb-listas #stopMark,
+.rb-listas .walk .terminal,
+.rb-listas .node.end,
+.rb-listas .nil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  color: var(--rb-suave);
+  background: none;
+  border: none;
+  border-radius: 0;
+  font: 500 16px var(--rb-fonte-mono);
+}
+.rb-listas #stopMark:before {
+  content: attr(data-label);
+}
+.rb-listas #stopMark span {
+  font-size: 27px;
+}
+.rb-listas #stopMark.reached {
+  color: var(--rb-laranja);
+  font-weight: bold;
+}
+.rb-listas .node.end {
+  position: absolute;
+}
+.rb-listas .walk .terminal {
+  width: auto;
+  aspect-ratio: auto;
+}
+.rb-listas #walk[data-phase='0'] #stopMark,
+.rb-listas #walk[data-phase='1'] #stopMark,
+.rb-listas #walk[data-phase='0'] #connection,
+.rb-listas #walk[data-phase='1'] #connection {
+  display: none;
+}
+.rb-listas #walk[data-phase='2'] #stopMark {
+  display: none;
+}
+.rb-listas #secondNode,
+.rb-listas #connection {
+  animation: rb-list-appear 0.25s ease-out;
+}
+@keyframes rb-list-appear {
+  from {
+    opacity: 0.3;
+    transform: translateY(6px);
+  }
+}
+.rb-listas .dark {
+  padding: 20px;
+  border-radius: 13px;
+}
+.rb-listas #introCode,
+.rb-listas #code,
+.rb-listas #mergeCode {
+  position: relative;
+  white-space: pre;
+  overflow: auto;
+  font: clamp(14px, 1.12cqw, 18px) / 1.8 var(--rb-fonte-mono);
+  scrollbar-width: thin;
+  max-height: 47vh;
+}
+.rb-listas #introCode {
+  min-height: 12.6em;
+  margin-top: 10px;
+}
+.rb-listas #call {
+  font: 600 clamp(13px, 1.25cqw, 18px) var(--rb-fonte-mono);
+  color: var(--rb-verde);
+}
+.rb-listas #code,
+.rb-listas #mergeCode {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.rb-listas #code div,
+.rb-listas #mergeCode div {
+  width: 100%;
+  min-width: 0;
+}
+.rb-listas .walk .terminal {
+  flex: none;
+}
+.rb-listas #introCode .active,
+.rb-listas #code .active,
+.rb-listas #mergeCode .active {
+  font-weight: 600;
+}
+.rb-listas #introCode div {
+  min-width: 100%;
+  width: max-content;
+  padding-right: 6px;
+}
+.rb-listas #syntax {
+  color: var(--rb-linha);
+  font-size: 15px;
+  line-height: 1.45;
+  min-height: 3em;
+  margin: 14px 0 0;
+}
+.rb-listas #actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+.rb-listas #typeView {
+  display: grid;
+  place-items: center;
+  min-height: clamp(250px, 38vh, 460px);
+}
+.rb-listas #blueprint {
+  width: min(340px, 92%);
+  font: 500 17px var(--rb-fonte-mono);
+  color: var(--rb-tinta);
+}
+.rb-listas #blueprint h3 {
+  margin: 0 0 12px;
+  font: 600 26px var(--rb-fonte-mono);
+}
+.rb-listas #fieldList {
+  border: 1.5px dashed var(--rb-suave);
+  border-radius: 16px;
+  overflow: hidden;
+  min-height: 115px;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+.rb-listas #fieldList div {
+  padding: 15px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  animation: rb-list-appear 0.2s ease-out;
+}
+.rb-listas #fieldList div + div {
+  border-top: 1px solid var(--rb-linha);
+}
+.rb-listas #fieldList .fresh {
+  background: var(--soft-verde);
+  color: var(--rb-verde);
+}
+.rb-listas #fieldList:has(#valueField[hidden]):before {
+  content: 'Ainda sem campos';
+  grid-row: 1/3;
+  place-self: center;
+  color: var(--rb-suave);
+  font: 15px var(--rb-fonte);
+}
+.rb-listas #fieldList span {
+  font: 15px var(--rb-fonte);
+}
+.rb-listas #modelHint {
+  display: block;
+  margin-top: 12px;
+  letter-spacing: 0;
+  font: 14px var(--rb-fonte);
+  color: var(--rb-suave);
+}
+.rb-listas #nodeRef {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--rb-superficie);
+  border: 0;
+  margin: 0 auto;
+  max-width: 1500px;
+}
+.rb-listas #nodeRef summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  list-style: none;
+  padding: 11px 0;
+  color: var(--rb-suave);
+  font: 14px var(--rb-fonte-mono);
+}
+.rb-listas #nodeRef summary::-webkit-details-marker {
+  display: none;
+}
+.rb-listas #nodeRef summary:after {
+  content: '⌄';
+  margin-left: 4px;
+}
+.rb-listas #nodeRef[open] summary:after {
+  content: '⌃';
+}
+.rb-listas #nodeRef summary span {
+  font: 13px var(--rb-fonte);
+  color: var(--rb-suave);
+}
+.rb-listas #nodeRef summary b {
+  color: var(--rb-verde);
+}
+.rb-listas #nodeRef pre {
+  font: 15px/1.6 var(--rb-fonte-mono);
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 2px solid var(--rb-verde);
+  background: var(--rb-linha);
+  overflow: auto;
+}
+.rb-listas #nodeRef[open] {
+  padding-bottom: 10px;
+}
+.rb-listas #nodeRef:not([hidden]) + .page {
+  margin-top: 12px;
+}
+.rb-listas #introCode.typing {
+  min-height: 7.2em;
+}
+.rb-listas #introCode.typing .pending {
+  opacity: 0.48;
+}
+@container aula (max-width:850px) {
+  .rb-listas #typeView {
+    min-height: 174px;
+  }
+  .rb-listas #blueprint {
+    width: min(300px, 95%);
+  }
+  .rb-listas #blueprint h3 {
+    font-size: 19px;
+    margin: 0 0 6px;
+  }
+  .rb-listas #fieldList {
+    min-height: 86px;
+  }
+  .rb-listas #fieldList div {
+    padding: 10px 14px;
+  }
+  .rb-listas #modelHint {
+    margin: 6px 0 10px;
+    font-size: 13px;
+  }
+  .rb-listas #nodeRef summary {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .rb-listas #nodeRef summary span {
+    display: none;
+  }
+  .rb-listas #nodeRef pre {
+    font-size: 13px;
+  }
+  .rb-listas #introCode.typing {
+    max-height: 8.7em;
+    min-height: 0;
+  }
+}
+.rb-listas #simular h2,
+.rb-listas #merge h2 {
+  font-size: clamp(26px, 3cqw, 44px);
+  margin: 0 0 8px;
+}
+.rb-listas #simular .split,
+.rb-listas #merge .split {
+  margin: 18px 0;
+}
+.rb-listas #liveLine {
+  display: none;
+}
+.rb-listas #stage {
+  transform-origin: top left;
+}
+.rb-listas #scroll {
+  overflow: auto;
+}
+.rb-listas #bottom {
+  margin-top: 24px;
+}
+.rb-listas #merge .lab {
+  display: block;
+}
+.rb-listas #rows .chain {
+  height: 68px;
+}
+.rb-listas #rows .chip {
+  font-size: 20px;
+  padding: 10px;
+  min-width: 46px;
+}
+.rb-listas #rows {
+  margin: 8px 0;
+}
+@container aula (max-width:1120px) {
+  .rb-listas .split {
+    gap: 18px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .rb-listas #walk {
+    gap: 12px;
+  }
+  .rb-listas .piece {
+    width: 98px;
+  }
+  .rb-listas .dark {
+    padding: 14px;
+  }
+  .rb-listas #introCode,
+  .rb-listas #code,
+  .rb-listas #mergeCode {
+    font-size: 13px;
+  }
+}
+@container aula (max-width:850px) {
+  .rb-listas .split {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .rb-listas #walk {
+    min-height: 174px;
+    gap: 12px;
+    padding-top: 20px;
+  }
+  .rb-listas #opening {
+    min-height: 4.2em;
+    font-size: 17px;
+    margin: 0;
+  }
+  .rb-listas #introTitle {
+    margin-bottom: 10px;
+  }
+  .rb-listas #introCode,
+  .rb-listas #code,
+  .rb-listas #mergeCode {
+    min-height: 0;
+    max-height: 5.5em;
+    margin-top: 4px;
+    font: 14px/1.7 var(--rb-fonte-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .rb-listas #introCode div,
+  .rb-listas #code div,
+  .rb-listas #mergeCode div {
+    width: 100%;
+    min-width: 0;
+  }
+  .rb-listas #syntax {
+    font-size: 13px;
+    margin-top: 8px;
+    min-height: 2.9em;
+  }
+  .rb-listas #actions {
+    margin: 12px 0 0;
+    gap: 7px;
+  }
+  .rb-listas #actions button {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .rb-listas #simular .split,
+  .rb-listas #merge .split {
+    margin: 6px 0 10px;
+  }
+  .rb-listas #scroll {
+    margin: 0;
+  }
+  .rb-listas #note,
+  .rb-listas #why {
+    font-size: 16px;
+    min-height: 0;
+    margin: 6px 0;
+  }
+  .rb-listas #simular .dark .row,
+  .rb-listas #merge .dark .row {
+    display: none;
+  }
+  .rb-listas #merge .chain {
+    height: 42px;
+  }
+  .rb-listas #rows .chip {
+    font-size: 15px;
+    padding: 5px;
+    min-width: 32px;
+  }
+  .rb-listas #rows {
+    margin: 0;
+  }
+  .rb-listas #simular #code,
+  .rb-listas #merge #mergeCode {
+    max-height: 5.2em;
+  }
+  .rb-listas #bottom {
+    margin-top: 16px;
+  }
+  .rb-listas .piece {
+    width: clamp(82px, 24cqw, 120px);
+  }
+  .rb-listas .piece b {
+    font-size: 27px;
+  }
+  .rb-listas .piece small {
+    font-size: 11px;
+    padding: 9px 0;
+  }
+  .rb-listas .piece em,
+  .rb-listas #stopMark:before {
+    font-size: 12px;
+    top: -29px;
+  }
+  .rb-listas #stopMark {
+    font-size: 13px;
+    gap: 2px;
+  }
+  .rb-listas .page,
+  .rb-listas .page.wide {
+    margin-top: 18px;
+  }
+  .rb-listas #walk {
+    gap: clamp(4px, 2.5cqw, 16px);
+  }
+}
+@container aula (max-width:380px),(max-height:710px) and (max-width:850px) {
+  .rb-listas #walk {
+    min-height: 140px;
+  }
+  .rb-listas #introTitle {
+    font-size: 26px;
+  }
+  .rb-listas #opening {
+    font-size: 16px;
+  }
+  .rb-listas #actions {
+    margin-top: 6px;
+  }
+  .rb-listas .dark {
+    padding: 10px;
+  }
+}
+.rb-listas #walk,
+.rb-listas .pointerRow,
+.rb-listas #rows .chain {
+  position: relative;
+}
+.rb-listas #walk {
+  padding-top: 54px;
+  min-height: clamp(230px, 38vh, 440px);
+}
+.rb-listas #stopMark:before,
+.rb-listas .piece em,
+.rb-listas .walk .lit:before {
+  display: none;
+}
+.rb-listas #scroll {
+  padding-top: 32px;
+}
+.rb-listas #stage {
+  overflow: visible;
+}
+.rb-listas .pointerRow,
+.rb-listas #diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 76px 0 19px;
+  gap: clamp(5px, 1.5cqw, 20px);
+  font: 17px var(--rb-fonte-mono);
+  min-height: 158px;
+}
+.rb-listas .pointerRow .item {
+  display: grid;
+  place-items: center;
+  min-width: clamp(44px, 8cqw, 80px);
+  height: 52px;
+  border: 2px solid var(--rb-verde);
+  border-radius: 12px;
+  background: var(--soft-verde);
+  color: var(--rb-verde);
+  font: bold 19px var(--rb-fonte-mono);
+}
+.rb-listas .pointerRow .item.off {
+  background: var(--soft-laranja);
+  border-color: var(--rb-laranja);
+  color: var(--rb-laranja);
+}
+.rb-listas .pointerRow .gap {
+  color: var(--rb-verde);
+  font: 22px var(--rb-fonte-mono);
+}
+.rb-listas .pointerRow .terminal {
+  font: 14px var(--rb-fonte-mono);
+  color: var(--rb-suave);
+}
+.rb-listas #rows .chain {
+  padding: 55px 5px 7px;
+  height: 118px;
+  gap: 9px;
+  justify-content: flex-start;
+}
+.rb-listas #rows .chain .nil {
+  position: static;
+  min-width: 76px;
+}
+.rb-listas .ptr {
+  --ink: var(--rb-vermelho);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: var(--len);
+  background: var(--ink);
+  color: var(--ink);
+  pointer-events: none;
+  z-index: 3;
+  transition:
+    transform 0.38s ease,
+    height 0.38s ease;
+  line-height: 1;
+}
+.rb-listas .ptr:before,
+.rb-listas .ptr:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.rb-listas .ptr:before {
+  background: currentColor;
+  width: 13px;
+  height: 13px;
+  top: -6px;
+  border-radius: 50%;
+}
+.rb-listas .ptr:after {
+  bottom: -3px;
+  border-top: 8px solid currentColor;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+}
+.rb-listas .ptr[data-form='1']:before {
+  border-radius: 2px;
+}
+.rb-listas .ptr[data-form='2']:before {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.rb-listas .ptr[data-form='3']:before {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.rb-listas .ptr strong {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  transform: translateY(-50%);
+  font: 700 13px/1.1 var(--rb-fonte-mono);
+  white-space: nowrap;
+}
+.rb-listas .ptr.stacked strong {
+  top: 4px;
+}
+.rb-listas .ptr.flip strong {
+  left: auto;
+  right: 11px;
+}
+.rb-listas .ptr.arrive {
+  animation: rb-list-arrive 0.26s ease-out;
+}
+@keyframes rb-list-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@container aula (max-width:850px) {
+  .rb-listas #walk {
+    min-height: 190px;
+    padding-top: 60px;
+  }
+  .rb-listas #rows .chain {
+    height: 93px;
+    padding-top: 46px;
+    gap: 5px;
+  }
+  .rb-listas .ptr strong {
+    font-size: 11px;
+  }
+  .rb-listas .pointerRow,
+  .rb-listas #diagram {
+    gap: 5px;
+    min-height: 140px;
+  }
+  .rb-listas .pointerRow .item {
+    height: 44px;
+    min-width: 42px;
+    font-size: 16px;
+  }
+  .rb-listas .pointerRow .gap {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-listas .ptr,
+  .rb-listas .ptr.arrive {
+    transition: none;
+    animation: none;
+  }
+}
+.rb-listas #walk {
+  gap: clamp(17px, 2cqw, 32px);
+  padding: 65px 0 68px;
+  min-height: clamp(260px, 38vh, 450px);
+}
+.rb-listas #walk #connection,
+.rb-listas #walk #lastLink {
+  font-size: 25px;
+  color: var(--rb-verde);
+  line-height: 1;
+  text-align: center;
+  transform: translateY(25px);
+}
+.rb-listas #walk #stopMark {
+  min-width: 56px;
+}
+.rb-listas #walk .piece small {
+  font: bold 14px var(--rb-fonte-mono);
+  padding: 8px 0;
+}
+.rb-listas #walk .piece[data-empty]:after {
+  content: attr(data-empty);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(100% + 4px);
+  white-space: pre;
+  color: var(--rb-suave);
+  font: 14px/1.35 var(--rb-fonte-mono);
+}
+.rb-listas #walk[data-phase='2'] .piece {
+  margin: 0 12px;
+}
+.rb-listas #walk .piece b {
+  line-height: 1.6;
+}
+.rb-listas #walk .piece small {
+  border-top: 1px solid var(--rb-suave);
+}
+.rb-listas #walk .piece em {
+  display: block;
+  top: auto;
+  bottom: calc(100% + 9px);
+  font: 13px var(--rb-fonte-mono);
+  color: var(--rb-suave);
+}
+.rb-listas #walk .piece em:empty {
+  display: none;
+}
+.rb-listas #walk #stopMark {
+  transform: none;
+}
+.rb-listas #stage .ptr strong {
+  font-size: 12px;
+}
+.rb-listas #stage .ptr.stacked strong {
+  font-size: 11px;
+}
+.rb-listas #rows .chain .ptr strong {
+  font-size: 12px;
+}
+.rb-listas #walk .ptr strong {
+  font-size: 13px;
+}
+.rb-listas #walk .ptr {
+  z-index: 2;
+}
+@container aula (max-width:850px) {
+  .rb-listas #walk .ptr strong {
+    font-size: 11px;
+  }
+}
+@container aula (max-width:380px) {
+  .rb-listas #diagram,
+  .rb-listas .pointerRow {
+    gap: 4px;
+  }
+  .rb-listas .pointerRow .item {
+    min-width: 36px;
+  }
+  .rb-listas .pointerRow .terminal {
+    font-size: 11px;
+  }
+}
+.rb-listas #walk[data-phase='0'] #lastLink,
+.rb-listas #walk[data-phase='1'] #lastLink,
+.rb-listas #walk[data-phase='2'] #lastLink {
+  display: none;
+}
+.rb-listas .node:not(.end) {
+  height: 68px;
+  display: grid;
+  grid-template-rows: 38px 26px;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+}
+.rb-listas .node:not(.end) b {
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--rb-suave);
+  font: 600 13px var(--rb-fonte-mono);
+}
+.rb-listas .node span {
+  top: 70px;
+}
+.rb-listas .node.end {
+  height: 68px;
+}
+.rb-listas #stage,
+.rb-listas #stage svg {
+  height: 300px;
+}
+.rb-listas .pointerRow .item,
+.rb-listas #rows .chain .chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  height: 61px;
+  padding: 0;
+  min-width: clamp(45px, 6cqw, 78px);
+}
+.rb-listas .pointerRow .item:after,
+.rb-listas #rows .chain .chip:after {
+  content: 'next';
+  border-top: 1px solid var(--rb-suave);
+  width: 100%;
+  font: 600 12px/1.7 var(--rb-fonte-mono);
+  text-align: center;
+}
+.rb-listas .pointerRow .gap,
+.rb-listas #rows .chain .nextLink {
+  transform: translateY(14px);
+  color: var(--rb-verde);
+}
+.rb-listas #rows .chain {
+  height: 129px;
+}
+.rb-listas .pointerRow .gap.space {
+  color: transparent;
+}
+.rb-listas #rows .chain .chip {
+  min-width: 48px;
+}
+@container aula (max-width:850px) {
+  .rb-listas #walk {
+    min-height: 224px;
+    gap: 6px;
+    padding: 63px 0 56px;
+  }
+  .rb-listas #walk .piece {
+    width: clamp(67px, 22cqw, 105px);
+  }
+  .rb-listas #walk .piece small {
+    font-size: 12px;
+    padding: 5px 0;
+  }
+  .rb-listas #walk #connection,
+  .rb-listas #walk #lastLink {
+    font-size: 18px;
+    transform: translateY(18px);
+  }
+  .rb-listas #walk .piece[data-empty]:after {
+    font-size: 12px;
+  }
+  .rb-listas #rows .chain {
+    height: 105px;
+    padding: 47px 3px 3px;
+  }
+  .rb-listas #rows .chain .chip {
+    height: 52px;
+    min-width: 41px;
+  }
+  .rb-listas #rows .chain .chip:after {
+    font-size: 10px;
+  }
+  .rb-listas #rows .chain .nextLink {
+    font-size: 13px;
+  }
+  .rb-listas .pointerRow .item {
+    min-width: 40px;
+  }
+  .rb-listas .pointerRow .terminal {
+    font-size: 12px;
+  }
+}
+.rb-listas #walk[data-phase='3'],
+.rb-listas #walk[data-phase='4'],
+.rb-listas #walk[data-phase='5'],
+.rb-listas #walk[data-phase='6'] {
+  gap: 6px;
+}
+.rb-listas #walk #connection,
+.rb-listas #walk #lastLink,
+.rb-listas .pointerRow .gap:not(.space),
+.rb-listas #rows .chain .nextLink {
+  flex: 0 1 clamp(52px, 6cqw, 100px);
+  min-width: 25px;
+  height: 16px;
+  background: var(--rb-verde);
+  font-size: 0;
+  clip-path: polygon(
+    0 39%,
+    calc(100% - 11px) 39%,
+    calc(100% - 11px) 0,
+    100% 50%,
+    calc(100% - 11px) 100%,
+    calc(100% - 11px) 61%,
+    0 61%
+  );
+}
+.rb-listas #walk #connection,
+.rb-listas #walk #lastLink {
+  transform: translateY(clamp(25.6px, 2.4cqw, 38.4px));
+}
+.rb-listas #walk #stopMark {
+  margin-top: clamp(51.2px, 4.8cqw, 76.8px);
+}
+.rb-listas .pointerRow,
+.rb-listas #diagram {
+  gap: 6px;
+}
+.rb-listas .pointerRow .gap:not(.space) {
+  flex-basis: clamp(32px, 5cqw, 72px);
+  transform: translateY(16px);
+}
+.rb-listas .pointerRow .gap.reverse {
+  transform: translateY(16px) rotate(180deg);
+}
+.rb-listas #rows .chain .nextLink {
+  flex: 0 0 34px;
+  height: 14px;
+}
+.rb-listas #rows .chain {
+  gap: 4px;
+}
+@container aula (max-width:850px) {
+  .rb-listas #walk #connection,
+  .rb-listas #walk #lastLink {
+    flex-basis: 55px;
+    transform: translateY(21.6px);
+    height: 14px;
+  }
+  .rb-listas #walk #stopMark {
+    margin-top: 43px;
+  }
+  .rb-listas .pointerRow,
+  .rb-listas #diagram {
+    gap: 3px;
+  }
+  .rb-listas .pointerRow .gap:not(.space) {
+    height: 13px;
+    min-width: 22px;
+  }
+  .rb-listas #rows .chain .nextLink {
+    flex-basis: 24px;
+    height: 13px;
+  }
+}
+@container aula (max-width:380px) {
+  .rb-listas #walk[data-phase] {
+    gap: 3px;
+  }
+  .rb-listas #walk .piece {
+    width: 65px;
+  }
+  .rb-listas #walk #connection,
+  .rb-listas #walk #lastLink {
+    min-width: 22px;
+  }
+}
+.rb-listas #walk #lastLink {
+  display: none;
+}
+.rb-listas #walk {
+  padding: 75px 0 116px;
+  min-height: 355px;
+}
+.rb-listas #walk #stopMark,
+.rb-listas #walk .piece[data-empty]:after,
+.rb-listas .pointerRow .item[data-end]:after,
+.rb-listas .node.end,
+.rb-listas #rows .chain .nil,
+.rb-listas .loose[data-end]:after {
+  display: grid;
+  place-items: center;
+  background: var(--rb-linha);
+  border: 1px solid var(--rb-linha);
+  color: var(--rb-suave);
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  font: 600 13px var(--rb-fonte-mono);
+  margin: 0;
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 1;
+}
+.rb-listas #walk #stopMark {
+  margin: 0;
+  transform: none;
+}
+.rb-listas #walk #stopMark.reached {
+  outline: 2px solid var(--rb-azul);
+  outline-offset: 2px;
+}
+.rb-listas #walk .piece[data-empty]:after {
+  top: calc(100% + 45px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.rb-listas #walk #stopMark:before,
+.rb-listas #walk .piece[data-empty]:before,
+.rb-listas .pointerRow .item[data-end]:before,
+.rb-listas .loose[data-end]:before,
+.rb-listas #rows .chain .nil.linked:before {
+  content: '';
+  position: absolute;
+  display: block;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 15px;
+  background: var(--rb-verde);
+  height: 35px;
+  top: -41px;
+  clip-path: polygon(39% 0, 61% 0, 61% 68%, 100% 68%, 50% 100%, 0 68%, 39% 68%);
+}
+.rb-listas #walk .piece[data-empty]:before {
+  top: calc(100% + 5px);
+}
+.rb-listas #walk #stopMark:after {
+  display: none;
+}
+.rb-listas #walk .piece[data-empty]:after {
+  content: attr(data-empty);
+}
+.rb-listas #walk #connection {
+  flex-basis: clamp(68px, 8cqw, 114px);
+}
+.rb-listas .pointerRow,
+.rb-listas #diagram {
+  padding-bottom: 87px;
+}
+.rb-listas .pointerRow .item {
+  position: relative;
+}
+.rb-listas .pointerRow .item[data-end]:after,
+.rb-listas .loose[data-end]:after {
+  content: attr(data-end);
+  top: calc(100% + 31px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 39px;
+  min-width: 39px;
+  height: 39px;
+  font-size: 11px;
+}
+.rb-listas .pointerRow .item[data-end]:before,
+.rb-listas .loose[data-end]:before {
+  height: 23px;
+  top: calc(100% + 5px);
+  width: 12px;
+}
+.rb-listas .pointerRow .item[data-end] small {
+  font: 600 12px/1.7 var(--rb-fonte-mono);
+  border-top: 1px solid var(--rb-suave);
+  width: 100%;
+  text-align: center;
+  letter-spacing: 0;
+  color: inherit;
+}
+.rb-listas #stage .node.end {
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  font-size: 12px;
+}
+.rb-listas #stage .node[data-final] span,
+.rb-listas #stage .loose[data-end] span {
+  left: calc(100% + 4px);
+}
+.rb-listas #stage,
+.rb-listas #stage svg {
+  height: 348px;
+}
+.rb-listas #stage .loose[data-end] span {
+  font-size: 10px;
+  top: 70px;
+  left: 62px;
+  white-space: normal;
+}
+.rb-listas #rows .chain {
+  height: 175px;
+  padding-bottom: 56px;
+}
+.rb-listas #rows .chain .nil {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  font-size: 11px;
+}
+.rb-listas #rows .chain .nil.linked:before {
+  height: 16px;
+  top: -18px;
+  width: 11px;
+}
+.rb-listas #rows .chain .nil:not(.linked) {
+  position: relative;
+}
+@container aula (max-width:850px) {
+  .rb-listas #walk {
+    padding: 65px 0 86px;
+    min-height: 232px;
+  }
+  .rb-listas #walk #connection {
+    flex-basis: clamp(40px, 15cqw, 70px);
+  }
+  .rb-listas #walk #stopMark,
+  .rb-listas #walk .piece[data-empty]:after {
+    width: 41px;
+    min-width: 41px;
+    height: 41px;
+    font-size: 12px;
+  }
+  .rb-listas #walk .piece[data-empty]:after {
+    top: calc(100% + 34px);
+  }
+  .rb-listas #walk .piece[data-empty]:before,
+  .rb-listas #walk #stopMark:before {
+    height: 26px;
+    width: 13px;
+  }
+  .rb-listas #walk #stopMark:before {
+    top: -31px;
+  }
+  .rb-listas #rows .chain {
+    height: 151px;
+    padding-bottom: 54px;
+  }
+}
+.rb-listas .page.quiz {
+  max-width: 1310px;
+  margin: clamp(24px, 5vh, 64px) auto 0;
+  min-height: 0;
+}
+.rb-listas .quiz .kicker {
+  font: 600 14px/1.4 var(--rb-fonte);
+  color: var(--rb-verde);
+  letter-spacing: 0.04em;
+}
+.rb-listas .quiz h2 {
+  font-size: clamp(30px, 3.1cqw, 48px);
+  max-width: 31ch;
+  margin: 14px 0 0;
+  line-height: 1.16;
+}
+.rb-listas .quiz h2 code {
+  background: none;
+  padding: 0;
+  color: var(--rb-verde);
+  font-size: 0.9em;
+}
+.rb-listas .quizGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(30px, 5cqw, 84px);
+  margin: clamp(25px, 5vh, 58px) 0 0;
+}
+.rb-listas .quizFigure {
+  align-self: start;
+  min-width: 0;
+}
+.rb-listas .quiz .pointerRow,
+.rb-listas .quiz #diagram {
+  gap: 7px;
+  padding: 85px 0 95px;
+  min-height: 288px;
+  position: relative;
+}
+.rb-listas .quiz .pointerRow .item {
+  min-width: clamp(74px, 7.7cqw, 112px);
+  height: 94px;
+  flex: 0 0 auto;
+  border-radius: 15px;
+  font-size: 32px;
+  line-height: 1.45;
+}
+.rb-listas .quiz .pointerRow .item:after,
+.rb-listas .quiz .pointerRow .item[data-end] small {
+  font-size: 15px;
+  line-height: 1.9;
+}
+.rb-listas .quiz .pointerRow .item[data-end]:after {
+  font-size: 13px;
+  line-height: 1.2;
+  min-width: 46px;
+  width: 46px;
+  height: 46px;
+  top: calc(100% + 40px);
+}
+.rb-listas .quiz .pointerRow .item[data-end]:before {
+  height: 29px;
+  width: 14px;
+}
+.rb-listas .quiz .pointerRow .gap:not(.space) {
+  transform: translateY(23px);
+  flex-basis: 86px;
+}
+.rb-listas .quiz .pointerRow .gap.reverse {
+  transform: translateY(23px) rotate(180deg);
+}
+.rb-listas .quiz .pointerRow .gap.space {
+  width: 34px;
+}
+.rb-listas .quiz .ptr strong {
+  font-size: 15px;
+}
+.rb-listas .quiz .instruction {
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--rb-suave);
+  text-align: center;
+  margin: 8px auto;
+  max-width: 42ch;
+}
+.rb-listas .quiz .choices {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.rb-listas .quiz .choices button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+  min-height: 72px;
+  padding: 14px 20px;
+  font: 550 clamp(18px, 1.55cqw, 22px) / 1.3 var(--rb-fonte);
+  border: 1.5px solid var(--rb-linha);
+  border-radius: 13px;
+  background: var(--rb-superficie);
+  color: var(--rb-tinta);
+}
+.rb-listas .quiz .choices button:before {
+  content: attr(data-letter);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  background: var(--rb-superficie);
+  color: var(--rb-suave);
+  border-radius: 50%;
+  font: bold 16px var(--rb-fonte-mono);
+}
+.rb-listas .quiz .choices button:hover {
+  border-color: var(--rb-verde);
+  background: var(--rb-superficie);
+}
+.rb-listas .quiz .choices button[aria-pressed='true'] {
+  border-color: var(--rb-verde);
+  background: var(--soft-verde);
+}
+.rb-listas .quiz .choices button[aria-pressed='true']:before {
+  content: '✓';
+  background: var(--rb-verde);
+  color: var(--rb-superficie);
+}
+.rb-listas .quiz .choices button.wrong {
+  border-color: var(--rb-laranja);
+  background: var(--rb-superficie);
+}
+.rb-listas .quiz .choices button.wrong:before {
+  content: '×';
+  background: var(--rb-laranja);
+  color: var(--rb-superficie);
+}
+.rb-listas .quiz .choices code {
+  font: 600 0.93em var(--rb-fonte-mono);
+  padding: 0;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.rb-listas .quiz output {
+  display: block;
+  min-height: 5em;
+  margin-top: 18px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.rb-listas .quiz output strong {
+  color: var(--rb-verde);
+  display: block;
+}
+.rb-listas .quiz output.retry strong {
+  color: var(--rb-laranja);
+}
+.rb-listas .quiz .primary {
+  font-size: 17px;
+}
+.rb-listas .quiz .quiet {
+  font-size: 16px;
+}
+.rb-listas .quiz #replay {
+  display: block;
+  margin: 8px auto;
+}
+.rb-listas:has(.quiz:not([hidden])) #bottom {
+  max-width: 1310px;
+  margin-top: 16px;
+}
+.rb-listas:has(.quiz:not([hidden])) #bottom button {
+  font-size: 17px;
+}
+.rb-listas:has(.quiz:not([hidden])) #bottom #forward.ready {
+  background: var(--rb-verde);
+  color: var(--rb-superficie);
+  padding: 12px 18px;
+}
+@container aula (max-width:1080px) {
+  .rb-listas .quiz .pointerRow .item {
+    min-width: 65px;
+    font-size: 27px;
+    height: 80px;
+  }
+  .rb-listas .quiz .pointerRow .gap:not(.space) {
+    flex-basis: 56px;
+    transform: translateY(20px);
+  }
+  .rb-listas .quiz .pointerRow .gap.reverse {
+    transform: translateY(20px) rotate(180deg);
+  }
+  .rb-listas .quiz .ptr strong {
+    font-size: 13px;
+  }
+}
+@container aula (max-width:850px) {
+  .rb-listas .page.quiz {
+    margin: 16px auto 0;
+    max-width: 610px;
+  }
+  .rb-listas .quiz h2 {
+    font-size: clamp(25px, 5cqw, 32px);
+    margin: 6px 0 0;
+  }
+  .rb-listas .quizGrid {
+    display: block;
+    margin-top: 4px;
+  }
+  .rb-listas .quiz .pointerRow,
+  .rb-listas .quiz #diagram {
+    padding: 65px 0 68px;
+    min-height: 0;
+    gap: 4px;
+  }
+  .rb-listas .quiz .pointerRow .item {
+    min-width: clamp(48px, 15cqw, 72px);
+    font-size: 23px;
+    height: 65px;
+  }
+  .rb-listas .quiz .pointerRow .gap:not(.space) {
+    flex-basis: clamp(25px, 9cqw, 56px);
+    min-width: 15px;
+    transform: translateY(16px);
+  }
+  .rb-listas .quiz .pointerRow .gap.reverse {
+    transform: translateY(16px) rotate(180deg);
+  }
+  .rb-listas .quiz .pointerRow .item:after,
+  .rb-listas .quiz .pointerRow .item[data-end] small {
+    font-size: 12px;
+  }
+  .rb-listas .quiz .pointerRow .item[data-end]:after {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    font-size: 11px;
+    top: calc(100% + 27px);
+  }
+  .rb-listas .quiz .pointerRow .item[data-end]:before {
+    height: 19px;
+    width: 11px;
+  }
+  .rb-listas .quiz .ptr strong {
+    font-size: 11px;
+  }
+  .rb-listas .quiz .instruction {
+    font-size: 16px;
+    margin: 6px auto 14px;
+  }
+  .rb-listas .quiz .choices {
+    gap: 8px;
+  }
+  .rb-listas .quiz .choices button {
+    min-height: 54px;
+    font-size: 17px;
+    padding: 10px 12px;
+    gap: 12px;
+  }
+  .rb-listas .quiz .choices button:before {
+    width: 28px;
+    height: 28px;
+  }
+  .rb-listas .quiz output {
+    font-size: 16px;
+    margin-top: 12px;
+    min-height: 0;
+  }
+  .rb-listas:has(.quiz:not([hidden])) #bottom button {
+    font-size: 15px;
+  }
+}
+.rb-listas #insertion #diagram {
+  position: relative;
+  display: block;
+  height: 410px;
+  padding: 0;
+  min-height: 0;
+  --nodeSize: clamp(76px, 7.4cqw, 106px);
+}
+.rb-listas #insertion .part {
+  position: absolute;
+  top: 73px;
+  width: var(--nodeSize);
+  height: 84px;
+  background: var(--soft-verde);
+  border: 2px solid var(--rb-verde);
+  border-radius: 14px;
+  text-align: center;
+  color: var(--rb-verde);
+  font: 600 29px/1.75 var(--rb-fonte-mono);
+}
+.rb-listas #insertion .part small {
+  display: block;
+  border-top: 1px solid var(--rb-suave);
+  font: 600 15px/1.9 var(--rb-fonte-mono);
+  color: inherit;
+}
+.rb-listas #insertion .part.detached {
+  background: var(--soft-laranja);
+  border-color: var(--rb-laranja);
+  color: var(--rb-laranja);
+}
+.rb-listas #insertion .part.low {
+  top: 229px;
+}
+.rb-listas #fromNode {
+  left: 4%;
+}
+.rb-listas #toNode {
+  right: 4%;
+}
+.rb-listas #addedNode {
+  left: calc(50% - var(--nodeSize) / 2);
+}
+.rb-listas #insertion .part[data-nil]:not([data-nil='']):after {
+  content: attr(data-nil);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(100% + 29px);
+  color: var(--rb-suave);
+  background: var(--rb-linha);
+  font: 600 12px/42px var(--rb-fonte-mono);
+  border-radius: 6px;
+  width: 42px;
+}
+.rb-listas #insertion .part[data-nil]:not([data-nil='']):before {
+  content: '↓';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: bold 23px/28px var(--rb-fonte-mono);
+  color: var(--rb-verde);
+}
+.rb-listas #insertion svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rb-listas #insertCode {
+  position: relative;
+  white-space: pre-wrap;
+  font: clamp(15px, 1.25cqw, 19px) / 1.75 var(--rb-fonte-mono);
+}
+.rb-listas #insertCode div {
+  padding-right: 6px;
+}
+.rb-listas #insertCaption {
+  margin: 0;
+  text-align: center;
+  font-size: 16px;
+  color: var(--rb-suave);
+}
+.rb-listas #insertText {
+  font-size: 20px;
+  margin: 0 0 18px;
+}
+.rb-listas #insertChoices {
+  margin-top: 16px;
+  grid-template-columns: 1fr 1fr;
+}
+.rb-listas #insertChoices button {
+  padding: 10px 12px;
+  gap: 10px;
+}
+.rb-listas #insertReply {
+  font-size: 17px;
+  color: var(--rb-laranja);
+  margin: 8px 0;
+}
+.rb-listas #insertion nav {
+  margin-top: 16px;
+}
+@container aula (max-width:850px) {
+  .rb-listas #insertion #diagram {
+    --nodeSize: clamp(54px, 17cqw, 78px);
+    height: 292px;
+  }
+  .rb-listas #insertion .part {
+    top: 52px;
+    height: 60px;
+    font: 600 21px/1.65 var(--rb-fonte-mono);
+  }
+  .rb-listas #insertion .part small {
+    font-size: 12px;
+  }
+  .rb-listas #insertion .part.low {
+    top: 163px;
+  }
+  .rb-listas #insertion .part[data-nil]:not([data-nil='']):after {
+    top: calc(100% + 24px);
+    font: 600 11px/33px var(--rb-fonte-mono);
+    width: 33px;
+  }
+  .rb-listas #insertion .part[data-nil]:not([data-nil='']):before {
+    line-height: 23px;
+  }
+  .rb-listas #insertText {
+    font-size: 17px;
+    margin: 8px 0;
+  }
+  .rb-listas #insertCode {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .rb-listas #insertChoices button {
+    font-size: 16px;
+  }
+  .rb-listas #insertCaption {
+    font-size: 14px;
+  }
+  .rb-listas #insertion #diagram.flat {
+    height: 181px;
+  }
+}
+.rb-listas #insertion #insertCaption {
+  margin: 12px 0;
+}
+.rb-listas #insertion #positions {
+  margin: 0 0 24px;
+  gap: clamp(8px, 3cqw, 32px);
+  border-bottom: 1px solid var(--rb-linha);
+}
+.rb-listas #positions button {
+  font-size: 17px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 8px 4px;
+  color: var(--rb-suave);
+}
+.rb-listas #positions button[aria-pressed='true'] {
+  color: var(--rb-verde);
+  border-color: var(--rb-verde);
+}
+.rb-listas #insertion #insertTitle {
+  font-size: clamp(26px, 3cqw, 40px);
+  margin-top: 7px;
+}
+.rb-listas #insertion .quizGrid {
+  margin-top: 25px;
+}
+.rb-listas #insertion .part.detached {
+  border-color: var(--rb-laranja);
+}
+.rb-listas #insertion .part b {
+  display: block;
+}
+.rb-listas #insertion .part.low {
+  transition: none;
+}
+.rb-listas #insertion .ptr strong {
+  font-size: 13px;
+}
+.rb-listas #insertion .ptr.stacked strong {
+  font-size: 12px;
+}
+.rb-listas #insertion #diagram.flat {
+  height: 257px;
+}
+.rb-listas #prevCode,
+.rb-listas #removalLine {
+  font-size: 17px;
+  line-height: 1.55;
+  margin: 0 0 16px;
+}
+@container aula (max-width:850px) {
+  .rb-listas #insertion #positions {
+    margin-bottom: 12px;
+  }
+  .rb-listas #positions button {
+    font-size: 15px;
+  }
+  .rb-listas #insertion .quizGrid {
+    margin-top: 6px;
+  }
+  .rb-listas #insertion #diagram.flat {
+    height: 185px;
+  }
+  .rb-listas #insertion .part {
+    top: 64px;
+  }
+  .rb-listas #insertion .part.low {
+    top: 174px;
+  }
+  .rb-listas #insertion .ptr strong {
+    font-size: 11px;
+  }
+  .rb-listas #insertion #diagram {
+    height: 297px;
+  }
+  .rb-listas #insertChoices button {
+    font-size: 16px;
+    padding: 8px 6px;
+    gap: 6px;
+  }
+  .rb-listas #insertChoices button:before {
+    width: 23px;
+    height: 23px;
+  }
+  .rb-listas #insertion nav {
+    gap: 4px;
+  }
+  .rb-listas #insertion .primary {
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+  .rb-listas #insertion .quiet {
+    font-size: 14px;
+  }
+  .rb-listas #prevCode,
+  .rb-listas #removalLine {
+    font-size: 15px;
+    padding: 10px;
+  }
+}
+.rb-listas #topics {
+  width: min(100%, 540px);
+  font-size: 18px;
+  margin: 4px 0 24px;
+}
+.rb-listas .topic {
+  max-width: 1050px;
+}
+.rb-listas #searchExplain,
+.rb-listas #removeExplain {
+  font-size: clamp(18px, 1.5cqw, 22px);
+  margin: 0 0 22px;
+}
+.rb-listas #searchCode {
+  position: relative;
+  font: clamp(15px, 1.2cqw, 19px) / 1.75 var(--rb-fonte-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rb-listas .lessonActions {
+  margin: 22px 0 0;
+}
+.rb-listas #searchView {
+  min-height: 235px;
+}
+.rb-listas #insertCaption:empty {
+  display: none;
+}
+.rb-listas #teachRemoval {
+  margin-bottom: 12px;
+}
+@container aula (max-width:850px) {
+  .rb-listas #searchCode {
+    font-size: 14px;
+  }
+  .rb-listas #searchView {
+    min-height: 0;
+  }
+  .rb-listas #searchExplain {
+    font-size: 17px;
+    margin: 10px 0;
+  }
+  .rb-listas .lessonActions {
+    margin: 12px 0 0;
+  }
+}
+.rb-listas #reason {
+  margin: 10px 0;
+}
+.rb-listas #responses {
+  margin: 8px 0;
+}
+.rb-listas #responses button {
+  font-size: 16px;
+  padding: 10px 16px;
+}
+.rb-listas #merge h2 {
+  font-size: clamp(27px, 3.1cqw, 44px);
+}
+.rb-listas .mergeLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 5cqw;
+  margin-top: 22px;
+}
+.rb-listas #mergeAsk {
+  margin: 16px 0;
+  font-size: 23px;
+}
+.rb-listas #merge #mergePicks button,
+.rb-listas #costChoices button {
+  font-size: 21px;
+  padding: 14px 28px;
+  background: var(--soft-verde);
+  color: var(--rb-verde);
+  border: 2px solid var(--rb-verde);
+}
+.rb-listas #merge #mergePicks #pickB {
+  color: var(--rb-laranja);
+  background: var(--soft-laranja);
+  border-color: var(--rb-laranja);
+}
+.rb-listas #why {
+  margin: 20px 0;
+  font-size: 18px;
+}
+.rb-listas #why.bad,
+.rb-listas #costFeedback.bad {
+  color: var(--rb-vermelho);
+  font-weight: 650;
+}
+.rb-listas #mergePanel {
+  padding: 12px;
+  margin: 16px 0;
+}
+.rb-listas #mergeCode {
+  margin: 0;
+  font-size: 15px;
+}
+.rb-listas #rows .compare {
+  box-shadow: 0 0 0 4px var(--soft-verde);
+}
+.rb-listas #rows .compareError {
+  box-shadow: 0 0 0 4px var(--soft-laranja);
+}
+.rb-listas #rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+.rb-listas #rows .chain {
+  min-width: 0;
+  margin: 0;
+  height: 178px;
+}
+.rb-listas #rows > small:nth-child(3) {
+  grid-column: 2;
+  grid-row: 1;
+}
+.rb-listas #rows > small:nth-child(5),
+.rb-listas #rows > .chain:nth-child(6) {
+  grid-column: 1/-1;
+}
+.rb-listas #costCount {
+  font-size: 22px;
+  color: var(--rb-verde);
+  font-weight: 650;
+}
+.rb-listas #costBody {
+  font-size: 20px;
+}
+.rb-listas #costFeedback {
+  font-weight: 600;
+  color: var(--rb-verde);
+}
+@container aula (max-width:1000px) {
+  .rb-listas .mergeLayout {
+    grid-template-columns: 100%;
+    gap: 8px;
+  }
+  .rb-listas #rows .chain {
+    height: 142px;
+    padding-top: 48px;
+    padding-bottom: 42px;
+  }
+  .rb-listas #rows .chain .chip {
+    min-width: 36px;
+    font-size: 16px;
+    height: 46px;
+  }
+  .rb-listas #rows .chain .nextLink {
+    flex-basis: 16px;
+  }
+  .rb-listas #rows .chain .nil {
+    height: 30px;
+    min-width: 30px;
+    width: 30px;
+    font-size: 10px;
+  }
+  .rb-listas #rows {
+    gap: 0 6px;
+  }
+  .rb-listas #merge #mergePicks button,
+  .rb-listas #costChoices button {
+    font-size: 17px;
+    padding: 10px 16px;
+  }
+  .rb-listas #mergeAsk,
+  .rb-listas #why,
+  .rb-listas #mergeGoal {
+    font-size: 16px;
+    margin: 8px 0;
+  }
+  .rb-listas #merge .dark {
+    order: 4;
+  }
+  .rb-listas #costBody {
+    font-size: 17px;
+  }
+}
+.rb-listas #drill {
+  margin: 26px auto 0;
+  border-top: 1px solid var(--rb-linha);
+  padding: 18px 0;
+  max-width: 1210px;
+}
+.rb-listas #drill p {
+  margin: 6px 0;
+  font-size: 18px;
+}
+.rb-listas #drill span {
+  font-size: 14px;
+  color: var(--rb-suave);
+}
+.rb-listas #lineForm {
+  margin: 10px 0;
+  align-items: center;
+}
+.rb-listas #lineInput {
+  font: 17px var(--rb-fonte-mono);
+  min-width: 150px;
+  flex: 1;
+  padding: 12px;
+}
+.rb-listas #lineFeedback {
+  color: var(--rb-verde);
+}
+.rb-listas #lineFeedback.bad {
+  color: var(--rb-laranja);
+}
+.rb-listas .problems a {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 24px;
+}
+.rb-listas .problems p {
+  margin: 3px 0 16px;
+}
+.rb-listas #insertion #insertCode {
+  position: relative;
+  max-height: 260px;
+  overflow: auto;
+}
+.rb-listas #insertion #insertCode div {
+  padding-left: 3px;
+}
+.rb-listas #insertion .part,
+.rb-listas #insertion .part.detached,
+.rb-listas #diagram .ptr {
+  transition: none;
+}
+.rb-listas #nodeRef {
+  position: static;
+}
+.rb-listas #merge .chain .nil.linked {
+  transform: none;
+}
+.rb-listas #searchView {
+  padding-top: 86px;
+}
+.rb-listas #merge .chain {
+  min-width: 0;
+}
+.rb-listas #insertTitle {
+  line-height: 1.16;
+}
+.rb-listas #responses button {
+  white-space: normal;
+}
+.rb-listas #merge #mergeCode {
+  font-size: 15px;
+}
+.rb-listas #merge .mergeLayout > div {
+  min-width: 0;
+}
+@container aula (max-width:520px) {
+}
+@container aula (max-width:600px) {
+  .rb-listas #drill p {
+    font-size: 16px;
+  }
+  .rb-listas #lineInput {
+    width: 100%;
+  }
+  .rb-listas #merge #rows .chain {
+    padding-left: 1px;
+    padding-right: 0;
+    gap: 2px;
+  }
+  .rb-listas #merge #rows .chain .chip {
+    min-width: 32px;
+  }
+  .rb-listas #merge #rows .chain .nextLink {
+    flex-basis: 13px;
+  }
+}
+.rb-listas #playground {
+  margin-top: 12px;
+}
+.rb-listas #playground h2 {
+  margin: 0;
+  font-size: 28px;
+}
+.rb-listas #playground button,
+.rb-listas #lc a {
+  padding: 7px 11px;
+  font-size: 15px;
+}
+.rb-listas #lc a {
+  color: var(--rb-verde);
+  text-decoration: underline;
+}
+.rb-listas #refBar,
+.rb-listas .track,
+.rb-listas .labPins,
+.rb-listas #board section {
+  display: flex;
+  align-items: center;
+}
+.rb-listas #refBar {
+  gap: 8px;
+  overflow: auto;
+  padding: 10px 3px;
+}
+.rb-listas #board {
+  max-height: 52dvh;
+  overflow: auto;
+  border-block: 1px solid var(--rb-linha);
+}
+.rb-listas #board section {
+  min-width: max-content;
+  padding: 9px 5px 22px;
+  gap: 10px;
+}
+.rb-listas #board section + section {
+  border-top: 1px solid var(--rb-linha);
+}
+.rb-listas #playground :is(.labPin, .labRef, .listName, [data-node]) {
+  color: var(--ink);
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.rb-listas #playground :is(.labPin, .labRef, [data-node]) {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.rb-listas #playground small {
+  color: var(--rb-suave);
+  font-size: 14px;
+}
+.rb-listas #playground .listName,
+.rb-listas #playground .labPin {
+  border: 0;
+  background: transparent;
+}
+.rb-listas #playground .listName {
+  min-width: 68px;
+  text-align: left;
+}
+.rb-listas .track {
+  padding-top: calc(var(--levels) * 26px);
+}
+.rb-listas .unit {
+  position: relative;
+  text-align: center;
+  min-width: 85px;
+}
+.rb-listas #board [data-node] {
+  font: bold 19px var(--rb-fonte-mono);
+  min-width: 100%;
+  padding: 5px 0 0;
+  border-width: 2px;
+  background: color-mix(in srgb, currentColor 9%, var(--rb-superficie));
+}
+.rb-listas .unit b {
+  padding: 0 6px;
+}
+.rb-listas #board .unit small {
+  display: block;
+  color: inherit;
+  border-top: 1px solid;
+  margin-top: 5px;
+  line-height: 21px;
+}
+.rb-listas .unit sub {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  font: 12px var(--rb-fonte-mono);
+}
+.rb-listas .labPins {
+  position: absolute;
+  bottom: 100%;
+  width: 100%;
+  flex-direction: column;
+}
+.rb-listas #board .labPin {
+  font: bold 14px/26px var(--rb-fonte-mono);
+  padding: 0 4px;
+}
+.rb-listas .unit:has(.labPin) {
+  min-width: max-content;
+}
+.rb-listas .unit .labPins {
+  position: relative;
+  margin-top: calc(var(--levels) * -26px);
+  height: calc(var(--levels) * 26px);
+  justify-content: end;
+}
+.rb-listas #board .gap {
+  font-size: 18px;
+  padding: 0;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  margin: 32px 15px 0;
+  position: relative;
+  color: var(--rb-verde);
+}
+.rb-listas .gap:before,
+.rb-listas .gap:after {
+  content: '';
+  position: absolute;
+  top: 45%;
+  height: 3px;
+  background: var(--rb-verde);
+  width: 15px;
+  left: -16px;
+}
+.rb-listas .gap:after {
+  left: 100%;
+  clip-path: polygon(0 38%, 54% 38%, 54% 0, 100% 50%, 54% 100%, 54% 62%, 0 62%);
+  height: 13px;
+  top: 27%;
+}
+.rb-listas .gap:first-child:before {
+  display: none;
+}
+.rb-listas .labEnd {
+  margin-top: 32px;
+  background: var(--rb-linha);
+  padding: 9px;
+  border-radius: 5px;
+  font: 13px var(--rb-fonte-mono);
+}
+.rb-listas #labMsg {
+  margin: 10px 0;
+  font-size: 16px;
+}
+.rb-listas .chosen,
+.rb-listas .over {
+  outline: 3px solid var(--rb-laranja);
+  outline-offset: 1px;
+}
+.rb-listas .labGhost,
+.rb-listas #nodeTip {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  background: var(--rb-verde);
+  color: var(--rb-superficie);
+  padding: 12px;
+  border-radius: 9px;
+  box-shadow: 0 6px 28px var(--rb-verde);
+  font: 15px/1.6 var(--rb-fonte-mono);
+}
+.rb-listas #nodeTip {
+  max-width: 96cqw;
+  white-space: pre;
+  font-size: min(14px, 4cqw);
+}
+.rb-listas .nodeHint,
+.rb-listas #drill .nodeHint {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.rb-listas #drill {
+  max-width: 920px;
+  margin-top: 12px;
+}
+.rb-listas #drill .editor {
+  background: var(--rb-verde);
+  color: var(--rb-superficie);
+  padding: 16px;
+  border-radius: 12px;
+  overflow: auto;
+  font: 16px/1.5 var(--rb-fonte-mono);
+}
+.rb-listas .editor pre {
+  background: none;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  white-space: pre;
+}
+.rb-listas #drill #lineInput {
+  background: var(--soft-laranja);
+  color: var(--rb-verde);
+  font: bold 16px var(--rb-fonte-mono);
+  width: 100%;
+  padding: 9px;
+  border: 0;
+}
+.rb-listas #entry {
+  display: flex;
+  align-items: center;
+  white-space: pre;
+}
+.rb-listas #costPath {
+  font: bold clamp(12px, 3.6cqw, 23px) / 2 var(--rb-fonte-mono);
+  color: var(--rb-verde);
+}
+@container aula (max-width:650px) {
+  .rb-listas #playground button,
+  .rb-listas #lc a {
+    font-size: 14px;
+    padding: 7px;
+  }
+  .rb-listas #board {
+    max-height: 46dvh;
+  }
+  .rb-listas #board section {
+    gap: 0;
+  }
+  .rb-listas #board .listName {
+    min-width: 45px;
+  }
+  .rb-listas #drill .editor,
+  .rb-listas #drill #lineInput {
+    font-size: 14px;
+  }
+  .rb-listas #drill .editor {
+    padding: 10px;
+  }
+}
+.rb-listas #board section {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.rb-listas #board .unit {
+  min-width: 82px;
+}
+.rb-listas #playground #board .labPin {
+  font-size: 13px;
+}
+.rb-listas #board [data-node] {
+  width: 100%;
+}
+.rb-listas #playground #board .dropList {
+  font: 18px var(--rb-fonte);
+  border: 0;
+  background: none;
+  padding: 6px;
+  color: var(--rb-suave);
+}
+.rb-listas #board .labPins {
+  width: max-content;
+  min-width: 100%;
+}
+.rb-listas #board .listTools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rb-listas #playground #board .listName {
+  padding: 4px;
+}
+.rb-listas #board .gap:first-child {
+  margin-left: 0;
+}
+.rb-listas #drill #contextCode .nodeHint,
+.rb-listas .nodeHint {
+  display: inline;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  background: transparent;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.rb-listas #lineForm {
+  display: block;
+}
+.rb-listas #lineForm nav {
+  margin-top: 10px;
+}
+.rb-listas #drill .editor pre {
+  display: block;
+  line-height: 1.5;
+}
+.rb-listas #lineFeedback.bad {
+  color: var(--rb-vermelho);
+}
+.rb-listas #work {
+  min-height: 0;
+  margin-top: clamp(16px, 5vh, 56px);
+  max-width: 1260px;
+}
+.rb-listas #workTitle {
+  margin: 6px 0 22px;
+  font-size: clamp(28px, 3cqw, 44px);
+}
+.rb-listas #workGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  gap: 5cqw;
+  align-items: start;
+}
+.rb-listas #workGrid > * {
+  min-width: 0;
+}
+.rb-listas #work #drill,
+.rb-listas #work #lineForm {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.rb-listas #work #drill > small {
+  display: none;
+}
+.rb-listas #work #lineGoal {
+  font-size: clamp(18px, 1.5cqw, 22px);
+  margin: 0;
+  line-height: 1.45;
+}
+.rb-listas #workNav {
+  margin-top: 24px;
+  justify-content: space-between;
+  border-top: 1px solid var(--rb-linha);
+  padding-top: 16px;
+}
+.rb-listas #workView {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 20px;
+}
+.rb-listas .workRow {
+  display: flex;
+  align-items: end;
+  padding-top: 42px;
+  gap: 5px;
+}
+.rb-listas .workNode {
+  position: relative;
+  border: 2px solid var(--rb-verde);
+  color: var(--rb-verde);
+  text-align: center;
+  background: var(--soft-verde);
+  font: bold 25px/1.7 var(--rb-fonte-mono);
+  border-radius: 11px;
+  width: clamp(64px, 6cqw, 90px);
+}
+.rb-listas .workNode strong {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: bold 13px var(--rb-fonte-mono);
+  white-space: nowrap;
+  color: var(--rb-vermelho);
+}
+.rb-listas .workNode strong:not(:empty):after {
+  content: '↓';
+  display: block;
+  font: 700 20px/1 var(--rb-fonte-mono);
+}
+.rb-listas .workNode b {
+  display: block;
+  border-top: 1px solid var(--rb-suave);
+  font: 14px/1.7 var(--rb-fonte-mono);
+}
+.rb-listas .workRow i {
+  font: 700 clamp(18px, 2.2cqw, 32px) / 26px var(--rb-fonte-mono);
+  color: var(--rb-verde);
+}
+.rb-listas .workRow em {
+  font: 13px/26px var(--rb-fonte-mono);
+  background: var(--rb-linha);
+  padding: 0 5px;
+  border-radius: 4px;
+}
+.rb-listas #work .workRow:first-child {
+  margin-left: 12px;
+}
+@container aula (max-width:850px) {
+  .rb-listas #workGrid {
+    grid-template-columns: 100%;
+    gap: 18px;
+  }
+  .rb-listas #workTitle {
+    margin-bottom: 10px;
+  }
+  .rb-listas #workView {
+    margin: 0;
+    gap: 4px 16px;
+  }
+  .rb-listas .workRow {
+    gap: 3px;
+  }
+  .rb-listas .workNode {
+    width: clamp(48px, 15cqw, 68px);
+    font-size: 20px;
+  }
+  .rb-listas .workNode strong {
+    font-size: 11px;
+  }
+  .rb-listas .workRow i {
+    font-size: 16px;
+  }
+  .rb-listas .workRow em {
+    font-size: 11px;
+  }
+  .rb-listas #workNav {
+    margin-top: 12px;
+  }
+  .rb-listas #workNav button {
+    font-size: 14px;
+    padding: 10px 6px;
+  }
+  .rb-listas #work #lineInput {
+    min-width: 0;
+  }
+}
+.rb-listas #playground {
+  margin-top: clamp(15px, 3vh, 34px);
+}
+.rb-listas #playground h2 {
+  font-size: clamp(27px, 2.4cqw, 39px);
+  margin: 0;
+}
+.rb-listas #lc {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.rb-listas #lc a {
+  padding: 0;
+  text-underline-offset: 4px;
+}
+.rb-listas #labTop {
+  margin: 18px 0;
+}
+.rb-listas #labTop #labUndo {
+  margin-left: auto;
+}
+.rb-listas #labArea {
+  display: grid;
+  grid-template-columns: clamp(170px, 15cqw, 250px) minmax(0, 1fr);
+  border-block: 1px solid var(--rb-linha);
+  height: clamp(375px, 56dvh, 670px);
+}
+.rb-listas #refBar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  border-right: 1px solid var(--rb-linha);
+  padding: 24px 18px 16px 4px;
+  overflow: auto;
+}
+.rb-listas #refBar .labRef {
+  border: 0;
+  border-left: 3px solid currentColor;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  font: bold 17px var(--rb-fonte-mono);
+  padding: 12px 14px;
+}
+.rb-listas #refBar .labRef small {
+  display: block;
+  margin: 6px 0 0 22px;
+  font: 15px var(--rb-fonte-mono);
+}
+.rb-listas #refBar .labRef:hover,
+.rb-listas #refBar .labRef.chosen {
+  background: var(--soft-verde);
+}
+.rb-listas #board {
+  border: none;
+  max-height: none;
+  display: grid;
+  grid-auto-rows: minmax(min-content, 1fr);
+  overflow: auto;
+  align-content: stretch;
+}
+.rb-listas #board section {
+  padding: 14px 30px 26px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+}
+.rb-listas #board section + section {
+  border-top: 1px solid var(--rb-linha);
+}
+.rb-listas #board .listTools {
+  flex-direction: row;
+  gap: 10px;
+}
+.rb-listas #board .listTools .listName {
+  font-size: 20px;
+  text-align: left;
+}
+.rb-listas #board .addNode {
+  font-size: 14px;
+  background: transparent;
+  border: 1px solid var(--rb-linha);
+  padding: 5px 10px;
+}
+.rb-listas #board .dropList {
+  margin-left: auto;
+}
+.rb-listas #board .track {
+  --size: clamp(86px, 7.4cqw, 127px);
+  --space: clamp(74px, 8cqw, 160px);
+  justify-content: center;
+  padding: calc(52px + (var(--levels) - 1) * 30px) 0 28px;
+}
+.rb-listas #board .unit {
+  min-width: var(--size);
+}
+.rb-listas #board [data-node] {
+  font-size: clamp(24px, 2cqw, 34px);
+  padding-top: 9px;
+  line-height: 1.25;
+  border-radius: 13px;
+}
+.rb-listas #board [data-node] small {
+  font-size: 16px;
+  line-height: 30px;
+  margin-top: 9px;
+}
+.rb-listas #board .unit sub {
+  font: 14px/26px var(--rb-fonte-mono);
+  color: var(--rb-suave);
+}
+.rb-listas #board .labPins {
+  height: auto;
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  min-width: 0;
+  align-items: center;
+}
+.rb-listas #board .labPins .labPin {
+  font: bold 15px var(--rb-fonte-mono);
+  position: relative;
+  padding: 0 5px 0 17px;
+  height: 30px;
+}
+.rb-listas #board .labPins .labPin:last-child {
+  height: 44px;
+}
+.rb-listas #board .labPin:before {
+  content: attr(data-shape);
+  position: absolute;
+  top: -3px;
+  left: 0;
+  font-size: 19px;
+  line-height: 18px;
+}
+.rb-listas #board .labPin:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 0;
+  width: 12px;
+  background: currentColor;
+  clip-path: polygon(40% 0, 60% 0, 60% 76%, 95% 76%, 50% 100%, 5% 76%, 40% 76%);
+}
+.rb-listas #board .gap {
+  margin: calc(var(--size) * 0.45) 0 0;
+  width: var(--space);
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 0;
+  display: grid;
+  place-items: center;
+}
+.rb-listas #board .gap:first-child {
+  width: calc(var(--space) * 0.5);
+}
+.rb-listas #board .gap:before {
+  display: none;
+}
+.rb-listas #board .gap:after {
+  left: 5px;
+  top: 13px;
+  width: calc(100% - 9px);
+  height: 18px;
+  clip-path: polygon(
+    0 40%,
+    calc(100% - 13px) 40%,
+    calc(100% - 13px) 5%,
+    100% 50%,
+    calc(100% - 13px) 95%,
+    calc(100% - 13px) 60%,
+    0 60%
+  );
+}
+.rb-listas #board .gap:first-child:after {
+  display: none;
+}
+.rb-listas #board .gap:is(:hover, :focus-visible):before,
+.rb-listas #board.moving .gap:before {
+  content: '+';
+  position: static;
+  z-index: 1;
+  display: block;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  font: 24px/33px var(--rb-fonte);
+  color: var(--rb-verde);
+  background: var(--rb-superficie);
+  border: 1px solid var(--rb-verde);
+}
+.rb-listas #board .gap.over:before {
+  background: var(--soft-laranja);
+}
+.rb-listas #board .labEnd {
+  margin-top: calc(var(--size) * 0.45);
+  padding: 15px 9px;
+  color: var(--rb-suave);
+  font-size: 15px;
+}
+.rb-listas #labMsg {
+  font-size: 16px;
+  margin: 12px 0;
+}
+.rb-listas #playground > small {
+  display: none;
+}
+.rb-listas:has(#playground:not([hidden])) #bottom {
+  margin-top: 12px;
+  max-width: none;
+}
+@container aula (max-width:820px) {
+  .rb-listas #labArea {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .rb-listas #refBar {
+    flex-direction: row;
+    gap: 9px;
+    padding: 10px 3px;
+    border: none;
+    flex: none;
+  }
+  .rb-listas #refBar .labRef {
+    font-size: 14px;
+    padding: 5px;
+  }
+  .rb-listas #refBar .labRef small {
+    font-size: 12px;
+    margin-left: 10px;
+  }
+  .rb-listas #board {
+    max-height: 54dvh;
+    display: block;
+  }
+  .rb-listas #board section {
+    padding: 6px 4px 14px;
+  }
+  .rb-listas #board .track {
+    --space: clamp(34px, 9cqw, 70px);
+    --size: clamp(55px, 15cqw, 85px);
+    padding-bottom: 16px;
+  }
+  .rb-listas #board .listTools .listName {
+    font-size: 16px;
+  }
+  .rb-listas #board [data-node] {
+    font-size: 21px;
+    padding-top: 4px;
+  }
+  .rb-listas #board [data-node] small {
+    font-size: 13px;
+    line-height: 22px;
+    margin-top: 4px;
+  }
+  .rb-listas #board .labEnd {
+    font-size: 11px;
+    padding: 10px 4px;
+  }
+  .rb-listas #board .labPins .labPin {
+    font-size: 12px;
+  }
+  .rb-listas #lc {
+    font-size: 13px;
+    gap: 9px;
+  }
+  .rb-listas #lc a {
+    font-size: 13px;
+    padding: 0;
+  }
+  .rb-listas #labTop {
+    gap: 5px;
+    margin: 12px 0;
+  }
+  .rb-listas #labTop button {
+    font-size: 13px;
+    padding: 6px;
+  }
+}
+
+.rb-listas {
+  --soft-verde: color-mix(in srgb, var(--rb-verde) 10%, var(--rb-pagina));
+  --soft-laranja: color-mix(in srgb, var(--rb-laranja) 13%, var(--rb-pagina));
+  --soft-azul: color-mix(in srgb, var(--rb-azul) 12%, var(--rb-pagina));
+  --soft-vermelho: color-mix(in srgb, var(--rb-vermelho) 12%, var(--rb-pagina));
+  --highlight: color-mix(in srgb, var(--rb-foco) 15%, var(--rb-superficie));
+  color: var(--rb-tinta);
+  font: var(--rb-fs-base) / var(--rb-altura-linha) var(--rb-fonte);
+}
+.rb-listas :is(button, select, input) {
+  font-family: var(--rb-fonte);
+}
+.rb-listas :is(select, input, textarea) {
+  border-radius: var(--rb-r-sm);
+  color: var(--rb-tinta);
+  border: 1px solid var(--rb-linha);
+  background: var(--rb-superficie);
+  font-size: var(--rb-fs-sm);
+  padding: 0.5rem 0.7rem;
+}
+.rb-listas .lesson-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  padding-block: 0.4rem 1rem;
+  border-bottom: 1px solid var(--rb-linha);
+}
+.rb-listas .lesson-tools label {
+  font: var(--rb-fs-sm) var(--rb-fonte);
+  color: var(--rb-suave);
+}
+.rb-listas .lesson-tools select {
+  font-weight: 700;
+  min-height: 2.75rem;
+  max-width: 100%;
+  cursor: pointer;
+}
+.rb-listas .lesson-tools .rb-botoes {
+  display: flex;
+  gap: 0;
+  margin: 0 0 0 auto;
+}
+.rb-listas .lesson-tools .rb-botoes button {
+  width: auto;
+}
+.rb-listas .lesson-tools .rb-botoes button:first-child {
+  border-radius: var(--rb-r-sm) 0 0 var(--rb-r-sm);
+}
+.rb-listas .lesson-tools .rb-botoes button:last-child {
+  border-radius: 0 var(--rb-r-sm) var(--rb-r-sm) 0;
+}
+.rb-listas #expandLesson {
+  padding: 0.65rem;
+}
+.rb-listas .page,
+.rb-listas .page.wide,
+.rb-listas .page.quiz,
+.rb-listas #work,
+.rb-listas #playground {
+  margin: 1.35rem 0 0;
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+}
+.rb-listas :is(#work, #playground, #insertion, .page, .quiz) h2,
+.rb-listas #introTitle,
+.rb-listas #workTitle,
+.rb-listas #insertTitle {
+  font: 700 var(--rb-fs-lg) / 1.3 var(--rb-fonte);
+  color: var(--rb-tinta);
+  letter-spacing: normal;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  border: 0;
+}
+.rb-listas .page h3 {
+  font: 700 var(--rb-fs-md) / 1.4 var(--rb-fonte);
+  color: var(--rb-tinta);
+}
+.rb-listas #opening,
+.rb-listas .page p,
+.rb-listas #work #lineGoal,
+.rb-listas .quiz .instruction,
+.rb-listas #drill p {
+  font: var(--rb-fs-base) / 1.55 var(--rb-fonte);
+  color: var(--rb-tinta);
+  max-width: var(--rb-medida);
+  min-height: 0;
+}
+.rb-listas
+  :is(
+    #modelHint,
+    #fieldList:before,
+    .kicker,
+    #walkCount,
+    #modeLabel,
+    #labMsg,
+    #guidedStatus,
+    #workCount,
+    #insertStep
+  ),
+.rb-listas #drill #modeLabel {
+  font: var(--rb-fs-sm) / 1.5 var(--rb-fonte);
+  color: var(--rb-suave);
+  letter-spacing: normal;
+}
+.rb-listas #blueprint {
+  color: var(--rb-tinta);
+}
+.rb-listas #fieldList {
+  border-color: var(--rb-linha);
+  border-radius: var(--rb-r-md);
+}
+.rb-listas #fieldList::before {
+  color: var(--rb-suave);
+}
+.rb-listas #fieldList .fresh {
+  background: var(--highlight);
+  color: var(--rb-foco);
+}
+.rb-listas a,
+.rb-listas #lc a {
+  color: var(--rb-foco);
+}
+.rb-listas .dark,
+.rb-listas #drill .editor,
+.rb-listas pre.dark,
+.rb-listas #mergePanel {
+  background: var(--rb-superficie);
+  border: 1px solid var(--rb-linha);
+  border-radius: var(--rb-r-md);
+  color: var(--rb-tinta);
+  box-shadow: none;
+  padding: 1rem;
+}
+.rb-listas .dark small,
+.rb-listas .dark .lang,
+.rb-listas .dark i,
+.rb-listas #syntax {
+  color: var(--rb-suave);
+}
+.rb-listas .dark .active,
+.rb-listas #introCode .active,
+.rb-listas #code .active {
+  color: var(--rb-tinta);
+  background: var(--highlight);
+  box-shadow: inset 3px 0 var(--rb-foco);
+}
+.rb-listas .dark .active i {
+  color: var(--rb-foco);
+}
+.rb-listas #introCode,
+.rb-listas #code,
+.rb-listas #mergeCode,
+.rb-listas #insertCode {
+  font: var(--rb-fs-sm) / 1.9 var(--rb-fonte-mono);
+}
+.rb-listas #introCode {
+  min-height: 8em;
+  margin-block: 0.55rem;
+}
+.rb-listas #drill #lineInput {
+  color: var(--rb-tinta);
+  background: var(--highlight);
+  border: 1px solid var(--rb-foco);
+}
+.rb-listas #walk,
+.rb-listas #typeView {
+  min-height: 16rem;
+}
+.rb-listas #actions,
+.rb-listas #bottom,
+.rb-listas #workNav {
+  margin-top: 1rem;
+}
+.rb-listas #bottom {
+  max-width: none;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rb-linha);
+}
+.rb-listas .page:not(#playground) .rb-botao:not([data-section]):not([data-answer]):not(.forte),
+.rb-listas #bottom .rb-botao,
+.rb-listas #drill .quiet {
+  background: var(--rb-superficie);
+  color: var(--rb-tinta);
+  border: 1px solid var(--rb-linha);
+  font: var(--rb-fs-sm) var(--rb-fonte);
+}
+.rb-listas .rb-botao.forte,
+.rb-listas #bottom #forward.ready,
+.rb-listas #playground .rb-botao.forte {
+  color: var(--rb-pagina);
+  background: var(--rb-foco);
+  border: 1px solid var(--rb-foco);
+  font: 700 var(--rb-fs-sm) var(--rb-fonte);
+}
+.rb-listas .rb-botao:hover {
+  border-color: var(--rb-foco) !important;
+}
+.rb-listas #positions button[aria-pressed='true'] {
+  color: var(--rb-foco);
+  border-color: var(--rb-foco);
+}
+.rb-listas .quiz .choices .rb-botao {
+  justify-content: flex-start;
+  background: var(--rb-superficie);
+  color: var(--rb-tinta);
+  font: var(--rb-fs-base) var(--rb-fonte);
+  border: 1px solid var(--rb-linha);
+  border-radius: var(--rb-r-md);
+  min-height: 3.75rem;
+}
+.rb-listas .quiz .choices .rb-botao[aria-pressed='true'] {
+  background: var(--soft-verde);
+  border-color: var(--rb-verde);
+}
+.rb-listas .quiz .choices .rb-botao.wrong {
+  background: var(--soft-vermelho);
+  border-color: var(--rb-vermelho);
+}
+.rb-listas .quiz .choices .rb-botao:before {
+  color: var(--rb-tinta);
+  background: var(--rb-pagina);
+}
+.rb-listas #board [data-node] {
+  background: color-mix(in srgb, currentColor 10%, var(--rb-pagina));
+}
+.rb-listas #board button,
+.rb-listas #refBar button {
+  font-family: var(--rb-fonte-mono);
+}
+.rb-listas #board .labEnd,
+.rb-listas .workRow em,
+.rb-listas #stopMark,
+.rb-listas .terminal {
+  color: var(--rb-suave);
+  background: var(--rb-superficie);
+  border: 1px solid var(--rb-linha);
+}
+.rb-listas .labGhost,
+.rb-listas #nodeTip {
+  background: var(--rb-superficie);
+  color: var(--rb-tinta);
+  border: 1px solid var(--rb-linha);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+}
+.rb-listas #drill #lineFeedback {
+  color: var(--rb-verde);
+}
+.rb-listas #drill #lineFeedback.bad {
+  color: var(--rb-vermelho);
+}
+@container aula (max-width: 650px) {
+  .rb-listas .lesson-tools {
+    gap: 0.4rem;
+  }
+  .rb-listas .lesson-tools label {
+    display: none;
+  }
+  .rb-listas .lesson-tools select {
+    flex: 1;
+    min-width: 0;
+    width: 8rem;
+    padding: 0.3rem;
+  }
+  .rb-listas .lesson-tools .rb-botao {
+    padding: 0.45rem;
+  }
+  .rb-listas #expandLesson {
+    display: none;
+  }
+  .rb-listas #typeView,
+  .rb-listas #walk {
+    min-height: 10rem;
+  }
+  .rb-listas #introCode {
+    min-height: 0;
+    max-height: none;
+  }
+  .rb-listas #introTitle {
+    font-size: var(--rb-fs-md);
+  }
+  .rb-listas #positions {
+    gap: 0.5rem;
+  }
+}
+@media print {
+  .rb-listas :is(.lesson-tools, nav, button) {
+    display: none;
+  }
+}
+.rb-listas #expandLesson svg {
+  position: static;
+  display: block;
+}
+.rb-listas #drill .rb-botao.forte,
+.rb-listas .page .rb-botao.forte {
+  background: var(--rb-foco);
+  color: var(--rb-pagina);
+  border-color: var(--rb-foco);
+}
+.rb-listas #actions {
+  justify-content: flex-end;
+}
+.rb-listas #introCode.typing {
+  min-height: 5.5em;
+}
+.rb-listas #syntax {
+  margin: 0;
+  min-height: 0;
+  font: var(--rb-fs-sm) / 1.5 var(--rb-fonte);
+}
+.rb-listas #walkCount,
+.rb-listas .lang {
+  font: 700 var(--rb-fs-sm) var(--rb-fonte);
+}
+.rb-listas #board .labPin {
+  color: var(--ink);
+}
+.rb-listas .workRow i {
+  width: auto;
+}
+.rb-listas .workNode b,
+.rb-listas #board .unit b {
+  color: inherit;
+}
+.rb-listas #work .workNode strong,
+.rb-listas .pointerRow strong {
+  color: var(--rb-vermelho);
+}
+.rb-listas .dark .nodeHint,
+.rb-listas .editor .nodeHint {
+  color: inherit;
+}
+.rb-listas #lineForm #entry input {
+  font-family: var(--rb-fonte-mono);
+}
+.rb-listas .page :is(.workRow em, .labEnd, #stopMark, .nil) {
+  color: var(--rb-suave);
+  background: var(--rb-superficie);
+}
+@container aula (max-width:650px) {
+  .rb-listas #introCode.typing {
+    min-height: 0;
+  }
+  .rb-listas #actions {
+    justify-content: space-between;
+  }
+  .rb-listas #workNav .rb-botao {
+    font-size: var(--rb-fs-sm);
+    padding: 0.35rem 0.6rem;
+  }
+}
+.rb-listas #labArea {
+  height: auto;
+  min-height: clamp(340px, 44dvh, 520px);
+}
+.rb-listas #board {
+  grid-auto-rows: minmax(min-content, 1fr);
+}
+.rb-listas #labTop {
+  margin-block: 0.6rem;
+}
+.rb-listas #playground h2 {
+  margin-bottom: 0;
+}
+.rb-listas #board .track {
+  --size: clamp(80px, 8cqw, 112px);
+  --space: clamp(58px, 8cqw, 132px);
+}
+@container aula (max-width:820px) {
+  .rb-listas #board .track {
+    --size: clamp(50px, 14cqw, 83px);
+    --space: clamp(32px, 9cqw, 64px);
+  }
+  .rb-listas #board {
+    max-height: none;
+  }
+}

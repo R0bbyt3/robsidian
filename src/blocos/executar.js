@@ -1,7 +1,7 @@
 export function createRunner() {
   let worker, language;
   return function run(test) {
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       if (!worker || language !== test.c) {
         worker?.terminate();
         worker = new Worker('/aulas/runner.js');
