@@ -32,6 +32,7 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/R0bbyt3/robsidian' }],
       editLink: { baseUrl: 'https://github.com/R0bbyt3/robsidian/edit/main/' },
       lastUpdated: true,
+      pagination: false,
       sidebar: menuLateral(),
       customCss: [
         '@fontsource/atkinson-hyperlegible/400.css',
@@ -40,6 +41,7 @@ export default defineConfig({
         'katex/dist/katex.min.css',
         './src/styles/tokens.css',
         './src/styles/notas.css',
+        './src/styles/rodape.css',
         './src/styles/impressao.css',
       ],
       components: {

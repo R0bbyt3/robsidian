@@ -1,0 +1,42 @@
+/* Em notas curtas, o rodapé fica no fim da janela sem cobrir a leitura. */
+@media screen {
+  main[data-pagefind-body]:has(.rb-note-heading) {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--sl-nav-height));
+  }
+  main[data-pagefind-body]:is(:fullscreen, .rb-focus) { min-height: 100dvh; }
+  main:has(.rb-note-heading) > .content-panel:has(> .sl-container > footer) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding-bottom: .9rem;
+  }
+  main:has(.rb-note-heading) .sl-container:has(> footer) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+  }
+  main .sl-container > footer {
+    margin-block-start: auto;
+    padding-block-start: 1.5rem;
+    gap: 0;
+  }
+  main .sl-container > footer > .meta {
+    margin: 0;
+    font-size: .75rem;
+    color: var(--rb-suave);
+    line-height: 1.45;
+    align-items: center;
+    gap: .35rem 1.25rem;
+  }
+  main .sl-container > footer > .meta a {
+    color: inherit;
+    gap: .3rem;
+    padding-block: .3rem;
+  }
+  main .sl-container > footer > .meta a:hover { color: var(--rb-foco); }
+  main .sl-container > footer > .meta svg { width: 1em; height: 1em; }
+  main .sl-container > footer .pagination-links:empty { display: none; }
+}
