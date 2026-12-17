@@ -630,3 +630,29 @@ button.primary,#bottom .ready{background:var(--rb-foco,#006b60);color:var(--rb-p
 :root[data-theme=dark] :is(#language,.choices button,.piece,.chip,.workNode,.node,.dark,.editor,#board button[data-node]){color-scheme:light}
 :root[data-theme=dark] :is(.choices button:not([aria-pressed=true]),#language,#blueprint,#fieldList,#introCode){color:#172e31}
 :root[data-theme=dark] #introCode{color:#f2f7f6}
+
+/* Contraste das legendas e comandos fora dos cartões. */
+:root[data-theme=dark] #blueprint,
+:root[data-theme=dark] #fieldList,
+:root[data-theme=dark] #positions button,
+:root[data-theme=dark] .quiz .instruction,
+:root[data-theme=dark] #modelHint,
+:root[data-theme=dark] #fieldList:before,
+:root[data-theme=dark] #board .dropList {color:var(--rb-suave)}
+:root[data-theme=dark] #chapters,
+:root[data-theme=dark] .quiz .kicker,
+:root[data-theme=dark] #positions button[aria-pressed=true],
+:root[data-theme=dark] #board .addNode,
+:root[data-theme=dark] #insertStep,
+:root[data-theme=dark] #searchCount,
+:root[data-theme=dark] #undoMerge,
+:root[data-theme=dark] #resetMerge,
+:root[data-theme=dark] .pointerRow .gap {color:var(--rb-azul)}
+:root[data-theme=dark] #positions button[aria-pressed=true] {border-color:currentColor}
+:root[data-theme=dark] .quiz .choices button {color:#172e31}
+:root[data-theme=dark] #refBar .labRef,
+:root[data-theme=dark] #board .labPin,
+:root[data-theme=dark] #board .listName {color:color-mix(in srgb,var(--ink) 60%,white);filter:none}
+:root[data-theme=dark] #board .gap:after {background:var(--rb-verde)}
+:root[data-theme=dark] .quiz .instruction code {background:var(--rb-superficie);color:var(--rb-tinta);filter:none}
+:root[data-theme=dark] #work .workNode strong {color:var(--rb-vermelho);filter:none}

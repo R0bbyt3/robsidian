@@ -582,6 +582,7 @@ function pick(key){
  if(!choose(scene,key)){drawMerge('Você escolheu '+prev[key][0]+'. Se ele entrar agora, '+Math.min(x,y)+' ficará depois de um número maior. A lista não mudou. Tente de novo.',[5]);return}
  historyMerge.push(prev)
  if(!scene.a.length&&!scene.b.length){
+ void saveGuided(7,scene.out.map(([value])=>value).join(' → '))
  drawMerge('Pronto! Uma ligação anexou o restante. dummy é o nó auxiliar que guarda o início do resultado em next.',[14,15]);return
  }
  const v=prev[key][0]
@@ -596,6 +597,23 @@ $('resetMerge').onclick=()=>{scene=startMerge();historyMerge=[];drawMerge()}
 const lab=createLab($,nil)
 const run=createRunner()
 let account, busy=false
+const guidedPages=[1,2,3,4,7]
+let connected
+const ready=new Promise(resolve=>{connected=resolve})
+async function saveAnswer(index,text){
+ if(!account && window.parent!==window){
+  await Promise.race([ready,new Promise(resolve=>setTimeout(resolve,6000))])
+ }
+ if(!account)return 'Sem conexão com a conta. Resposta não salva.'
+ try{return await account.save(index,text)}
+ catch{return 'Não foi possível salvar. Tente novamente.'}
+}
+async function saveGuided(page,text){
+ const index=taskKeys.length+guidedPages.indexOf(page)
+ solved.add('guided-'+page)
+ const status=await saveAnswer(index,text)
+ if(page===pageIndex)$('guidedStatus').textContent=status
+}
 const practiceData={
  read:['Leia o número guardado no segundo nó a partir de head.','head.next.value','20','Siga next uma vez e depois leia o campo value.'],
  advance:['current aponta para 10. Escreva a atribuição que o faz avançar até 20.','current = current.next','current aponta para 20. head continua no 10.','A variável que muda é current. Use a ligação do nó atual.'],
@@ -659,14 +677,26 @@ function offerPractice(key){
  $('modeLabel').textContent=account?.status||'Execução no navegador.'
 }
 window.openExercise=index=>{
+ if(index>=taskKeys.length){
+  const page=guidedPages[index-taskKeys.length]
+  if(!page)return
+  if(page===4)removeStep=3
+  goPage(page)
+  if(page===3)setSection(3)
+  return
+ }
  if(!taskKeys[index])return
  taskIndex=index
  goPage(6)
 }
 window.connectLesson=options=>{
- account=options
+ account=options;connected()
  options.ids.forEach((id,i)=>{
   const item=options.items[id],key=taskKeys[i]
+  if(!key){
+   if(item?.feito)solved.add('guided-'+guidedPages[i-taskKeys.length])
+   return
+  }
   if(item?.feito)solved.add(key)
   for(const {texto} of [...(item?.respostas||[])].sort((a,b)=>b.criadoEm-a.criadoEm)){
    const match=/^(Python|C)\n(.+)$/.exec(texto)
@@ -692,10 +722,7 @@ $('lineForm').onsubmit=async e=>{
   let message=error||(!passed?'Tente de novo. '+practiceData[key][3]:'Correto! '+practiceData[key][2])
   if(passed){
    solved.add(key)
-   if(account){
-    try{message+=' '+await account.save(taskKeys.indexOf(key),(c?'C':'Python')+'\n'+line)}
-    catch{message+=' Não foi possível salvar. Execute de novo para tentar salvar.'}
-   }
+   message+=' '+await saveAnswer(taskKeys.indexOf(key),(c?'C':'Python')+'\n'+line)
   }
   if(key!==practiceKey||c!==inC||line!==$('lineInput').value.trim())return
   out.textContent=message
@@ -771,11 +798,12 @@ function goPage(i){
  if($('player').querySelector('iframe'))clearPlayer()
  }
  if(i===titles.length-1){
- $('sessionProgress').textContent=solved.size+' de 8 exercícios resolvidos.'
+ $('sessionProgress').textContent=solved.size+' de '+(taskKeys.length+guidedPages.length)+' exercícios resolvidos.'
  $('resume').textContent='Última etapa visitada antes desta consulta · '+titles[previousLesson]
  $('syncStatus').textContent=account?.status||''
  }else previousLesson=i
  pageIndex=i
+ $('guidedStatus').textContent=solved.has('guided-'+i)?'Prática concluída.':''
  if(i===6){
   $('workSlot').append($('drill'))
   $('goalSlot').append($('lineGoal'))
@@ -992,7 +1020,10 @@ function setInsertion(value){
  insertion=value;attempt=-1;renderInsertion()
 }
 $('insertChoices').querySelectorAll('button').forEach((btn,k)=>btn.onclick=()=>{
- if((insertion===4&&k===1)||(insertion===5&&k===0))setInsertion(insertion+1)
+ if((insertion===4&&k===1)||(insertion===5&&k===0)){
+  setInsertion(insertion+1)
+  if(insertion===6)void saveGuided(3,'20 → 25 → 30')
+ }
  else{attempt=k;renderInsertion()}
 })
 $('insertNext').onclick=nextInsertion
@@ -1041,6 +1072,7 @@ function respond(k){
  answers[id]=k
  if(id===1)prevMoved=true
  if(id===3)removed=k===1
+ if(k===correct[id])void saveGuided(pageIndex,pages[pageIndex].querySelectorAll("[data-answer]")[k].textContent.trim())
  updateQuiz()
 }
 document.querySelectorAll('[data-answer]').forEach(btn=>btn.onclick=()=>respond(+btn.dataset.answer))
