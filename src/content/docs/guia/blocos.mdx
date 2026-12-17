@@ -370,7 +370,25 @@ Laboratórios interativos de uma montagem ficam em `src/blocos/circuitos/` e sã
 
 [Aula de listas encadeadas](/computacao/estruturas-de-dados/listas-encadeadas/) usa `AulaInterativa` com uma sequência de exercícios. Cada ID segue as mesmas regras de `Exercicio`. A página recebe as respostas do usuário e executa Python ou C sob demanda.
 
-Quando a aula já tem controles para avançar e voltar, defina `prev: false` e `next: false` no frontmatter da nota. Assim, os botões percorrem as etapas da aula e o menu lateral continua disponível para mudar de nota.
+O menu lateral dá acesso às notas. Reserve os controles de avançar e voltar para os passos da própria aula.
+
+Use `QuadroAula` dentro de `AulaInterativa` para alinhar o desenho e a explicação. O quadro centraliza os dois lados e empilha o conteúdo quando a largura disponível diminui. O formato padrão divide o espaço por igual. Use `visual` para dar mais espaço à esquerda ou `pratica` para privilegiar o editor à direita.
+
+```mdx
+import AulaInterativa from '@/blocos/AulaInterativa.astro';
+import QuadroAula from '@/blocos/QuadroAula.astro';
+
+<AulaInterativa titulo="Primeiro nó">
+  <QuadroAula formato="visual">
+    <div>O primeiro nó guarda 10.</div>
+    <div data-codigo>
+      <div class="active"><code>head = Node(10)</code></div>
+    </div>
+  </QuadroAula>
+</AulaInterativa>
+```
+
+### Registro dos exercícios
 
 ```mdx
 import AulaInterativa from '@/blocos/AulaInterativa.astro';

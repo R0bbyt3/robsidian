@@ -1,0 +1,28 @@
+---
+interface Props {
+  formato?: 'equilibrado' | 'visual' | 'pratica';
+}
+const { formato = 'equilibrado' } = Astro.props;
+---
+<div class="rb-quadro" data-formato={formato}>
+  <slot />
+</div>
+<style>
+  .rb-quadro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--aula-gap);
+    align-items: center;
+    margin-block: clamp(1.25rem, 3.5dvh, 3rem);
+  }
+  .rb-quadro > :global(*) { min-width: 0; }
+  .rb-quadro[data-formato="visual"] { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .rb-quadro[data-formato="pratica"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  @container aula (max-width: 56rem) {
+    .rb-quadro[data-formato] {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      margin-block: .8rem;
+    }
+  }
+</style>

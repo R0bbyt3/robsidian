@@ -5,16 +5,33 @@ const { titulo } = Astro.props;
 <div class="rb-aula not-content" role="region" aria-label={titulo}>
   <slot />
 </div>
-<style>
-  :global(body:has(.rb-aula)) { --sl-content-width: 76rem; }
+<style is:global>
+  body:has(.rb-aula) { --sl-content-width: 84rem; }
+  main .sl-container:has(.rb-aula),
+  main:has(.rb-aula) .sl-container:has(.rb-note-heading) { margin-inline: auto; }
+  main .sl-markdown-content:has(> .rb-aula) {
+    display: grid;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 50rem) and (max-width: 91rem) {
+    :root[data-rb-menu="fechado"] main:not(:fullscreen):not(.rb-focus):has(.rb-aula) .rb-note-heading { padding-inline-start: 2rem; }
+  }
   .rb-aula {
     min-width: 0;
     container: aula / inline-size;
     scroll-margin-block-start: calc(var(--sl-nav-height) + 1rem);
+    --aula-gap: clamp(1.25rem, 4cqw, 4rem);
+    --aula-codigo: clamp(var(--rb-fs-sm), 1.34cqw, var(--rb-fs-md));
+    --aula-texto: clamp(var(--rb-fs-base), 1.5cqw, var(--rb-fs-md));
+    --aula-destaque: color-mix(in srgb, var(--rb-foco) 15%, var(--rb-superficie));
   }
-  .rb-aula:fullscreen {
-    overflow: auto;
-    background: var(--rb-pagina);
-    padding: clamp(1rem, 4vw, 4rem);
+  .rb-aula [data-codigo] .active {
+    color: var(--rb-tinta);
+    background: var(--aula-destaque);
+    border-radius: 0;
+    box-shadow: none;
   }
 </style>
