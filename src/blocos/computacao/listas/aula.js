@@ -808,6 +808,7 @@ print(linked.remove_at(2))  # 25`;
     $('play').textContent = 'Ⅱ Pausar';
     function tick() {
       show(pos + 1);
+      rememberStep();
       if (pos < frames.length - 1) timer = setTimeout(tick, +$('speed').value);
     }
     timer = setTimeout(tick, 350);
@@ -1032,7 +1033,7 @@ print(linked.remove_at(2))  # 25`;
       visible.map((_, i) => i),
     );
   }
-  function pick(key) {
+  function pick(key, record = true) {
     const prev = structuredClone(scene),
       x = prev.a[0],
       y = prev.b[0];
@@ -1049,7 +1050,7 @@ print(linked.remove_at(2))  # 25`;
     }
     historyMerge.push(prev);
     if (!scene.a.length && !scene.b.length) {
-      void saveGuided(7, scene.out.map(([value]) => value).join(' → '));
+      if (record) void saveGuided(7, scene.out.map(([value]) => value).join(' → '));
       drawMerge(
         'Pronto! Uma ligação anexou o restante. dummy é o nó auxiliar que guarda o início do resultado em next.',
         [14, 15],
@@ -1211,8 +1212,7 @@ print(linked.remove_at(2))  # 25`;
     const next = taskIndex + step;
     if (next < 0 || next >= taskKeys.length) return goPage(step < 0 ? 5 : 7);
     taskIndex = next;
-    const id = area.querySelectorAll('[data-code-id]')[next]?.dataset.codeId;
-    if (id) history.pushState(null, '', '#ex-' + id);
+    rememberStep();
     practiceNow();
     reveal();
   }
@@ -1472,9 +1472,6 @@ print(linked.remove_at(2))  # 25`;
   if (menu) menu.hidden = false;
 
   function goPage(i, navigate = true) {
-    if (navigate && location.hash !== '#' + slugs[i]) {
-      history.pushState(null, '', '#' + slugs[i]);
-    }
     chapterLinks.forEach((link, index) => {
       if (i === index) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -1516,7 +1513,10 @@ print(linked.remove_at(2))  # 25`;
     drawSmall();
     updateQuiz();
     practiceNow();
-    if (navigate) reveal();
+    if (navigate) {
+      rememberStep();
+      reveal();
+    }
   }
   $('prior').onclick = () => goPage(pageIndex - 1);
   $('forward').onclick = () => goPage(pageIndex === 10 ? 0 : pageIndex + 1);
@@ -2018,7 +2018,7 @@ print(linked.remove_at(2))  # 25`;
   root
     .querySelectorAll('[data-demo]')
     .forEach((b) => b.addEventListener('click', () => toggleSettings(false)));
-  $('toPractice').onclick = () => goPage(6, false);
+  $('toPractice').onclick = () => goPage(6);
   function translate(t) {
     if (!inC) return t;
     return t
@@ -2033,7 +2033,7 @@ print(linked.remove_at(2))  # 25`;
       .replaceAll('Você recebeu o nó inteiro', 'Você recebeu um ponteiro para o nó');
   }
   const bilingual = [];
-  for (const root of [...pages.slice(1, 5), $('guide'), $('merge')]) {
+  for (const root of [...pages.slice(1, 5), $('guide'), $('mergeGuide'), $('merge')]) {
     const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = it.nextNode(); n; n = it.nextNode()) {
       if (n.parentElement.closest('pre,output,#diagram,#removedText,#rows,#mergeCode,#why,.pyOnly')) continue;
@@ -2083,11 +2083,115 @@ print(linked.remove_at(2))  # 25`;
     });
     diagramObserver.observe($('diagram'));
   }
+  const positions = ['inicio', 'fim', 'meio', 'pratica'];
+  const simulatorTopic = [...root.querySelectorAll('.topic')].indexOf($('advanced').closest('.topic'));
+
+  function chapterHash() {
+    const chapter = '#' + slugs[pageIndex];
+    switch (pageIndex) {
+      case 0: return chapter + '/' + (walkIndex + 4);
+      case 1:
+      case 2:
+        return chapter + (answers[pageIndex - 1] >= 0 ? '/resposta' : '');
+      case 3: {
+        const step = section === 3 ? insertion - 3 : objective ? 0 : (section === 2 ? insertion : positionStep) + 1;
+        return chapter + '/' + positions[section] + '/' + step;
+      }
+      case 4: return chapter + '/' + (removeStep + 1) + (removed ? '/resultado' : '');
+      case 5: return chapter + '/' + (searchStep + 1);
+      case 6: {
+        const id = area.querySelectorAll('[data-code-id]')[taskIndex]?.dataset.codeId;
+        return id ? '#ex-' + id : chapter;
+      }
+      case 7: return chapter + '/' + (historyMerge.length + 1);
+      case 10: {
+        const topic = $('topics').selectedIndex;
+        if (topic !== simulatorTopic) return chapter + '/' + (topic + 1);
+        return [chapter, topic + 1, pos + 1, mode, index, value, base.join(',')].join('/');
+      }
+      default: return chapter;
+    }
+  }
+
+  function rememberStep() {
+    const hash = chapterHash();
+    const lessonAnswer = answers[pageIndex - 1];
+    const state = [1, 2, 4].includes(pageIndex) ? { lessonAnswer } : null;
+    if (location.hash !== hash) history.pushState(state, '', hash);
+    else if (state) history.replaceState(state, '', hash);
+  }
+
+  function restoreMerge(count) {
+    scene = startMerge();
+    historyMerge = [];
+    mergeMsg = undefined;
+    mergeFocus = [5];
+    for (let i = 0; i < count && (scene.a.length || scene.b.length); i++) {
+      const key = !scene.b.length || scene.a[0] <= scene.b[0] ? 'a' : 'b';
+      pick(key, false);
+    }
+  }
+
+  function restoreTopic([topic, frame, op, idx, val, list]) {
+    const select = $('topics');
+    select.selectedIndex = stepIndex(topic, select.length);
+    if (select.selectedIndex !== simulatorTopic) return;
+    if (/^[012]$/.test(op) && /^-?\d{1,9}$/.test(idx) && /^-?\d{1,3}$/.test(val)
+        && /^(?:-?\d{1,3}(?:,-?\d{1,3}){0,49})?$/.test(list)) {
+      $('idx').value = idx;
+      $('op').selectedIndex = +op;
+      $('place').selectedIndex = 1;
+      $('val').value = val;
+      setList(list ? list.split(',').map(Number) : []);
+    }
+    pos = stepIndex(frame, frames.length);
+  }
+
+  function stepIndex(raw, length) {
+    const n = Number(raw);
+    return Number.isInteger(n) && n > 0 && n <= length ? n - 1 : 0;
+  }
+
   function openChapter() {
     if (location.hash.startsWith('#ex-')) return;
-    const index = slugs.indexOf(location.hash.slice(1));
-    goPage(Math.max(0, index), false);
+    const [slug, ...parts] = location.hash.slice(1).split('/');
+    const page = Math.max(0, slugs.indexOf(slug));
+    const [step, substep] = parts;
+    if (page === 0) walkIndex = stepIndex(step, 11) - 3;
+    if (page === 3) {
+      section = Math.max(0, positions.indexOf(step));
+      const phase = stepIndex(substep, [4, 5, 4, 3][section]);
+      objective = section !== 3 && Number(substep) !== phase + 1;
+      positionStep = section < 2 ? phase : 0;
+      insertion = section === 3 ? phase + 4 : section === 2 ? phase : 0;
+      attempt = -1;
+    }
+    if (page === 4) removeStep = stepIndex(step, 4);
+    if ([1, 2, 4].includes(page)) {
+      const answer = history.state?.lessonAnswer;
+      answers[page - 1] = Number.isInteger(answer) ? answer : -1;
+      if (page === 2) prevMoved = answers[1] >= 0;
+      if (page === 4) removed = removeStep === 3 && answer === 1;
+    }
+    if (page === 5) searchStep = stepIndex(step, 8);
+    if (page === 6) taskIndex = 0;
+    if (page === 7) restoreMerge(stepIndex(step, 7));
+    if (page === 10) restoreTopic(parts);
+    goPage(page, false);
   }
+
+  const stepSelector = [
+    '#follow', '#again', '[data-section]', '#insertNext', '#insertBack', '#insertChoices button',
+    '[data-answer]', '#stepPrev', '#removeDemo', '#teachRemoval', '#searchNext', '#searchBack', '#pickA', '#pickB', '#undoMerge', '#resetMerge',
+    '#next', '#back', '#apply', '#reset', '[data-demo]',
+  ].join(',');
+  root.addEventListener('click', (event) => {
+    if (event.target.closest(stepSelector)) rememberStep();
+  });
+  $('topics').addEventListener('change', rememberStep);
+  $('seek').addEventListener('change', rememberStep);
+  $('config').addEventListener('submit', rememberStep);
+  $('edit').addEventListener('submit', rememberStep);
   window.addEventListener('hashchange', openChapter);
   if (location.hash.startsWith('#ex-')) goPage(0, false);
   else openChapter();

@@ -360,9 +360,6 @@
   min-height: 82px;
   font-size: 15px;
 }
-.rb-listas #merge nav {
-  gap: 6px;
-}
 .rb-listas #merge nav button {
   padding: 9px;
   font-size: 13px;
@@ -1848,6 +1845,7 @@
   margin: 8px auto;
   max-width: 42ch;
 }
+.rb-listas .quiz .rb-botao:not([hidden]) + [data-codigo],
 .rb-listas .quiz [data-codigo] + .choices {
   margin-top: 1rem;
 }
@@ -2265,9 +2263,6 @@
     width: 23px;
     height: 23px;
   }
-  .rb-listas #insertion nav {
-    gap: 4px;
-  }
   .rb-listas #insertion .primary {
     padding: 10px 12px;
     font-size: 15px;
@@ -2308,9 +2303,6 @@
 }
 .rb-listas #insertCaption:empty {
   display: none;
-}
-.rb-listas #teachRemoval {
-  margin-bottom: 12px;
 }
 @container aula (max-width:850px) {
   .rb-listas #searchCode {
@@ -3256,7 +3248,7 @@
     padding: 0;
   }
   .rb-listas #labTop {
-    gap: 5px;
+    gap: 8px;
     margin: 12px 0;
   }
   .rb-listas #labTop button {
