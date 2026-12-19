@@ -200,10 +200,6 @@ Economia do plano grátis: quem nunca entrou não faz requisição ao servidor (
 - **favoritos** – `favorito(user_id, nota_slug, criado_em)`.
 - **exercicios** – respostas por exercício. O exercício **não é cadastrado no banco**: é o `id` do `<Exercicio id="…">` na nota (regras no CLAUDE.md). Tabelas: `exercicio_estado(user_id, exercicio, feito)`, `resposta(id, user_id, exercicio, texto, criado_em)` (várias por exercício) e `resposta_foto(id, resposta_id, user_id, dados)`. Fotos são comprimidas no navegador (JPEG, lado maior ≤ 1600 px, ≤ ~1 MB) e guardadas como data URL no D1: sem R2 por enquanto (exigiria ativar cobrança na Cloudflare e dar permissão ao token), e o servidor só guarda e devolve texto, sem processar. Se o banco crescer, migrar as fotos para o R2. Rotas em `src/features/exercicios/api.ts`; painel em `componentes/MinhaResposta.astro` (dentro do `<Exercicio>`); página `/exercicios/` lista tudo pelo build (`src/lib/exercicios.ts`, que também barra id repetido). Sem login, o painel só convida a entrar.
 
-### Provisórias
-
-- **churrasco** (`/churrasco/`, `/churrasco/dashboard/` e a lista de compras `/lista/`) — ⚠️ **PROVISÓRIA, NÃO SERÁ MANTIDA.** Escolhas de comida de uma viagem com amigos; não faz parte do robsidian, só usa a mesma hospedagem e o mesmo D1. Fora do Starlight e do design system, sem link no site, `noindex`, fora da busca. **Sem login por decisão do Robbie** (única rota que não chama `usuarioDo`; aceita só os nomes e ids de `opcoes.ts`). Banco separado no código: as tabelas `churrasco` e `churrasco_lista` não entram em `src/db/schema.ts` e a feature usa a própria conexão (`banco.ts`). Tudo, inclusive como remover, em `src/features/churrasco/LEIA-ME.md`.
-
 ### Futuras (cada uma é uma pasta nova)
 
 - **comentarios** – comentários por nota.
